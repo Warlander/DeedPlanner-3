@@ -506,7 +506,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _bridgeSegmentPrefab: {fileID: 4134501858794108358}
   _pivotAnimator: {fileID: 6397874849387663613}
-  _bridgeSegmentRoot: {fileID: 3880879200463763745}
+  _segmentLayout: {fileID: 7504393339294886364}
   _viewport: {fileID: 5440498699602335185}
   _bridgeStartImage: {fileID: 5090370766689633121}
   _bridgeEndImage: {fileID: 3608465172381830189}
@@ -805,8 +805,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Padding:
-    m_Left: 0
-    m_Right: 0
+    m_Left: 12
+    m_Right: 12
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 4

@@ -15,14 +15,11 @@ namespace Warlander.Deedplanner.Bridges.Widgets
         private static readonly Color ValidArrowColor = Color.white;
         private static readonly Color InvalidArrowColor = Color.red;
 
-        private const float SegmentTilePitch = 33f; // 32px tile + 1px layout spacing
-        private const float SegmentArrowsWidth = 64f;
-
         [Inject] private IObjectResolver _resolver;
 
         [SerializeField] private BridgeSegmentItem _bridgeSegmentPrefab;
         [SerializeField] private PivotAnimator _pivotAnimator;
-        [SerializeField] private Transform _bridgeSegmentRoot;
+        [SerializeField] private HorizontalLayoutGroup _segmentLayout;
         [SerializeField] private RectTransform _viewport;
         [SerializeField] private Image _bridgeStartImage;
         [SerializeField] private Image _bridgeEndImage;
@@ -45,17 +42,9 @@ namespace Warlander.Deedplanner.Bridges.Widgets
             new Dictionary<BridgePavementData, Sprite>();
         private int _hoveredSegment = -1;
 
-        private Bridge _lastBridge;
-        private bool _lastEditable;
-        private string _lastTooltipSuffix;
-        private BridgePartType?[] _lastPreviewSegments;
-        private string _lastIncorrectTooltip;
-        private bool _lastShowWasPreview;
         private float _lastViewportWidth;
 
-        private BridgePavementData[] _paletteChoices;
         private int _paletteSelectedIndex;
-        private bool _lastShowWasPalette;
 
         private void Awake()
         {
@@ -85,13 +74,9 @@ namespace Warlander.Deedplanner.Bridges.Widgets
                 SegmentHovered?.Invoke(hovered);
             }
 
-            // Segment count adapts to the space actually left by the controls, so a
-            // viewport resize (window resize) rebuilds the strip to use it all.
-            if ((_lastBridge != null || _lastShowWasPalette)
-                && !Mathf.Approximately(_viewport.rect.width, _lastViewportWidth))
+            if (!Mathf.Approximately(_viewport.rect.width, _lastViewportWidth))
             {
-                _lastViewportWidth = _viewport.rect.width;
-                ReshowLast();
+                ResizeSegments();
             }
         }
 
@@ -103,30 +88,8 @@ namespace Warlander.Deedplanner.Bridges.Widgets
             }
         }
 
-        private void ReshowLast()
-        {
-            if (_lastShowWasPalette)
-            {
-                ShowPavingPalette(_paletteChoices, _paletteSelectedIndex);
-            }
-            else if (_lastShowWasPreview)
-            {
-                ShowPreview(_lastBridge, _lastPreviewSegments, _lastIncorrectTooltip);
-            }
-            else
-            {
-                ShowBridge(_lastBridge, _lastEditable, _lastTooltipSuffix);
-            }
-        }
-
         public void ShowBridge(Bridge bridge, bool editable, string tooltipSuffix)
         {
-            _lastBridge = bridge;
-            _lastEditable = editable;
-            _lastTooltipSuffix = tooltipSuffix;
-            _lastShowWasPreview = false;
-            _lastShowWasPalette = false;
-
             _pivotAnimator.SetShown(bridge != null);
 
             if (bridge == null)
@@ -139,8 +102,7 @@ namespace Warlander.Deedplanner.Bridges.Widgets
             SetupOrientationArrows(bridge);
             CleanUpSegments();
 
-            int count = Mathf.Min(bridge.SegmentCount, GetMaxVisibleSegments());
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < bridge.SegmentPartCount; i++)
             {
                 BridgeSegmentItem item = CreateItem(i, true);
                 item.Set(bridge.GetSegmentPart(i), tooltipSuffix);
@@ -148,16 +110,11 @@ namespace Warlander.Deedplanner.Bridges.Widgets
             }
 
             _bridgeEndImage.transform.SetAsLastSibling();
+            ResizeSegments();
         }
 
         public void ShowPreview(Bridge bridge, BridgePartType?[] previewSegments, string incorrectTooltip)
         {
-            _lastBridge = bridge;
-            _lastPreviewSegments = previewSegments;
-            _lastIncorrectTooltip = incorrectTooltip;
-            _lastShowWasPreview = true;
-            _lastShowWasPalette = false;
-
             if (bridge == null)
             {
                 return;
@@ -167,7 +124,7 @@ namespace Warlander.Deedplanner.Bridges.Widgets
             SetupOrientationArrows(bridge);
             CleanUpSegments();
 
-            int count = Mathf.Min(previewSegments.Length, GetMaxVisibleSegments());
+            int count = Mathf.Min(bridge.SegmentPartCount, previewSegments.Length);
             for (int i = 0; i < count; i++)
             {
                 BridgeSegmentItem item = CreateItem(i, true);
@@ -183,16 +140,11 @@ namespace Warlander.Deedplanner.Bridges.Widgets
             }
 
             _bridgeEndImage.transform.SetAsLastSibling();
+            ResizeSegments();
         }
 
         public void ShowPavingPalette(BridgePavementData[] choices, int selectedIndex)
         {
-            _paletteChoices = choices;
-            _paletteSelectedIndex = selectedIndex;
-            _lastShowWasPalette = true;
-            _lastShowWasPreview = false;
-            _lastBridge = null;
-
             _pivotAnimator.SetShown(true);
             SetArrowsVisible(false);
             SetInvalidState(false);
@@ -267,15 +219,31 @@ namespace Warlander.Deedplanner.Bridges.Widgets
             item.SetSelected(index == _paletteSelectedIndex);
         }
 
-        private int GetMaxVisibleSegments()
+        private void ResizeSegments()
         {
-            float width = _viewport.rect.width;
-            return Mathf.Max(1, Mathf.FloorToInt((width - SegmentArrowsWidth) / SegmentTilePitch));
+            _lastViewportWidth = _viewport.rect.width;
+            int count = _bridgeSegments.Count;
+            if (count == 0 || !_bridgeStartImage.gameObject.activeSelf)
+            {
+                return;
+            }
+
+            float fixedWidth = _segmentLayout.padding.horizontal + _segmentLayout.spacing * (count + 1)
+                + _bridgeStartImage.rectTransform.rect.width + _bridgeEndImage.rectTransform.rect.width;
+            float normalSize = ((RectTransform)_bridgeSegmentPrefab.transform).sizeDelta.x;
+            float size = Mathf.Clamp((_lastViewportWidth - fixedWidth) / count, 0f, normalSize);
+            Vector2 dimensions = Vector2.one * size;
+            foreach (BridgeSegmentItem item in _bridgeSegments)
+            {
+                ((RectTransform)item.transform).sizeDelta = dimensions;
+            }
+
+            LayoutRebuilder.MarkLayoutForRebuild((RectTransform)_segmentLayout.transform);
         }
 
         private BridgeSegmentItem CreateItem(int index, bool segmentEvents)
         {
-            BridgeSegmentItem item = _resolver.Instantiate<BridgeSegmentItem>(_bridgeSegmentPrefab, _bridgeSegmentRoot);
+            BridgeSegmentItem item = _resolver.Instantiate<BridgeSegmentItem>(_bridgeSegmentPrefab, _segmentLayout.transform);
             item.gameObject.SetActive(true);
 
             int capturedIndex = index;

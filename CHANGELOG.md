@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed long bridge segment buttons disappearing when the row runs out of space
 - Fixed log double-window textures so the logs match adjacent walls and the window frames keep their plank finish
 
 ## [3.5.2] - 2026-11-10

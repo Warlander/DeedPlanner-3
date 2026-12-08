@@ -505,6 +505,7 @@ namespace Warlander.Deedplanner.Bridges
         }
 
         public int SegmentCount => segments.Length;
+        public int SegmentPartCount => segmentParts.Count;
 
         public BridgePart GetSegmentPart(int index)
         {
