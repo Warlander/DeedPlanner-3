@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Added Remove area to the Objects tab to preview and remove trees, bushes, and other objects from an area on the active floor, with one Undo step
-- Moved Rotation sensitivity onto one compact row in the Objects tab
+- Moved Rotation sensitivity into a compact row aligned with the Objects tab checkboxes
 - Fixed the Symmetry heading not reaching both sidebar edges
 - Fixed long bridge segment buttons disappearing when the row runs out of space
 - Fixed log double-window textures so the logs match adjacent walls and the window frames keep their plank finish

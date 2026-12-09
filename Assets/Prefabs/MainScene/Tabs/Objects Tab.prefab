@@ -2444,7 +2444,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
   m_Padding:
-    m_Left: 5
+    m_Left: 11
     m_Right: 5
     m_Top: 0
     m_Bottom: 0
@@ -3185,7 +3185,7 @@ MonoBehaviour:
     m_Left: 8
     m_Right: 16
     m_Top: 8
-    m_Bottom: 8
+    m_Bottom: 0
   m_ChildAlignment: 0
   m_Spacing: 4
   m_ChildForceExpandWidth: 1
