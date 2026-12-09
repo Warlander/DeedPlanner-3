@@ -29,9 +29,7 @@ namespace Warlander.Deedplanner.Editing
         public event Action<ToolsMaterialsScope> MaterialsScopeChanged;
         public event Action MaterialsCalculationRequested;
 
-        private RectTransform _areaSelectionRoot;
-        private AreaSelectionOutline _areaSelectionOutline;
-        private AreaSelectionBadgeView _areaSelectionBadge;
+        private AreaSelectionOverlay _areaSelection;
 
         private void Awake()
         {
@@ -55,51 +53,19 @@ namespace Warlander.Deedplanner.Editing
 
         public void ShowAreaSelection(RectTransform screen, IReadOnlyList<Vector2> segments, Vector2Int dimensions)
         {
-            if (!_areaSelectionRoot)
-            {
-                _areaSelectionRoot = new GameObject("Materials Area Selection", typeof(RectTransform),
-                    typeof(RectMask2D)).GetComponent<RectTransform>();
-                _areaSelectionOutline = new GameObject("Outline", typeof(RectTransform),
-                    typeof(CanvasRenderer), typeof(AreaSelectionOutline)).GetComponent<AreaSelectionOutline>();
-                _areaSelectionOutline.transform.SetParent(_areaSelectionRoot, false);
-                _areaSelectionOutline.rectTransform.anchorMin = Vector2.zero;
-                _areaSelectionOutline.rectTransform.anchorMax = Vector2.one;
-                _areaSelectionOutline.rectTransform.offsetMin = Vector2.zero;
-                _areaSelectionOutline.rectTransform.offsetMax = Vector2.zero;
-                _areaSelectionOutline.color = new Color(0.94f, 0.84f, 0.54f, 1f);
-                _areaSelectionOutline.raycastTarget = false;
-                _areaSelectionBadge = Instantiate(_areaSelectionBadgePrefab, _areaSelectionRoot);
-            }
-            _areaSelectionRoot.SetParent(screen, false);
-            _areaSelectionRoot.gameObject.layer = screen.gameObject.layer;
-            _areaSelectionOutline.gameObject.layer = screen.gameObject.layer;
-            _areaSelectionRoot.anchorMin = Vector2.zero;
-            _areaSelectionRoot.anchorMax = Vector2.one;
-            _areaSelectionRoot.offsetMin = Vector2.zero;
-            _areaSelectionRoot.offsetMax = Vector2.zero;
-            _areaSelectionRoot.gameObject.SetActive(true);
-            _areaSelectionOutline.SetSegments(segments);
-            Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
-            Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
-            for (int i = 0; i < segments.Count; i++)
-            {
-                min = Vector2.Min(min, segments[i]);
-                max = Vector2.Max(max, segments[i]);
-            }
-            Rect selection = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-            bool visible = segments.Count > 0 && selection.Overlaps(screen.rect);
-            _areaSelectionBadge.gameObject.SetActive(visible);
-            if (visible) _areaSelectionBadge.ShowDimensions(dimensions, selection, screen.rect);
+            _areaSelection ??= new AreaSelectionOverlay("Materials Area Selection", _areaSelectionBadgePrefab,
+                new Color(0.94f, 0.84f, 0.54f, 1f), screen);
+            _areaSelection.Show(screen, segments, dimensions);
         }
 
         public void HideAreaSelection()
         {
-            if (_areaSelectionRoot) _areaSelectionRoot.gameObject.SetActive(false);
+            _areaSelection?.Hide();
         }
 
         private void OnDestroy()
         {
-            if (_areaSelectionRoot) Destroy(_areaSelectionRoot.gameObject);
+            _areaSelection?.Destroy();
         }
 
         public void ClearWarnings()

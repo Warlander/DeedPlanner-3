@@ -267,6 +267,17 @@ namespace Warlander.Deedplanner.Editing
             return original;
         }
 
+        public void RemoveSelectedDecorations(IReadOnlyList<Decoration> decorations)
+        {
+            Map map = _mapHandler.Map;
+            foreach (Decoration decoration in decorations)
+            {
+                Tile tile = decoration.Tile;
+                tile.SetDecoration(null, decoration.Position, decoration.Rotation, decoration.Level, decoration.Data.Floating);
+            }
+            map.CommandManager.FinishAction();
+        }
+
         public IMapDockStroke BeginDockStroke(int anchorX, int anchorY)
         {
             return new SymmetryDockStroke(_mapHandler.Map, _dockFactory, _dataCatalog,

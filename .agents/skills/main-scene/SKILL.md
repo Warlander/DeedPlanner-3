@@ -80,7 +80,7 @@ Editing Panel
 | Floors Tab | FloorUpdaterView | N/W/E/S orientation controls with a wired Floor/Deck Orientation heading; floor/dock placement modes, floor tree or dock list, and dock support choices |
 | Walls Tab | WallUpdaterView | Automatic Reverse / Reverse checkboxes, Walls Tree |
 | Roofs Tab | RoofUpdaterView | Roofs List (UnityList) |
-| Objects Tab | DecorationUpdaterView | Snap/rotation checkboxes, drag sensitivity, Objects Tree |
+| Objects Tab | DecorationUpdaterView | Place mode shows snapping, rotation, and the Objects Tree. Remove area mode shows level scope, category filters, a selection count, and Remove selected. |
 | Labels Tab | — (plain UIContentTab) | no view |
 | Borders Tab | — (plain UIContentTab) | Scroll View list only |
 | Bridges Tab | BridgeTabSwapper + BridgeCreationView + BridgeEditingView | 4 swap states: BridgeNothingSelected, BridgeOneTileSelectedSelected, BridgeTwoTilesSelected, BridgeSelected; selected bridge has Shape, Material and Steepness/Sag sections, with inline conversion restrictions; ButtonsSection (Cancel/Place/Delete) |

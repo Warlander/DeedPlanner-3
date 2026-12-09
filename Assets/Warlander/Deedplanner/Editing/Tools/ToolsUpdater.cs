@@ -279,38 +279,8 @@ namespace Warlander.Deedplanner.Editing
             Vector2Int min = Vector2Int.Min(_areaStart, _areaEnd);
             Vector2Int max = Vector2Int.Max(_areaStart, _areaEnd) + Vector2Int.one;
             RectTransform screen = (RectTransform)camera.Screen.transform;
-            _areaOutline.Clear();
-            for (int x = min.x; x < max.x; x++)
-            {
-                AddAreaEdge(map, camera.AttachedCamera, screen.rect, x, min.y, x + 1, min.y);
-            }
-            for (int y = min.y; y < max.y; y++)
-            {
-                AddAreaEdge(map, camera.AttachedCamera, screen.rect, max.x, y, max.x, y + 1);
-            }
-            for (int x = max.x; x > min.x; x--)
-            {
-                AddAreaEdge(map, camera.AttachedCamera, screen.rect, x, max.y, x - 1, max.y);
-            }
-            for (int y = max.y; y > min.y; y--)
-            {
-                AddAreaEdge(map, camera.AttachedCamera, screen.rect, min.x, y, min.x, y - 1);
-            }
+            TileAreaProjection.WriteSegments(map, camera.AttachedCamera, screen.rect, _areaLevel, min, max, _areaOutline);
             _view.ShowAreaSelection(screen, _areaOutline, max - min);
-        }
-
-        private void AddAreaEdge(Map map, Camera camera, Rect rect, int x1, int y1, int x2, int y2)
-        {
-            Vector3 start = new Vector3(x1 * 4f, map.GetInterpolatedHeightForLevel(x1 * 4f, y1 * 4f, _areaLevel), y1 * 4f);
-            Vector3 end = new Vector3(x2 * 4f, map.GetInterpolatedHeightForLevel(x2 * 4f, y2 * 4f, _areaLevel), y2 * 4f);
-            Vector3 a = camera.WorldToViewportPoint(start);
-            Vector3 b = camera.WorldToViewportPoint(end);
-            float near = camera.nearClipPlane;
-            if (a.z < near && b.z < near) return;
-            if (a.z < near) a = camera.WorldToViewportPoint(Vector3.Lerp(start, end, (near - a.z) / (b.z - a.z)));
-            if (b.z < near) b = camera.WorldToViewportPoint(Vector3.Lerp(start, end, (near - a.z) / (b.z - a.z)));
-            _areaOutline.Add(rect.min + Vector2.Scale(new Vector2(a.x, a.y), rect.size));
-            _areaOutline.Add(rect.min + Vector2.Scale(new Vector2(b.x, b.y), rect.size));
         }
 
         private void RefreshGui()

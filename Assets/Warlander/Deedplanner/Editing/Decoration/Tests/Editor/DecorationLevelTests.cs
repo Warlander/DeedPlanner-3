@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -112,6 +113,59 @@ namespace Warlander.Deedplanner.Editing.Tests
             _fixture.DeleteKey();
 
             Assert.That(_fixture.Tile.GetDecorations(), Is.EquivalentTo(new[] { other }));
+        }
+
+        [Test]
+        public void RemoveArea_PreviewsAndRemovesOnlyMatchingObjectsInTheSelectedTilesAndLevel()
+        {
+            Decoration tree = _fixture.AddDecoration(0, new Vector2(1, 1));
+            Decoration caveTree = _fixture.AddDecoration(-1, new Vector2(1, 1));
+            Decoration outside = _fixture.Map[1, 0].SetDecoration(_fixture.Data, new Vector2(3, 1), 0, 0);
+            var bushData = new DecorationData(_fixture.Data.Model, "Bush", "bush", Array.Empty<string[]>(), "bush",
+                false, false, false, false, true, null);
+            Decoration bush = _fixture.Tile.SetDecoration(bushData, new Vector2(2, 2), 0, 0);
+            Decoration crate = _fixture.Tile.SetDecoration(_fixture.CornerData("crate"), Vector2.zero, 0, 0);
+            _fixture.Facade.FinishAction();
+            _fixture.Symmetry.PlaceVerticalAxis(2);
+            var matches = new List<Decoration>();
+            var counts = new int[(int)DecorationRemovalFilter.Other + 1];
+
+            CollectAreaMatches(Vector2Int.zero, Vector2Int.zero, DecorationRemovalFilter.Vegetation, matches, counts);
+
+            Assert.That(matches, Is.EquivalentTo(new[] { tree, bush }));
+            Assert.That(counts[(int)DecorationRemovalFilter.Trees], Is.EqualTo(1));
+            Assert.That(counts[(int)DecorationRemovalFilter.Bushes], Is.EqualTo(1));
+            Assert.That(counts[(int)DecorationRemovalFilter.Other], Is.EqualTo(1));
+            Assert.That(_fixture.Tile.GetDecorations(), Has.Count.EqualTo(4));
+            _fixture.Facade.RemoveSelectedDecorations(matches);
+            Assert.That(_fixture.Tile.GetDecorations(), Is.EquivalentTo(new[] { caveTree, crate }));
+            Assert.That(_fixture.Map[1, 0].GetDecorations(), Is.EquivalentTo(new[] { outside }));
+            _fixture.Map.CommandManager.Undo();
+            Assert.That(_fixture.Tile.GetDecorations(), Is.EquivalentTo(new[] { tree, caveTree, bush, crate }));
+            _fixture.Map.CommandManager.Redo();
+            Assert.That(_fixture.Tile.GetDecorations(), Is.EquivalentTo(new[] { caveTree, crate }));
+        }
+
+        [Test]
+        public void RemoveArea_RespectsVisibilityAndIncludesTheOutsideCornerOfTheLastTile()
+        {
+            Decoration hidden = _fixture.AddDecoration(0, new Vector2(1, 1));
+            Decoration corner = _fixture.Map[2, 1].SetDecoration(_fixture.CornerData("corner"), Vector2.zero, 0, 0);
+            _fixture.RenderSettings.RenderTrees = false;
+            var matches = new List<Decoration>();
+
+            CollectAreaMatches(new Vector2Int(1, 0), Vector2Int.zero,
+                DecorationRemovalFilter.Vegetation | DecorationRemovalFilter.Other, matches);
+
+            Assert.That(matches, Is.EquivalentTo(new[] { corner }));
+            Assert.That(_fixture.Tile.GetDecorations(), Is.EquivalentTo(new[] { hidden }));
+        }
+
+        private void CollectAreaMatches(Vector2Int start, Vector2Int end, DecorationRemovalFilter filter,
+            List<Decoration> matches, int[] counts = null)
+        {
+            typeof(DecorationUpdater).GetMethod("CollectAreaMatches", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, new object[] { _fixture.Map, start, end, 0, filter, matches, counts });
         }
 
         [TestCase(-1, 0)]
@@ -463,11 +517,12 @@ namespace Warlander.Deedplanner.Editing.Tests
             public SymmetrySession Symmetry { get; }
             public DecorationUpdater Updater { get; }
             public OutlineCoordinator Outlines { get; } = new OutlineCoordinator();
+            public MapRenderSettings RenderSettings { get; } = new MapRenderSettings();
 
             public DecorationFixture()
             {
                 Map = new GameObject("Decoration level test").AddComponent<Map>();
-                SetField(Map, "_mapRenderSettingsRetriever", new MapRenderSettings());
+                SetField(Map, "_mapRenderSettingsRetriever", RenderSettings);
                 SetField(Map, "<Ground>k__BackingField", Map.gameObject.AddComponent<GroundMesh>());
                 var grid = new MapTileGrid(2, 1);
                 SetField(Map, "_tileGrid", grid);

@@ -8,9 +8,10 @@ namespace Warlander.Deedplanner.Editing
         [SerializeField] private RectTransform _rect;
         [SerializeField] private TMP_Text _label;
 
-        public void ShowDimensions(Vector2Int dimensions, Rect selection, Rect viewport)
+        public void ShowDimensions(Vector2Int dimensions, Rect selection, Rect viewport, string scope = null)
         {
-            _label.SetText("{0} × {1} tiles", dimensions.x, dimensions.y);
+            if (scope == null) _label.SetText("{0} × {1} tiles", dimensions.x, dimensions.y);
+            else _label.SetText($"{dimensions.x} × {dimensions.y} tiles · {scope}");
             float width = Mathf.Min(_label.preferredWidth + 24f, viewport.width - 12f);
             const float height = 30f;
             _rect.sizeDelta = new Vector2(width, height);

@@ -9,6 +9,8 @@ namespace Warlander.Deedplanner.Editing
         private static readonly float[] _strokeOffsets = { -2f, -1.25f, -0.75f, 0.75f, 1.25f, 2f };
         private readonly List<Vector2> _segments = new List<Vector2>();
 
+        public bool Emphasized { get; set; }
+
         public void SetSegments(IReadOnlyList<Vector2> segments)
         {
             _segments.Clear();
@@ -38,8 +40,8 @@ namespace Warlander.Deedplanner.Editing
 
         private void DrawBorder(VertexHelper vertices)
         {
-            float unitsPerPixel = canvas ? 1f / canvas.scaleFactor : 1f;
-            Color dark = new Color(0.12f, 0.09f, 0.04f, 0.75f);
+            float unitsPerPixel = (Emphasized ? 1.85f : 1f) / (canvas ? canvas.scaleFactor : 1f);
+            Color dark = new Color(0.12f, 0.09f, 0.04f, Emphasized ? 1f : 0.75f);
             Color clear = new Color(dark.r, dark.g, dark.b, 0);
             for (int i = 0; i < _segments.Count; i += 2)
             {

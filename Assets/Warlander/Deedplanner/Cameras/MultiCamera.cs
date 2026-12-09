@@ -315,6 +315,7 @@ namespace Warlander.Deedplanner.Cameras
                     HasCurrentCaveHit = _caveHitResolver.TryResolve(caveChunk, raycastHit.triangleIndex,
                         out CaveHit caveHit);
                     CurrentCaveHit = caveHit;
+                    if (!_tabContext.ShowMapHoverTooltip) return;
 
                     bool isHeightEditing = _tabContext.CurrentTab == Tab.Height;
 

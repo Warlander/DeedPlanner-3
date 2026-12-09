@@ -10,6 +10,7 @@ using Warlander.Deedplanner.Domain.Entities.Walls;
 using Warlander.Deedplanner.Docks;
 using Warlander.Deedplanner.Bridges;
 using System;
+using System.Collections.Generic;
 
 namespace Warlander.Deedplanner.Editing
 {
@@ -28,6 +29,7 @@ namespace Warlander.Deedplanner.Editing
             WallSupportSide supportSide = WallSupportSide.Ground);
         Decoration SetDecoration(int x, int y, DecorationData data, Vector2 localPosition, float rotation,
             int level, bool floatOnWater = false);
+        void RemoveSelectedDecorations(IReadOnlyList<Decoration> decorations);
         IMapDockStroke BeginDockStroke(int anchorX, int anchorY);
         Bridge PlaceBridge(BridgePlacementRequest request);
         void RemoveBridge(Bridge bridge);

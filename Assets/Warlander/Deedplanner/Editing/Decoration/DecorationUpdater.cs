@@ -16,7 +16,7 @@ using Warlander.Deedplanner.Settings;
 
 namespace Warlander.Deedplanner.Editing
 {
-    public class DecorationUpdater : IUpdater
+    public partial class DecorationUpdater : IUpdater
     {
         public static readonly LogCategory Category = new LogCategory("Decorations");
 
@@ -87,6 +87,7 @@ namespace Warlander.Deedplanner.Editing
             _view.SnapToGridChanged += OnSnapToGridChanged;
             _view.RotationSnappingChanged += OnRotationSnappingChanged;
             _view.RotationSensitivityChanged += OnRotationSensitivityChanged;
+            InitializeAreaRemoval();
 
             foreach (DecorationData data in _dataCatalog.GetAllDecorations())
             {
@@ -136,6 +137,12 @@ namespace Warlander.Deedplanner.Editing
 
         public void Tick()
         {
+            if (_removingArea)
+            {
+                TickAreaRemoval();
+                return;
+            }
+
             float rotationEditSensitivity = 1;
             float.TryParse(_rotationSensitivity, NumberStyles.Any, CultureInfo.InvariantCulture, out rotationEditSensitivity);
 
@@ -390,6 +397,7 @@ namespace Warlander.Deedplanner.Editing
             }
 
             _ghostObject = ghost;
+            if (_removingArea) _ghostObject.SetActive(false);
         }
 
         private Vector3 CalculateCorrectedPosition(Vector3 originalPosition, DecorationData data, bool snapToGrid)
@@ -476,6 +484,7 @@ namespace Warlander.Deedplanner.Editing
 
         public void Disable()
         {
+            if (_removingArea) SetAreaRemovalMode(false);
             if (_ghostObject)
             {
                 _ghostObject.SetActive(false);

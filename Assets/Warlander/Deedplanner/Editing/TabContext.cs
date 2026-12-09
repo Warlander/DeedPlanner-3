@@ -14,6 +14,7 @@ namespace Warlander.Deedplanner.Editing
         public event Action<Tab> TabChanged;
 
         public TileSelectionMode TileSelectionMode { get; set; }
+        public bool ShowMapHoverTooltip { get; set; } = true;
 
         public Tab CurrentTab
         {
