@@ -8,7 +8,7 @@ Skills live canonically in `.agents/skills/`. `.claude/skills/` is a generated m
 
 ## Human-Facing Documentation
 
-AgentDocs are vault artifacts, not repository files. Create `.agentdoc` sources outside the repository (for example, in a system temporary directory), upload them with `vault add <file> --project DeedPlanner-3`, and do not create `Documentation/`, `docs/`, or another repo-facing documentation directory unless the developer explicitly requests repository documentation.
+Keep session reports and their generated artifacts out of the repository. Do not create a repository documentation directory unless the developer explicitly requests one.
 
 ## Proof of Work
 
@@ -68,7 +68,7 @@ Without it, play mode ENTRY stalls indefinitely while the Editor window is unfoc
 
 **Waiting for the Editor:** CLI beta.17 returns from `unity open` after launch. Use `unity status --until-ready --project-path <path> --timeout 120 --json` after launch or a domain reload instead of a tight status-polling loop. A sandbox can hide the Editor or block registry/Git traffic; distinguish that from an Editor or package failure before retrying.
 
-**AIHub Git capture on Windows:** if UPM reports invalid Git revisions even though terminal lookups succeed, inspect UPM's debug log for its Git executable. AIHub's `git-capture/git.EXE` can return empty stdout to UPM. Launch the Editor with the real Git directory first in that process's PATH (`$env:PATH = 'C:\Program Files\Git\cmd;' + $env:PATH` before `unity open`); do not change the system PATH. Restore UPM logging to Info after diagnosis.
+**UPM Git troubleshooting on Windows:** if UPM reports invalid Git revisions that resolve in the terminal, check which Git executable UPM used in its debug log. If it differs from the working executable, launch the Editor with the working Git directory first on its process PATH. Leave the system PATH unchanged and restore UPM logging to Info after diagnosis.
 
 **Old Editor removal on Windows:** Unity Hub can keep the old Editor directory as its working directory, preventing removal even after the Editor exits. If only an empty old Editor folder remains locked, restart Hub and its Hub-owned licensing helper from a neutral directory, then retry removal. Do not terminate unrelated licensing clients or the verified new Editor.
 
