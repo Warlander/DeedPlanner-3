@@ -3,7 +3,9 @@
 ## Unreleased
 
 - Added Remove area to the Objects tab to preview and remove trees, bushes, and other objects from an area on the active floor, with one Undo step
-- Moved Rotation sensitivity into a compact row aligned with the Objects tab checkboxes
+- Aligned the Objects sidebar and shortened the rotation sensitivity field
+- Grouped Search and the results under one divider in Objects, Ground, Caves, Floors, and Walls
+- Made the editing sidebars more compact and removed the extra Placement mode heading from Floors
 - Fixed the Symmetry heading not reaching both sidebar edges
 - Fixed long bridge segment buttons disappearing when the row runs out of space
 - Fixed log double-window textures so the logs match adjacent walls and the window frames keep their plank finish
