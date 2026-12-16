@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed bridge paving reflecting light differently from the same paving on flat ground
 - Added Remove area to the Objects tab to preview and remove trees, bushes, and other objects from an area on the active floor, with one Undo step
 - Aligned the Objects sidebar and shortened the rotation sensitivity field
 - Grouped Search and the results under one divider in Objects, Ground, Caves, Floors, and Walls

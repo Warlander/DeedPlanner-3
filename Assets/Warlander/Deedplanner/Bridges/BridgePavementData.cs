@@ -46,6 +46,10 @@ namespace Warlander.Deedplanner.Bridges
         {
             await ModelMaterialTextures.ApplyAsync(_overlayMaterial, Tex,
                 Shader.GetGlobalFloat(ShaderPropertyIds.BridgesPavementParallax) > 0.5f);
+            if (!_overlayMaterial) return;
+
+            bool hasNormal = _overlayMaterial.GetTexture(ShaderPropertyIds.NormalMap);
+            _overlayMaterial.SetFloat(ShaderPropertyIds.Glossiness, TerrainSurfaceProperties.GetSmoothness(hasNormal));
         }
     }
 }

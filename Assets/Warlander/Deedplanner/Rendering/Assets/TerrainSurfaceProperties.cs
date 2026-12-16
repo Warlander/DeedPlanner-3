@@ -16,10 +16,12 @@ namespace Warlander.Deedplanner.Rendering.Assets
             _heights.filterMode = FilterMode.Point;
         }
 
+        internal static float GetSmoothness(bool hasNormal) => hasNormal ? 0.35f : 0f;
+
         public void Set(int index, TextureReference reference, bool hasNormal, bool hasHeight = false)
         {
             Vector2 range = reference.SpecularRange;
-            _properties.SetPixels(new[] { new Color(range.x, range.y, hasNormal ? 0.35f : 0, hasNormal ? 1 : 0) }, index);
+            _properties.SetPixels(new[] { new Color(range.x, range.y, GetSmoothness(hasNormal), hasNormal ? 1 : 0) }, index);
             _properties.Apply(false, false);
             _heights.SetPixels(new[] { new Color(hasHeight ? reference.HeightScale : 0, 0, 0, 0) }, index);
             _heights.Apply(false, false);

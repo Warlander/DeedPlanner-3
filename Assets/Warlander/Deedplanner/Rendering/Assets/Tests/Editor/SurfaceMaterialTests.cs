@@ -206,6 +206,20 @@ namespace Warlander.Deedplanner.Rendering.Assets.Tests
             Assert.That(array.GetPixels(2)[0].a, Is.Zero);
         }
 
+        [TestCase(true, 0.35f)]
+        [TestCase(false, 0f)]
+        public void BridgePavingMatchesTerrainSmoothness(bool hasNormal, float expected)
+        {
+            var loader = new FixedTextureLoader(Track(new Texture2D(1, 1)));
+            var normal = hasNormal ? new TextureReference(loader, "normal.dds", normalMap: true) : null;
+            var reference = new TextureReference(loader, "surface.dds", normalReference: normal);
+            var paving = new BridgePavementData("Pavement", "p", reference, null);
+
+            Material material = Track(paving.GetOrCreateOverlayMaterial());
+
+            Assert.That(material.GetFloat(ShaderPropertyIds.Glossiness), Is.EqualTo(expected));
+        }
+
         [TestCase(-10f, 0f)]
         [TestCase(0f, 0f)]
         [TestCase(30f, 0.5f)]
