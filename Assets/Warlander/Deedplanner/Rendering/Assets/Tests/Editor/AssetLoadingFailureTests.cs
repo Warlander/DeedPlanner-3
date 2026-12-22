@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -10,6 +13,82 @@ namespace Warlander.Deedplanner.Rendering.Assets.Tests
 {
     public class AssetLoadingFailureTests
     {
+        [TestCase(false)]
+        [TestCase(true)]
+        public async Task ModelLoader_HidesPartialMeshesAndReleasesFailedLoads(bool fail)
+        {
+            string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".wom").Replace('\\', '/');
+            var parts = new DelayedModelParts(fail);
+            var loader = new WurmModelLoader(parts, parts, new RecordingLogger());
+            GameObject model = null;
+            try
+            {
+                string[] names = { "Post_LOD0Mesh", "Lode7Mesh", "PostLod1Mesh", "PostLOD12Mesh",
+                    "Lod2MeshTrim", "PartBoundingBox", "PartPickingBox" };
+                using (var writer = new BinaryWriter(File.Create(path)))
+                {
+                    writer.Write(names.Length);
+                    foreach (string name in names)
+                    {
+                        writer.Write(name);
+                        writer.Write(1);
+                    }
+                }
+
+                try
+                {
+                    model = await loader.LoadModelAsync(path);
+                    Assert.That(fail, Is.False);
+                    Assert.That(model.activeSelf, Is.True);
+                    Assert.That(model.GetComponentsInChildren<MeshFilter>().Select(filter => filter.name),
+                        Is.EqualTo(new[] { "Post_LOD0Mesh", "Lode7Mesh", "Lod2MeshTrim" }));
+                    Assert.That(parts.Meshes.Count(mesh => mesh), Is.EqualTo(3));
+                }
+                catch (InvalidOperationException error) when (fail)
+                {
+                    Assert.That(error.Message, Is.EqualTo("second material failed"));
+                    Assert.That(parts.Root == null, Is.True);
+                    Assert.That(parts.Meshes.All(mesh => !mesh), Is.True);
+                }
+                Assert.That(parts.FirstMeshWasVisible, Is.False);
+            }
+            finally
+            {
+                if (model) Object.DestroyImmediate(model);
+                if (parts.Root) Object.DestroyImmediate(parts.Root);
+                foreach (Mesh mesh in parts.Meshes)
+                    if (mesh) Object.DestroyImmediate(mesh);
+                Object.DestroyImmediate(parts.Material);
+                File.Delete(path);
+            }
+        }
+
+        [Test]
+        public async Task MaterialCache_DistinguishesGlossinessForPendingAndCompletedLoads()
+        {
+            var loader = new DelayedMaterialLoader();
+            var cache = new MaterialCache(loader);
+            var matte = new MaterialMetadata { MaterialName = "panel", TextureLocation = "panel.dds", Glossiness = 0.1f };
+            MaterialMetadata shiny = matte;
+            shiny.Glossiness = 0.8f;
+            try
+            {
+                Task<Material> first = cache.GetOrCreateMaterialAsync(matte);
+                Task<Material> second = cache.GetOrCreateMaterialAsync(shiny);
+                Task<Material> repeated = cache.GetOrCreateMaterialAsync(matte);
+                await Task.WhenAll(first, second, repeated);
+                Assert.That(await second, Is.Not.SameAs(await first));
+                Assert.That(await repeated, Is.SameAs(await first));
+                Assert.That(await cache.GetOrCreateMaterialAsync(shiny), Is.SameAs(await second));
+                Assert.That(await cache.GetOrCreateMaterialAsync(matte), Is.SameAs(await first));
+                Assert.That(loader.Materials, Has.Count.EqualTo(2));
+            }
+            finally
+            {
+                foreach (Material material in loader.Materials) Object.DestroyImmediate(material);
+            }
+        }
+
         [Test]
         public async Task ModelHandle_RetriesAfterLoadFailure()
         {
@@ -80,6 +159,56 @@ namespace Warlander.Deedplanner.Rendering.Assets.Tests
                 {
                     Object.DestroyImmediate(material);
                 }
+            }
+        }
+
+        private sealed class DelayedModelParts : IWurmMeshLoader, IWurmMaterialLoader
+        {
+            private readonly bool _fail;
+            private int _requests;
+            public List<Mesh> Meshes { get; } = new List<Mesh>();
+            public Material Material { get; } = new Material(Shader.Find("Standard"));
+            public GameObject Root { get; private set; }
+            public bool? FirstMeshWasVisible { get; private set; }
+
+            public DelayedModelParts(bool fail)
+            {
+                _fail = fail;
+            }
+
+            public Mesh LoadMesh(BinaryReader source, Vector3 scale)
+            {
+                var mesh = new Mesh { name = source.ReadString() };
+                Meshes.Add(mesh);
+                return mesh;
+            }
+
+            public async Task<Material> LoadMaterialAsync(BinaryReader source, string modelFolder)
+            {
+                if (++_requests == 2)
+                {
+                    await Task.Yield();
+                    MeshFilter first = Resources.FindObjectsOfTypeAll<MeshFilter>().Single(filter => filter.sharedMesh == Meshes[0]);
+                    Root = first.transform.root.gameObject;
+                    FirstMeshWasVisible = first.gameObject.activeInHierarchy;
+                    if (_fail) throw new InvalidOperationException("second material failed");
+                }
+                return Material;
+            }
+
+            public MaterialMetadata LoadMaterialMetadata(BinaryReader source, string modelFolder) => default;
+        }
+
+        private sealed class DelayedMaterialLoader : IMaterialLoader
+        {
+            public List<Material> Materials { get; } = new List<Material>();
+
+            public async Task<Material> CreateMaterialAsync(MaterialMetadata materialMetadata)
+            {
+                await Task.Yield();
+                var material = new Material(Shader.Find("Standard"));
+                Materials.Add(material);
+                return material;
             }
         }
 

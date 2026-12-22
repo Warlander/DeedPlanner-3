@@ -1,6 +1,7 @@
 using Warlander.Deedplanner.Platform.Web;
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using UnityEngine;
 using Warlander.Deedplanner.Logging;
@@ -10,6 +11,9 @@ namespace Warlander.Deedplanner.Rendering.Assets
 {
     public class WurmModelLoader : IWurmModelLoader
     {
+        private static readonly Regex _lowerDetailMesh = new Regex(@"lod0*[1-9][0-9]*(?:mesh)?\z",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
         private readonly IWurmMeshLoader _meshLoader;
         private readonly IWurmMaterialLoader _materialLoader;
         private readonly ICategoryLogger _logger;
@@ -40,39 +44,53 @@ namespace Warlander.Deedplanner.Rendering.Assets
             using BinaryReader source = new BinaryReader(new MemoryStream(data));
             string fileFolder = path.Substring(0, path.LastIndexOf("/", StringComparison.Ordinal));
 
-            GameObject modelGameObject = new GameObject(Path.GetFileNameWithoutExtension(path));
-
             int meshCount = source.ReadInt32();
-            int loadedMeshes = 0;
-            for (int i = 0; i < meshCount; i++)
+            GameObject model = new GameObject(Path.GetFileNameWithoutExtension(path));
+            model.SetActive(false);
+            try
             {
-                var loadedMesh = await LoadMeshObjectAsync(source, fileFolder, scale);
-                if (loadedMesh)
+                for (int i = 0; i < meshCount; i++)
                 {
-                    loadedMesh.transform.SetParent(modelGameObject.transform);
+                    await LoadMeshObjectAsync(source, fileFolder, scale, model.transform);
                 }
 
-                loadedMeshes++;
-
-                if (loadedMeshes == meshCount)
-                {
-                    return modelGameObject;
-                }
+                model.SetActive(true);
+                return model;
             }
-            
-            return modelGameObject;
+            catch
+            {
+                if (model)
+                {
+                    foreach (MeshFilter filter in model.GetComponentsInChildren<MeshFilter>(true))
+                        Release(filter.sharedMesh);
+                    Release(model);
+                }
+                throw;
+            }
         }
 
-        private async Task<GameObject> LoadMeshObjectAsync(BinaryReader source, string fileFolder, Vector3 scale)
+        private async Task LoadMeshObjectAsync(BinaryReader source, string fileFolder, Vector3 scale, Transform parent)
         {
             Mesh loadedMesh = _meshLoader.LoadMesh(source, scale);
             string meshName = loadedMesh.name;
-            
-            string meshNameLowercase = meshName.ToLower();
-            bool discardMesh = meshNameLowercase.Contains("boundingbox")
-                               || meshNameLowercase.Contains("pickingbox")
-                               || (meshNameLowercase.Contains("lod") && !meshNameLowercase.Contains("lod0"));
-            
+            bool discardMesh = meshName.Contains("boundingbox", StringComparison.OrdinalIgnoreCase)
+                               || meshName.Contains("pickingbox", StringComparison.OrdinalIgnoreCase)
+                               || _lowerDetailMesh.IsMatch(meshName);
+            MeshRenderer renderer = null;
+            if (discardMesh)
+            {
+                _logger.Message("Discarding mesh " + meshName);
+                Release(loadedMesh);
+            }
+            else
+            {
+                _logger.Message("Loading mesh " + meshName);
+                GameObject meshObject = new GameObject(meshName);
+                meshObject.transform.SetParent(parent, false);
+                meshObject.AddComponent<MeshFilter>().sharedMesh = loadedMesh;
+                renderer = meshObject.AddComponent<MeshRenderer>();
+            }
+
             int materialsCount = source.ReadInt32();
             if (materialsCount < 1)
             {
@@ -81,44 +99,20 @@ namespace Warlander.Deedplanner.Rendering.Assets
 
             if (!discardMesh)
             {
-                _logger.Message("Loading mesh " + meshName);
-                var mat = await _materialLoader.LoadMaterialAsync(source, fileFolder);
-
-                // WOM stores no triangle-to-material grouping, so multi-material meshes cannot be
-                // split into submeshes. Extra materials are parsed only to keep the stream aligned;
-                // the first material is used for the whole mesh (same as DeedPlanner 2).
-                for (int i = 1; i < materialsCount; i++)
-                {
-                    _materialLoader.LoadMaterialMetadata(source, fileFolder);
-                }
-
-                GameObject meshObject = new GameObject(meshName);
-
-                MeshRenderer meshRenderer = meshObject.AddComponent<MeshRenderer>();
-                MeshFilter meshFilter = meshObject.AddComponent<MeshFilter>();
-                meshFilter.sharedMesh = loadedMesh;
-                meshRenderer.sharedMaterial = mat;
-
-                return meshObject;
+                renderer.sharedMaterial = await _materialLoader.LoadMaterialAsync(source, fileFolder);
             }
-            else
+
+            // WOM does not group triangles by material. Consume unused records to reach the next mesh.
+            for (int i = discardMesh ? 0 : 1; i < materialsCount; i++)
             {
-                _logger.Message("Discarding mesh " + meshName);
-                // We need to load material metadata to advance file read to the next valid position.
-                for (int i = 0; i < materialsCount; i++)
-                {
-                    _materialLoader.LoadMaterialMetadata(source, fileFolder);
-                }
-                if (Application.isPlaying)
-                {
-                    Object.Destroy(loadedMesh);
-                }
-                else
-                {
-                    Object.DestroyImmediate(loadedMesh);
-                }
-                return null;
+                _materialLoader.LoadMaterialMetadata(source, fileFolder);
             }
+        }
+
+        private static void Release(Object instance)
+        {
+            if (Application.isPlaying) Object.Destroy(instance);
+            else Object.DestroyImmediate(instance);
         }
     }
 }

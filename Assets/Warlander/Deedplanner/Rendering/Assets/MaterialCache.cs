@@ -17,7 +17,7 @@ namespace Warlander.Deedplanner.Rendering.Assets
 
         public async Task<Material> GetOrCreateMaterialAsync(MaterialMetadata materialMetadata)
         {
-            MaterialKey materialKey = new MaterialKey(materialMetadata.MaterialName, materialMetadata.TextureLocation);
+            MaterialKey materialKey = new MaterialKey(materialMetadata);
 
             if (_cachedMaterials.TryGetValue(materialKey, out Material cachedMaterial))
             {
@@ -44,15 +44,17 @@ namespace Warlander.Deedplanner.Rendering.Assets
             }
         }
 
-        private struct MaterialKey
+        private readonly struct MaterialKey
         {
             public string Name { get; }
             public string TextureLocation { get; }
+            public float Glossiness { get; }
 
-            public MaterialKey(string name, string textureLocation)
+            public MaterialKey(MaterialMetadata metadata)
             {
-                Name = name;
-                TextureLocation = textureLocation;
+                Name = metadata.MaterialName;
+                TextureLocation = metadata.TextureLocation;
+                Glossiness = metadata.Glossiness;
             }
         }
     }
