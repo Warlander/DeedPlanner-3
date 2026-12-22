@@ -504,8 +504,15 @@ namespace Warlander.Deedplanner.Domain
             return GetVerticalFence(level);
         }
 
+        private static bool WallNeedsChange(Wall current, WallData data, bool reversed,
+            WallSupportSide supportSide, PlacementFinish finish)
+        {
+            return !current || current.Data != data || current.Reversed != reversed ||
+                   current.SupportSide != supportSide || current.Finish != finish;
+        }
+
         public Wall SetVerticalWall(WallData data, bool reversed, int level,
-            WallSupportSide supportSide = WallSupportSide.Ground)
+            WallSupportSide supportSide = WallSupportSide.Ground, PlacementFinish finish = default)
         {
             EntityData wallEntityData = new EntityData(level, EntityType.Vwall);
             LevelEntity wallEntity;
@@ -519,19 +526,19 @@ namespace Warlander.Deedplanner.Domain
 
             if (data != null)
             {
-                bool wallNeedsChange = !data.ArchBuildable && (!currentWall || currentWall.Data != data || currentWall.Reversed != reversed || currentWall.SupportSide != supportSide);
-                bool fenceNeedsChange = data.ArchBuildable && (!currentFence || currentFence.Data != data || currentFence.Reversed != reversed || currentFence.SupportSide != supportSide);
+                bool wallNeedsChange = !data.ArchBuildable && WallNeedsChange(currentWall, data, reversed, supportSide, finish);
+                bool fenceNeedsChange = data.ArchBuildable && WallNeedsChange(currentFence, data, reversed, supportSide, finish);
                 bool wallNeedsRemoval = (wallNeedsChange && !data.ArchBuildable && currentWall) || (data.ArchBuildable && currentWall && !currentWall.Data.Arch);
 
                 if (wallNeedsChange)
                 {
-                    Wall wall = CreateNewVerticalWall(wallEntityData, data, reversed, supportSide);
+                    Wall wall = CreateNewVerticalWall(wallEntityData, data, reversed, supportSide, finish);
                     ApplyEntityChange(wallEntityData, currentWall, wall);
                     return wall;
                 }
                 if (fenceNeedsChange)
                 {
-                    Wall fence = CreateNewVerticalWall(fenceEntityData, data, reversed, supportSide);
+                    Wall fence = CreateNewVerticalWall(fenceEntityData, data, reversed, supportSide, finish);
                     ApplyEntityChange(fenceEntityData, currentFence, fence);
                     return fence;
                 }
@@ -560,14 +567,15 @@ namespace Warlander.Deedplanner.Domain
             return null;
         }
 
-        private Wall CreateNewVerticalWall(EntityData entity, WallData data, bool reversed, WallSupportSide supportSide)
+        private Wall CreateNewVerticalWall(EntityData entity, WallData data, bool reversed,
+            WallSupportSide supportSide, PlacementFinish finish)
         {
             Tile end = Map.GetRelativeTile(this, 0, 1);
             int slopeDifference = supportSide != WallSupportSide.Ground ? 0 : entity.Level < 0
                 ? CaveHeight - end.CaveHeight : SurfaceHeight - end.SurfaceHeight;
             GameObject wallObject = new GameObject("Vertical Wall " + data.Name, typeof(Wall));
             Wall wall = wallObject.GetComponent<Wall>();
-            wall.Initialize(this, data, reversed, slopeDifference, supportSide);
+            wall.Initialize(this, data, reversed, slopeDifference, supportSide, finish);
             wallObject.transform.rotation = Quaternion.Euler(0, 90, 0);
 
             Entities[entity] = wall;
@@ -624,7 +632,7 @@ namespace Warlander.Deedplanner.Domain
         }
 
         public Wall SetHorizontalWall(WallData data, bool reversed, int level,
-            WallSupportSide supportSide = WallSupportSide.Ground)
+            WallSupportSide supportSide = WallSupportSide.Ground, PlacementFinish finish = default)
         {
             EntityData wallEntityData = new EntityData(level, EntityType.Hwall);
             LevelEntity wallEntity;
@@ -638,19 +646,19 @@ namespace Warlander.Deedplanner.Domain
 
             if (data != null)
             {
-                bool wallNeedsChange = !data.ArchBuildable && (!currentWall || currentWall.Data != data || currentWall.Reversed != reversed || currentWall.SupportSide != supportSide);
-                bool fenceNeedsChange = data.ArchBuildable && (!currentFence || currentFence.Data != data || currentFence.Reversed != reversed || currentFence.SupportSide != supportSide);
+                bool wallNeedsChange = !data.ArchBuildable && WallNeedsChange(currentWall, data, reversed, supportSide, finish);
+                bool fenceNeedsChange = data.ArchBuildable && WallNeedsChange(currentFence, data, reversed, supportSide, finish);
                 bool wallNeedsRemoval = (wallNeedsChange && !data.ArchBuildable && currentWall) || (data.ArchBuildable && currentWall && !currentWall.Data.Arch);
 
                 if (wallNeedsChange)
                 {
-                    Wall wall = CreateNewHorizontalWall(wallEntityData, data, reversed, supportSide);
+                    Wall wall = CreateNewHorizontalWall(wallEntityData, data, reversed, supportSide, finish);
                     ApplyEntityChange(wallEntityData, currentWall, wall);
                     return wall;
                 }
                 if (fenceNeedsChange)
                 {
-                    Wall fence = CreateNewHorizontalWall(fenceEntityData, data, reversed, supportSide);
+                    Wall fence = CreateNewHorizontalWall(fenceEntityData, data, reversed, supportSide, finish);
                     ApplyEntityChange(fenceEntityData, currentFence, fence);
                     return fence;
                 }
@@ -678,14 +686,15 @@ namespace Warlander.Deedplanner.Domain
             return null;
         }
 
-        private Wall CreateNewHorizontalWall(EntityData entity, WallData data, bool reversed, WallSupportSide supportSide)
+        private Wall CreateNewHorizontalWall(EntityData entity, WallData data, bool reversed,
+            WallSupportSide supportSide, PlacementFinish finish)
         {
             Tile end = Map.GetRelativeTile(this, 1, 0);
             int slopeDifference = supportSide != WallSupportSide.Ground ? 0 : entity.Level < 0
                 ? CaveHeight - end.CaveHeight : SurfaceHeight - end.SurfaceHeight;
             GameObject wallObject = new GameObject("Horizontal Wall " + data.Name, typeof(Wall));
             Wall wall = wallObject.GetComponent<Wall>();
-            wall.Initialize(this, data, reversed, slopeDifference, supportSide);
+            wall.Initialize(this, data, reversed, slopeDifference, supportSide, finish);
             wallObject.transform.rotation = Quaternion.Euler(0, 180, 0);
 
             Entities[entity] = wall;
@@ -710,6 +719,33 @@ namespace Warlander.Deedplanner.Domain
             return null;
         }
 
+        public Decoration FindNearbyDecoration(int level, Vector3 position)
+        {
+            const float minimumGap = 0.25f;
+            for (int x = -1; x <= 1; x++)
+            {
+                for (int y = -1; y <= 1; y++)
+                {
+                    Tile tile = Map.GetRelativeTile(this, x, y);
+                    if (tile == null) continue;
+                    foreach (KeyValuePair<EntityData, LevelEntity> entry in tile.Entities)
+                    {
+                        if (entry.Key.Level != level || entry.Value is not Decoration decoration) continue;
+                        Vector3 offset = decoration.transform.position - position;
+                        offset.y = 0;
+                        if (offset.sqrMagnitude < minimumGap * minimumGap) return decoration;
+                    }
+                }
+            }
+            return null;
+        }
+
+        public void CollectDecorations(int level, List<Decoration> result)
+        {
+            foreach (KeyValuePair<EntityData, LevelEntity> entry in Entities)
+                if (entry.Key.Level == level && entry.Value is Decoration decoration) result.Add(decoration);
+        }
+
         public IEnumerable<Decoration> GetDecorations()
         {
             List<Decoration> decorations = new List<Decoration>();
@@ -724,7 +760,8 @@ namespace Warlander.Deedplanner.Domain
             return decorations;
         }
 
-        public Decoration SetDecoration(DecorationData data, Vector2 position, float rotation, int level, bool floatOnWater = false)
+        public Decoration SetDecoration(DecorationData data, Vector2 position, float rotation, int level,
+            bool floatOnWater = false, PlacementFinish finish = default)
         {
             if (position.x < 0 || position.x >= 4 || position.y < 0 || position.y >= 4)
             {
@@ -735,18 +772,23 @@ namespace Warlander.Deedplanner.Domain
             LevelEntity decorationEntity;
             Entities.TryGetValue(decorationEntityData, out decorationEntity);
             Decoration currentDecoration = decorationEntity as Decoration;
-            bool needsChange = !currentDecoration || currentDecoration.Data != data ||
+            bool needsChange = !currentDecoration || currentDecoration.Data != data || currentDecoration.Finish != finish ||
                                currentDecoration.Position != position || Math.Abs(currentDecoration.Rotation - rotation) > float.Epsilon;
 
             if (data != null && needsChange)
             {
-                Decoration decoration = CreateNewDecoration(decorationEntityData, data, position, rotation);
+                Decoration decoration = CreateNewDecoration(decorationEntityData, data, position, rotation, finish);
                 ApplyEntityChange(decorationEntityData, currentDecoration, decoration);
                 return decoration;
             }
 
-            if (data == null && decorationEntity)
+            if (data == null && currentDecoration)
             {
+                if (currentDecoration.Data.Floating != floatOnWater)
+                {
+                    decorationEntityData = new FreeformEntityData(level, EntityType.Object, position.x, position.y,
+                        currentDecoration.Data.Floating);
+                }
                 ApplyEntityChange(decorationEntityData, currentDecoration, null);
                 return null;
             }
@@ -754,11 +796,12 @@ namespace Warlander.Deedplanner.Domain
             return null;
         }
 
-        private Decoration CreateNewDecoration(FreeformEntityData entity, DecorationData data, Vector2 position, float rotation)
+        private Decoration CreateNewDecoration(FreeformEntityData entity, DecorationData data, Vector2 position,
+            float rotation, PlacementFinish finish)
         {
             GameObject decorationObject = new GameObject("Decoration " + data.Name, typeof(Decoration));
             Decoration decoration = decorationObject.GetComponent<Decoration>();
-            decoration.Initialize(this, data, position, rotation);
+            decoration.Initialize(this, data, position, rotation, finish);
             Entities[entity] = decoration;
             Map.AddEntityToMap(decorationObject, entity.Level);
 
@@ -1011,13 +1054,14 @@ namespace Warlander.Deedplanner.Domain
                 reversed = !reversed;
             }
 
+            PlacementFinish finish = PlacementFinishXml.Read(element);
             if (horizontal)
             {
-                SetHorizontalWall(data, reversed, level, supportSide);
+                SetHorizontalWall(data, reversed, level, supportSide, finish);
             }
             else
             {
-                SetVerticalWall(data, reversed, level, supportSide);
+                SetVerticalWall(data, reversed, level, supportSide, finish);
             }
         }
 
@@ -1067,7 +1111,8 @@ namespace Warlander.Deedplanner.Domain
                 rotation = -rotation + 180 * Mathf.Deg2Rad;
             }
 
-            Decoration decoration = SetDecoration(data, position, rotation, level, data.Floating);
+            Decoration decoration = SetDecoration(data, position, rotation, level, data.Floating,
+                PlacementFinishXml.Read(element));
             if (decoration == null)
             {
                 _logger.Warning("Decoration position out of bounds at X: " + position.x + ", Y: " + position.y);

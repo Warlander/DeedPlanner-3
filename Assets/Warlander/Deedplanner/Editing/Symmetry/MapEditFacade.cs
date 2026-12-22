@@ -120,7 +120,7 @@ namespace Warlander.Deedplanner.Editing
         }
 
         public void SetHorizontalWall(int x, int y, WallData data, bool reversed, int level,
-            WallSupportSide supportSide = WallSupportSide.Ground)
+            WallSupportSide supportSide = WallSupportSide.Ground, PlacementFinish finish = default)
         {
             Map map = _mapHandler.Map;
             if (x < 0 || x >= map.Width || y < 0 || y > map.Height)
@@ -147,12 +147,12 @@ namespace Warlander.Deedplanner.Editing
                 bool targetReversed = (transform & SymmetryTransform.ReflectY) != 0 ? !reversed : reversed;
                 WallSupportSide targetSupport = ReflectWallSupport(supportSide,
                     (transform & SymmetryTransform.ReflectY) != 0);
-                map[targetX, targetY].SetHorizontalWall(data, targetReversed, level, targetSupport);
+                map[targetX, targetY].SetHorizontalWall(data, targetReversed, level, targetSupport, finish);
             });
         }
 
         public void SetVerticalWall(int x, int y, WallData data, bool reversed, int level,
-            WallSupportSide supportSide = WallSupportSide.Ground)
+            WallSupportSide supportSide = WallSupportSide.Ground, PlacementFinish finish = default)
         {
             Map map = _mapHandler.Map;
             if (x < 0 || x > map.Width || y < 0 || y >= map.Height)
@@ -179,7 +179,7 @@ namespace Warlander.Deedplanner.Editing
                 bool targetReversed = (transform & SymmetryTransform.ReflectX) != 0 ? !reversed : reversed;
                 WallSupportSide targetSupport = ReflectWallSupport(supportSide,
                     (transform & SymmetryTransform.ReflectX) != 0);
-                map[targetX, targetY].SetVerticalWall(data, targetReversed, level, targetSupport);
+                map[targetX, targetY].SetVerticalWall(data, targetReversed, level, targetSupport, finish);
             });
         }
 
@@ -193,7 +193,7 @@ namespace Warlander.Deedplanner.Editing
         }
 
         public Decoration SetDecoration(int x, int y, DecorationData data, Vector2 localPosition, float rotation,
-            int level, bool floatOnWater = false)
+            int level, bool floatOnWater = false, PlacementFinish finish = default)
         {
             Map map = _mapHandler.Map;
             if (x < 0 || x > map.Width || y < 0 || y > map.Height)
@@ -237,7 +237,7 @@ namespace Warlander.Deedplanner.Editing
                 {
                     return;
                 }
-                if (data != null && HasNearbyDecoration(map, worldX, worldY, level))
+                if (data != null && map[targetX, targetY].FindNearbyDecoration(level, new Vector3(worldX, 0, worldY)))
                 {
                     return;
                 }
@@ -257,7 +257,7 @@ namespace Warlander.Deedplanner.Editing
                 }
 
                 Decoration result = map[targetX, targetY].SetDecoration(data, targetPosition,
-                    data?.FixedRotation ?? transform.TransformRotation(rotation), level, floatOnWater);
+                    data?.FixedRotation ?? transform.TransformRotation(rotation), level, floatOnWater, finish);
                 if (transform == SymmetryTransform.Identity)
                 {
                     original = result;
@@ -657,38 +657,6 @@ namespace Warlander.Deedplanner.Editing
 
                 action(new SymmetryCellTarget(targetX, targetY, transform));
             });
-        }
-
-        private static bool HasNearbyDecoration(Map map, float worldX, float worldY, int level)
-        {
-            int centerX = Mathf.FloorToInt(worldX / 4f);
-            int centerY = Mathf.FloorToInt(worldY / 4f);
-            var target = new Vector2(worldX, worldY);
-            for (int offsetX = -1; offsetX <= 1; offsetX++)
-            {
-                for (int offsetY = -1; offsetY <= 1; offsetY++)
-                {
-                    int x = centerX + offsetX;
-                    int y = centerY + offsetY;
-                    if (x < 0 || x > map.Width || y < 0 || y > map.Height)
-                    {
-                        continue;
-                    }
-                    foreach (Decoration decoration in map[x, y].GetDecorations())
-                    {
-                        if (decoration.Level != level)
-                        {
-                            continue;
-                        }
-                        Vector3 position = decoration.transform.position;
-                        if (Vector2.Distance(target, new Vector2(position.x, position.z)) < 0.25f)
-                        {
-                            return true;
-                        }
-                    }
-                }
-            }
-            return false;
         }
 
         internal static void ForEachVertex(Map map, SymmetrySnapshot snapshot, int x, int y,

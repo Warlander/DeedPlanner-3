@@ -15,6 +15,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Walls
     public class Wall : LevelEntity
     {
         public WallData Data { get; private set; }
+        public PlacementFinish Finish { get; private set; }
         public bool Reversed { get; private set; }
         public WallSupportSide SupportSide { get; private set; }
         public override Materials Materials => Data.Materials;
@@ -26,7 +27,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Walls
         private Mesh boundsMesh;
 
         public void Initialize(Tile tile, WallData data, bool reversed, int slopeDifference,
-            WallSupportSide supportSide = WallSupportSide.Ground)
+            WallSupportSide supportSide = WallSupportSide.Ground, PlacementFinish finish = default)
         {
             Tile = tile;
             gameObject.layer = LayerMasks.WallLayer;
@@ -37,6 +38,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Walls
             }
 
             Data = data;
+            Finish = finish;
             Reversed = reversed;
             SupportSide = supportSide;
             boundsMesh = CreateBoundsMesh(slopeDifference);
@@ -94,15 +96,15 @@ namespace Warlander.Deedplanner.Domain.Entities.Walls
 
             if (firstFloor)
             {
-                Data.BottomModel.CreateOrGetModel(slopeDifference, model => OnModelLoaded(Data.BottomModel, model));
+                Data.BottomModel.CreateOrGetModel(slopeDifference, model => OnModelLoaded(Data.BottomModel, model, firstFloor));
             }
             else
             {
-                Data.NormalModel.CreateOrGetModel(slopeDifference, model => OnModelLoaded(Data.NormalModel, model));
+                Data.NormalModel.CreateOrGetModel(slopeDifference, model => OnModelLoaded(Data.NormalModel, model, firstFloor));
             }
         }
 
-        private void OnModelLoaded(ModelHandle originalModel, GameObject newModel)
+        private void OnModelLoaded(ModelHandle originalModel, GameObject newModel, bool firstFloor)
         {
             if (_model)
             {
@@ -133,6 +135,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Walls
             // ReSharper disable once Unity.InefficientPropertyAccess
             meshCollider.enabled = true;
             
+            Data.Finish.Apply(_model, Finish, firstFloor);
             OnModelLoadedCallback(_model);
         }
 
@@ -246,6 +249,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Walls
             if (Data.HouseWall) {
                 localRoot.SetAttribute("reversed", Reversed.ToString().ToLower());
             }
+            PlacementFinishXml.Write(localRoot, Finish);
         }
 
         public override string ToString()
@@ -254,6 +258,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Walls
 
             build.Append("X: ").Append(Tile.X).Append(" Y: ").Append(Tile.Y).AppendLine();
             build.Append(Data.Name);
+            Finish.AppendDyes(build, Data.Finish);
             build.AppendLine().Append("Base: ").Append(SupportSide == WallSupportSide.Ground ? "Ground" : "Support deck");
             if (Debug.isDebugBuild)
             {

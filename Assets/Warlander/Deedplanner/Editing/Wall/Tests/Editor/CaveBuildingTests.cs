@@ -196,6 +196,81 @@ namespace Warlander.Deedplanner.Editing.Tests
             Assert.That(wall.gameObject.activeSelf, Is.True);
         }
 
+        [TestCase(true, 0)]
+        [TestCase(false, 0)]
+        [TestCase(true, -2)]
+        [TestCase(false, -2)]
+        public void RepaintingArchAndFenceChangesOnlyTheirOwnFinishAndUndoesAsOneStroke(bool horizontal, int level)
+        {
+            Tile tile = _fixture.Tile;
+            var red = new PlacementFinish(null, new Color32(222, 15, 8, 255), null);
+            var blue = new PlacementFinish(null, new Color32(1, 26, 219, 255), null);
+            Wall Put(WallData data, PlacementFinish finish) => horizontal
+                ? tile.SetHorizontalWall(data, true, level, WallSupportSide.Tile, finish)
+                : tile.SetVerticalWall(data, true, level, WallSupportSide.Tile, finish);
+            Wall Arch() => horizontal ? tile.GetHorizontalWall(level) : tile.GetVerticalWall(level);
+            Wall Fence() => horizontal ? tile.GetHorizontalFence(level) : tile.GetVerticalFence(level);
+
+            Wall initialArch = Put(_fixture.Arch, red);
+            Wall initialFence = Put(_fixture.Fence, blue);
+            _fixture.Facade.FinishAction();
+            Assert.That(Put(_fixture.Arch, red), Is.Null);
+            Assert.That(Put(_fixture.Fence, blue), Is.Null);
+
+            Wall paintedArch = Put(_fixture.Arch, blue);
+            Assert.That(Fence(), Is.SameAs(initialFence));
+            Wall clearedFence = Put(_fixture.Fence, default);
+            _fixture.Facade.FinishAction();
+            Assert.That(paintedArch.Finish, Is.EqualTo(blue));
+            Assert.That(clearedFence.Finish, Is.EqualTo(default(PlacementFinish)));
+            Assert.That(paintedArch.SupportSide, Is.EqualTo(WallSupportSide.Tile));
+            Assert.That(clearedFence.Reversed, Is.True);
+
+            _fixture.Map.CommandManager.Undo();
+            Assert.That(Arch(), Is.SameAs(initialArch));
+            Assert.That(Arch().Finish, Is.EqualTo(red));
+            Assert.That(Fence(), Is.SameAs(initialFence));
+            Assert.That(Fence().Finish, Is.EqualTo(blue));
+            _fixture.Map.CommandManager.Redo();
+            Assert.That(Arch(), Is.SameAs(paintedArch));
+            Assert.That(Fence(), Is.SameAs(clearedFence));
+        }
+
+        [Test]
+        public void MirroredWallsKeepFinishWhenOrientationAndDockSupportFlip()
+        {
+            var finish = new PlacementFinish(null, new Color32(0, 0, 0, 255), new Color32(255, 255, 255, 255));
+            _fixture.Symmetry.PlaceVerticalAxis(3);
+            _fixture.Symmetry.PlaceHorizontalAxis(3);
+            _fixture.Facade.SetHorizontalWall(0, 0, _fixture.Wall, false, 1, WallSupportSide.Tile, finish);
+            _fixture.Facade.SetVerticalWall(0, 0, _fixture.Fence, false, 1, WallSupportSide.Tile, finish);
+            _fixture.Facade.FinishAction();
+
+            for (int x = 0; x <= 1; x++)
+            {
+                for (int y = 0; y <= 1; y++)
+                {
+                    Wall wall = _fixture.Map[x * 2, y * 3].GetHorizontalWall(1);
+                    Wall fence = _fixture.Map[x * 3, y * 2].GetVerticalFence(1);
+                    Assert.That(wall.Finish, Is.EqualTo(finish));
+                    Assert.That(fence.Finish, Is.EqualTo(finish));
+                    Assert.That(wall.Reversed, Is.EqualTo(y == 1));
+                    Assert.That(fence.Reversed, Is.EqualTo(x == 1));
+                    Assert.That(wall.SupportSide, Is.EqualTo(y == 1 ? WallSupportSide.OppositeTile : WallSupportSide.Tile));
+                    Assert.That(fence.SupportSide, Is.EqualTo(x == 1 ? WallSupportSide.OppositeTile : WallSupportSide.Tile));
+                }
+            }
+
+            _fixture.Facade.SetHorizontalWall(0, 0, null, false, 1);
+            _fixture.Facade.SetVerticalWall(0, 0, null, false, 1);
+            _fixture.Facade.FinishAction();
+            Assert.That(_fixture.Map[2, 3].GetHorizontalWall(1), Is.Null);
+            Assert.That(_fixture.Map[3, 2].GetVerticalFence(1), Is.Null);
+            _fixture.Map.CommandManager.Undo();
+            Assert.That(_fixture.Map[2, 3].GetHorizontalWall(1).Finish, Is.EqualTo(finish));
+            Assert.That(_fixture.Map[3, 2].GetVerticalFence(1).Finish, Is.EqualTo(finish));
+        }
+
         private static void SetField(object target, string name, object value)
         {
             target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
@@ -210,11 +285,12 @@ namespace Warlander.Deedplanner.Editing.Tests
             private readonly DPInput _input;
             private readonly Mouse _mouse;
             private readonly FloorData _oldFloor;
-            private readonly WallData _fence;
             public Map Map { get; }
             public Tile Tile => Map[1, 1];
             public FloorData NewFloor { get; }
             public WallData Wall { get; }
+            public WallData Arch { get; }
+            public WallData Fence { get; }
             public CaveData Stone { get; } = new CaveData(null, "Stone", "sw", Array.Empty<string[]>(), true, true, false);
             public CaveData Open { get; } = new CaveData(null, "Open", "sfl", Array.Empty<string[]>(), false, true, false);
             public MapEditFacade Facade { get; }
@@ -237,7 +313,7 @@ namespace Warlander.Deedplanner.Editing.Tests
                 {
                     for (int y = 0; y <= 3; y++)
                     {
-                        var tile = new Tile(Map, x, y, null, database, null, new GroundResolver(), null);
+                        var tile = new Tile(Map, x, y, null, database, new CaveDataResolver(database), new GroundResolver(), null);
                         tile.Cave.InitializeHeights(-30, 210);
                         grid.SetTile(x, y, tile);
                     }
@@ -265,7 +341,9 @@ namespace Warlander.Deedplanner.Editing.Tests
                 _oldFloor = new FloorData(model, "Old", "old", Array.Empty<string[]>(), false, false, null);
                 NewFloor = new FloorData(model, "New", "new", Array.Empty<string[]>(), false, false, null);
                 Wall = new WallData(model, model, "Wall", "wall", Array.Empty<string[]>(), Color.white, 1, true, false, false, null, null);
-                _fence = new WallData(model, model, "Fence", "fence", Array.Empty<string[]>(), Color.white, 1, false, false, true, null, null);
+                Arch = new WallData(model, model, "Arch", "arch", Array.Empty<string[]>(), Color.white, 1, true, true, false, null, null);
+                Fence = new WallData(model, model, "Fence", "fence", Array.Empty<string[]>(), Color.white, 1, false, false, true, null, null);
+                database.AddWall(Fence);
                 var handler = new MapHandler(null, null, logger);
                 var registry = (MapRegistry)typeof(MapHandler).GetField("_registry", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(handler);
                 registry.SetMap(Map);
@@ -351,7 +429,7 @@ namespace Warlander.Deedplanner.Editing.Tests
 
             public void PlaceWall(CaveEdge edge, bool fence)
             {
-                WallData data = fence ? _fence : Wall;
+                WallData data = fence ? Fence : Wall;
                 if (edge == CaveEdge.South || edge == CaveEdge.North)
                     Facade.SetHorizontalWall(1, edge == CaveEdge.North ? 2 : 1, data, false, -1);
                 else

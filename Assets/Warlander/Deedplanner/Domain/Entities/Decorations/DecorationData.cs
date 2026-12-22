@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+﻿using System.Text;
 using Warlander.Deedplanner.Rendering.Assets;
 
 namespace Warlander.Deedplanner.Domain.Entities.Decorations
@@ -7,9 +7,12 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
     {
         public ModelHandle Model { get; }
         public string Name { get; }
+        public string DisplayName => Group?.Name ?? Finish.DisplayName ?? Name;
         public string ShortName { get; }
         public string[][] Categories { get; }
         public string Type { get; }
+        public FinishOptions Finish { get; }
+        public DecorationGroup Group { get; internal set; }
 
         public bool CenterOnly { get; }
         public bool CornerOnly { get; }
@@ -22,13 +25,14 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
 
         public DecorationData(ModelHandle model, string name, string shortName, string[][] categories, string type,
             bool centerOnly, bool cornerOnly, bool floating, bool tree, bool bush, Materials materials,
-            float? fixedRotation = null)
+            float? fixedRotation = null, FinishOptions finish = null)
         {
             Model = model;
             Name = name;
             ShortName = shortName;
             Categories = categories;
             Type = type;
+            Finish = finish ?? FinishOptions.Fixed;
             CenterOnly = centerOnly;
             CornerOnly = cornerOnly;
             FixedRotation = fixedRotation;
@@ -36,14 +40,16 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
             Tree = tree;
             Bush = bush;
 
-            if (materials != null)
-            {
-                Materials = materials;
-            }
-            else
-            {
-                Materials = new Materials();
-            }
+            Materials = materials ?? new Materials();
+        }
+
+        public void AppendDescription(StringBuilder text, PlacementFinish finish)
+        {
+            string material = Group?.GetMaterialName(this, finish.Material);
+            if (material == null && finish.Material != null) material = Finish.FindChoice(finish.Material)?.Name;
+            if (material == null) text.Append(Name);
+            else text.Append(DisplayName).Append(" (").Append(material).Append(')');
+            finish.AppendDyes(text, Finish);
         }
 
         public override string ToString()

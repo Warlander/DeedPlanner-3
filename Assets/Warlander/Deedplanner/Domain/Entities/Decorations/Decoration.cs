@@ -9,9 +9,11 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
     {
         private Vector2 position;
         private GameObject model;
-        private Bounds? _cachedWorldBounds;
+        private Renderer[] _renderers;
 
         public DecorationData Data { get; private set; }
+        public PlacementFinish Finish { get; private set; }
+        internal Light DyeLight { get; private set; }
         public override Materials Materials => null;
         public float Rotation { get; private set; }
 
@@ -19,38 +21,36 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
         {
             get
             {
-                if (_cachedWorldBounds.HasValue)
-                {
-                    return _cachedWorldBounds.Value;
-                }
+                if (!model) return new Bounds(transform.position, Vector3.zero);
 
-                Renderer[] renderers = GetComponentsInChildren<Renderer>();
-                if (renderers.Length == 0)
+                _renderers ??= model.GetComponentsInChildren<Renderer>(true);
+                Bounds bounds = default;
+                bool hasBounds = false;
+                foreach (Renderer renderer in _renderers)
                 {
-                    return new Bounds(transform.position, Vector3.zero);
-                }
+                    if (!renderer || !renderer.enabled || renderer.forceRenderingOff ||
+                        !renderer.gameObject.activeInHierarchy) continue;
 
-                Bounds bounds = renderers[0].bounds;
-                for (int i = 1; i < renderers.Length; i++)
-                {
-                    bounds.Encapsulate(renderers[i].bounds);
+                    if (hasBounds) bounds.Encapsulate(renderer.bounds);
+                    else bounds = renderer.bounds;
+                    hasBounds = true;
                 }
-
-                _cachedWorldBounds = bounds;
-                return bounds;
+                return hasBounds ? bounds : new Bounds(transform.position, Vector3.zero);
             }
         }
         
         public override Vector2 Position => position;
         public override bool AlignToSlope => !Data.Floating && !Data.CenterOnly && !Data.CornerOnly && !Data.Tree && !Data.Bush;
 
-        public void Initialize(Tile newTile, DecorationData data, Vector2 newPosition, float newRotation)
+        public void Initialize(Tile newTile, DecorationData data, Vector2 newPosition, float newRotation,
+            PlacementFinish finish = default)
         {
             Tile = newTile;
             
             gameObject.layer = LayerMasks.DecorationLayer;
 
             Data = data;
+            Finish = finish;
             position = newPosition;
             Rotation = newRotation;
             
@@ -59,6 +59,13 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
 
         private void OnModelCreated(GameObject newModel)
         {
+            if (!this)
+            {
+                if (Application.isPlaying) Destroy(newModel);
+                else DestroyImmediate(newModel);
+                return;
+            }
+
             if (model)
             {
                 Destroy(model);
@@ -68,8 +75,9 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
             model.transform.SetParent(transform, false);
             model.transform.rotation = Quaternion.Euler(0, Rotation * Mathf.Rad2Deg, 0);
 
-            _cachedWorldBounds = null;
+            _renderers = null;
 
+            DyeLight = Data.Finish.Apply(model, Finish);
             OnModelLoadedCallback(model);
         }
 
@@ -77,6 +85,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
         {
             localRoot.SetAttribute("id", Data.ShortName);
             localRoot.SetAttribute("rotation", Convert.ToString(Rotation, CultureInfo.InvariantCulture));
+            PlacementFinishXml.Write(localRoot, Finish);
         }
     }
 }

@@ -9,6 +9,14 @@
 <!-- Optional occlusion="Custom/surface_d.dds" reads linear occlusion from the green channel beside the same texture. -->
 <!-- Add heightScale="0.035" to use that occlusion texture's red channel as parallax depth; the scale is in UV units and defaults to 0 (off). -->
 <entities>
+	<palettes>
+		<!-- Palette IDs and choice IDs are stable keys. Original keeps the model's existing texture. -->
+		<!--
+		<palette id="customWood" label="Wood">
+			<choice id="oak" name="Oak" swatch="93643E" r="1.1" g="0.95" b="0.85"/>
+		</palette>
+		-->
+	</palettes>
 	<grounds>
 		<!-- add custom ground types here -->
 	</grounds>
@@ -16,12 +24,35 @@
 		<!-- add custom floor/opening/staircase types here -->
 	</floors>
 	<walls>
+		<!-- Inside a wall, use <finish primary="Dye" primaryGrams="1000" solid="primary"/> for both faces. -->
+		<!-- For separate meshes use surface elements as on objects. Optional model="bottom" or model="normal" limits the binding. -->
 		<!-- add custom wall/fence types here -->
 	</walls>
 	<roofs>
 		<!-- add custom roof types here -->
 	</roofs>
 	<objects>
+		<!-- Inside an object, include only supported channels. Omit unknown gram amounts. -->
+		<!-- Set displayName="Lamp" on finish to give the selector a neutral name. The original name stays searchable. -->
+		<!--
+		<finish palette="wood" exclude="apple lemon" primary="Frame" primaryGrams="216" secondary="Seat" secondaryGrams="64">
+			<surface mesh="FrameMesh" mask="Custom/frame.dds" materialTexture="Custom/neutral.dds"/>
+			<surface mesh="SeatMesh" solid="secondary" paintedTexture="Custom/fabric.dds" paintedOnSecondary="true"/>
+		</finish>
+		-->
+		<!-- A mask stores primary dye in red, material in green and secondary dye in blue. Use mesh="*" for a fallback. -->
+		<!-- Use <light x="0" y="1.8" z="0" range="16" intensity="3"/> inside finish to dye emitted light instead of the model. -->
+		<!-- Light a glass mesh with <surface mesh="Glass" litTexture="Custom/glass_lit.dds" litEmission="0.6"/>. -->
+		<!-- For a luminous material, put <emission material="glimmersteel" gain="0.56"/> inside its surface. -->
+		<!-- Group retained object IDs under one selector on the base object. Each ID must have one default. -->
+		<!--
+		<variants name="Custom lamp" label="Metal">
+			<variant name="Iron" object="customIron" swatch="858585"/>
+			<variant name="Copper" object="customCopper" swatch="BE784B"/>
+			<variant name="Gold" object="customCopper" material="gold" default="false"/>
+		</variants>
+		-->
+		<!-- A material key must exist in the target object's palette. Each variant keeps its own model and save ID. -->
 		<!-- type="corner" restricts placement to tile corners. -->
 		<!-- Optional fixedRotation="0" locks world Y rotation in degrees, including mirrored placement. -->
 		<!-- add custom object types here -->

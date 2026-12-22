@@ -30,6 +30,7 @@ namespace Warlander.Deedplanner.Domain
         private readonly IWurmAssetFacade _assetFacade;
         private readonly Database _database;
         private readonly BridgePartDataFactory _bridgePartDataFactory;
+        private readonly FinishDefinitions _finishes;
         private readonly ICategoryLogger _logger;
 
         public DataLoader(UnityThreadRunner unityThreadRunner, IWurmAssetFacade assetFacade,
@@ -40,6 +41,7 @@ namespace Warlander.Deedplanner.Domain
             _database = database;
             _logger = loggerSource.Create(Category);
             _bridgePartDataFactory = new BridgePartDataFactory(assetFacade);
+            _finishes = new FinishDefinitions(assetFacade, _logger);
         }
 
         public delegate void LoadingStepStartedDelegate(int stepNumber, string stepDescription);
@@ -125,7 +127,10 @@ namespace Warlander.Deedplanner.Domain
         private void PerformLoading(XmlDocument[] documents)
         {
             foreach (XmlDocument document in documents)
+            {
                 _assetFacade.LoadTextureDefinitions(document);
+                _finishes.ReadPalettes(document);
+            }
 
             IncrementStep(documents, "Loading grounds", LoadGrounds);
             IncrementStep(documents, "Loading caves", LoadCaves);
@@ -133,6 +138,7 @@ namespace Warlander.Deedplanner.Domain
             IncrementStep(documents, "Loading walls", LoadWalls);
             IncrementStep(documents, "Loading roofs", LoadRoofs);
             IncrementStep(documents, "Loading objects", LoadObjects);
+            _finishes.LinkVariants(_database);
             IncrementStep(documents, "Loading bridges", LoadBridges);
             IncrementStep(documents, "Loading bridge pavements", LoadBridgePavements);
             IncrementStep(documents, "Loading dock supports", LoadDockSupports);
@@ -506,7 +512,7 @@ namespace Warlander.Deedplanner.Domain
                 }
 
                 WallData data = new WallData(bottomModel, normalModel, name, shortName, categories.ToArray(), color,
-                    scale, houseWall, arch, archBuildable, materials, icon);
+                    scale, houseWall, arch, archBuildable, materials, icon, _finishes.Read(element));
                 _database.AddWall(data);
             }
         }
@@ -596,9 +602,10 @@ namespace Warlander.Deedplanner.Domain
                     }
                 }
 
+                FinishOptions finish = _finishes.Read(element);
                 DecorationData data = new DecorationData(model, name, shortName, categories.ToArray(),
                     type, centerOnly, cornerOnly, floating,
-                    tree, bush, materials, fixedRotation);
+                    tree, bush, materials, fixedRotation, finish);
                 _database.AddDecoration(data);
             }
         }

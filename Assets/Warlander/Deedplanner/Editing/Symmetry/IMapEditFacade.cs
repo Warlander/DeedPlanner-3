@@ -24,11 +24,11 @@ namespace Warlander.Deedplanner.Editing
         void SetFloor(int x, int y, FloorData data, EntityOrientation orientation, int level);
         void SetRoof(int x, int y, RoofData data, int level);
         void SetHorizontalWall(int x, int y, WallData data, bool reversed, int level,
-            WallSupportSide supportSide = WallSupportSide.Ground);
+            WallSupportSide supportSide = WallSupportSide.Ground, PlacementFinish finish = default);
         void SetVerticalWall(int x, int y, WallData data, bool reversed, int level,
-            WallSupportSide supportSide = WallSupportSide.Ground);
+            WallSupportSide supportSide = WallSupportSide.Ground, PlacementFinish finish = default);
         Decoration SetDecoration(int x, int y, DecorationData data, Vector2 localPosition, float rotation,
-            int level, bool floatOnWater = false);
+            int level, bool floatOnWater = false, PlacementFinish finish = default);
         void RemoveSelectedDecorations(IReadOnlyList<Decoration> decorations);
         IMapDockStroke BeginDockStroke(int anchorX, int anchorY);
         Bridge PlaceBridge(BridgePlacementRequest request);

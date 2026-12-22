@@ -30,6 +30,9 @@ namespace Warlander.Deedplanner.Editing.Tests
 {
     public class DecorationLevelTests
     {
+        private static readonly PlacementFinish SampleFinish = new PlacementFinish("custom-material",
+            new Color32(0, 144, 255, 255), new Color32(255, 0, 20, 255));
+
         private DecorationFixture _fixture;
         private UnityInputSettings _originalInputSettings;
         private UnityInputSettings _testInputSettings;
@@ -118,7 +121,7 @@ namespace Warlander.Deedplanner.Editing.Tests
         [Test]
         public void RemoveArea_PreviewsAndRemovesOnlyMatchingObjectsInTheSelectedTilesAndLevel()
         {
-            Decoration tree = _fixture.AddDecoration(0, new Vector2(1, 1));
+            Decoration tree = _fixture.Tile.SetDecoration(_fixture.Data, new Vector2(1, 1), 0, 0, finish: SampleFinish);
             Decoration caveTree = _fixture.AddDecoration(-1, new Vector2(1, 1));
             Decoration outside = _fixture.Map[1, 0].SetDecoration(_fixture.Data, new Vector2(3, 1), 0, 0);
             var bushData = new DecorationData(_fixture.Data.Model, "Bush", "bush", Array.Empty<string[]>(), "bush",
@@ -142,6 +145,7 @@ namespace Warlander.Deedplanner.Editing.Tests
             Assert.That(_fixture.Map[1, 0].GetDecorations(), Is.EquivalentTo(new[] { outside }));
             _fixture.Map.CommandManager.Undo();
             Assert.That(_fixture.Tile.GetDecorations(), Is.EquivalentTo(new[] { tree, caveTree, bush, crate }));
+            Assert.That(tree.Finish, Is.EqualTo(SampleFinish));
             _fixture.Map.CommandManager.Redo();
             Assert.That(_fixture.Tile.GetDecorations(), Is.EquivalentTo(new[] { caveTree, crate }));
         }
@@ -215,6 +219,23 @@ namespace Warlander.Deedplanner.Editing.Tests
             _fixture.Updater.Tick();
             Assert.That(_fixture.Outlines.GetOutlinedObjectsSnapshot().Single().Renderers,
                 Does.Contain(surface.Model.GetComponent<Renderer>()));
+        }
+
+        [Test]
+        public void WorldBounds_FollowFloorChangesUndoAndModelRotation()
+        {
+            Decoration item = _fixture.AddPickableDecoration(0);
+            _fixture.Map.CommandManager.FinishAction();
+            Bounds original = item.WorldBounds;
+            _fixture.TargetFloor(0);
+            _fixture.Map.CommandManager.FinishAction();
+            Assert.That(item.WorldBounds.center.y, Is.EqualTo(original.center.y + 0.25f).Within(0.001f));
+
+            _fixture.Map.CommandManager.Undo();
+            Assert.That(item.WorldBounds.center.y, Is.EqualTo(original.center.y).Within(0.001f));
+            item.Model.transform.Rotate(0, 90, 0);
+            Assert.That(item.WorldBounds.size.x, Is.EqualTo(original.size.z).Within(0.001f));
+            Assert.That(item.WorldBounds.size.z, Is.EqualTo(original.size.x).Within(0.001f));
         }
 
         [Test]
@@ -444,10 +465,11 @@ namespace Warlander.Deedplanner.Editing.Tests
         public void PlacedFractionalPosition_DeletesAfterXmlRoundtrip(int level, bool singleObject)
         {
             Tile tile = _fixture.Map[1, 0];
-            _fixture.Facade.SetDecoration(1, 0, _fixture.Data, new Vector2(0.1f, 2), 0, level);
+            _fixture.Facade.SetDecoration(1, 0, _fixture.Data, new Vector2(0.1f, 2), 0, level, finish: SampleFinish);
             _fixture.Facade.FinishAction();
             _fixture.RoundtripDecorations(tile);
             Decoration loaded = tile.GetDecorations().Single();
+            Assert.That(loaded.Finish, Is.EqualTo(SampleFinish));
             _fixture.TargetPosition(level, 1, loaded.Position);
 
             if (singleObject)
@@ -462,6 +484,7 @@ namespace Warlander.Deedplanner.Editing.Tests
             Assert.That(tile.GetDecorations(), Is.Empty);
             _fixture.Map.CommandManager.Undo();
             Assert.That(tile.GetDecorations(), Is.EquivalentTo(new[] { loaded }));
+            Assert.That(loaded.Finish, Is.EqualTo(SampleFinish));
             _fixture.Map.CommandManager.Redo();
             Assert.That(tile.GetDecorations(), Is.Empty);
             Assert.That(_fixture.Facade.SetDecoration(1, 0, _fixture.Data, loaded.Position, 0, level), Is.Not.Null);
@@ -493,6 +516,113 @@ namespace Warlander.Deedplanner.Editing.Tests
             Assert.That(_fixture.Tile.GetDecorations(), Is.EquivalentTo(new[] { nearby, other }));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void UndoDeletionRestoresFloatingPositionAndFinish(bool singleObject)
+        {
+            foreach (Tile tile in _fixture.Map) SetField(tile, "surfaceHeight", -30);
+            var floating = new DecorationData(_fixture.Data.Model, "Boat", "boat", Array.Empty<string[]>(), "floating",
+                false, false, true, false, false, null);
+            Decoration boat = _fixture.Facade.SetDecoration(0, 0, floating, new Vector2(2, 2), 0, 0, true, SampleFinish);
+            _fixture.Facade.FinishAction();
+            Assert.That(boat.transform.position.y, Is.Zero);
+            if (singleObject) _fixture.DeleteKey();
+            else _fixture.MouseButton(MouseButton.Right);
+            Assert.That(_fixture.Tile.GetDecorations(), Is.Empty);
+
+            _fixture.Map.CommandManager.Undo();
+            Assert.That(_fixture.Tile.GetDecorations().Single(), Is.SameAs(boat));
+            Assert.That(boat.transform.position.y, Is.Zero);
+            Assert.That(boat.Finish, Is.EqualTo(SampleFinish));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LegacyPlacementWithoutFinishLoadsOriginalAndAddsNoAttributes(bool oldExporter)
+        {
+            if (oldExporter) SetField(_fixture.Map, "<OriginalExporter>k__BackingField", "DeedPlanner 2");
+            var document = new XmlDocument();
+            document.LoadXml("<object id='object' position='MIDDLE_CENTER' rotation='0.5'/>");
+            _fixture.Tile.DeserializeDecoration(document.DocumentElement, 0);
+            Decoration loaded = _fixture.Tile.GetDecorations().Single();
+            Assert.That(loaded.Position, Is.EqualTo(new Vector2(2, 2)));
+            Assert.That(loaded.Rotation, Is.EqualTo(oldExporter ? Mathf.PI - 0.5f : 0.5f).Within(0.0001f));
+            Assert.That(loaded.Finish, Is.EqualTo(default(PlacementFinish)));
+
+            XmlElement saved = document.CreateElement("object");
+            loaded.Serialize(document, saved);
+            Assert.That(saved.GetAttribute("id"), Is.EqualTo("object"));
+            Assert.That(saved.HasAttribute("material"), Is.False);
+            Assert.That(saved.HasAttribute("dye"), Is.False);
+            Assert.That(saved.HasAttribute("dye2"), Is.False);
+        }
+
+        [TestCase("")]
+        [TestCase("123")]
+        [TestCase("ZZZZZZ")]
+        public void InvalidOrAbsentPrimaryDyePreservesUnknownMaterialAndSecondary(string primary)
+        {
+            var document = new XmlDocument();
+            document.LoadXml("<object id='object' x='1' y='1' rotation='0' material='mod:bronze' dye2='00ff80'/>");
+            if (primary.Length != 0) document.DocumentElement.SetAttribute("dye", primary);
+            _fixture.Tile.DeserializeDecoration(document.DocumentElement, 0);
+            Decoration loaded = _fixture.Tile.GetDecorations().Single();
+            Assert.That(loaded.Finish, Is.EqualTo(new PlacementFinish("mod:bronze", null, new Color32(0, 255, 128, 255))));
+
+            XmlElement saved = document.CreateElement("object");
+            loaded.Serialize(document, saved);
+            Assert.That(saved.GetAttribute("material"), Is.EqualTo("mod:bronze"));
+            Assert.That(saved.HasAttribute("dye"), Is.False);
+            Assert.That(saved.GetAttribute("dye2"), Is.EqualTo("00FF80"));
+        }
+
+        [TestCase(0, false)]
+        [TestCase(-1, false)]
+        [TestCase(0, true)]
+        [TestCase(-1, true)]
+        public void BothMirrorAxesCarryFinishThroughPlacementHistoryAndSkipOccupiedSlots(int level, bool occupied)
+        {
+            _fixture.Symmetry.PlaceVerticalAxis(2);
+            _fixture.Symmetry.PlaceHorizontalAxis(1);
+            Vector2 position = new Vector2(1, 1);
+            Decoration existing = occupied
+                ? _fixture.Map[1, 0].SetDecoration(_fixture.Data, new Vector2(3, 3), 0, level)
+                : null;
+            _fixture.Facade.FinishAction();
+            _fixture.Facade.SetDecoration(0, 0, _fixture.Data, position, 0.25f, level, finish: SampleFinish);
+            _fixture.Facade.FinishAction();
+
+            Decoration[] placed = _fixture.Map.Cast<Tile>().SelectMany(tile => tile.GetDecorations())
+                .Where(item => item != existing).ToArray();
+            Assert.That(placed, Has.Length.EqualTo(occupied ? 3 : 4));
+            Assert.That(placed.All(item => item.Finish == SampleFinish), Is.True);
+            if (occupied) Assert.That(existing.Finish, Is.EqualTo(default(PlacementFinish)));
+            _fixture.Map.CommandManager.Undo();
+            Assert.That(_fixture.Tile.GetDecorations(), Is.Empty);
+            Decoration[] remaining = occupied ? new[] { existing } : Array.Empty<Decoration>();
+            Assert.That(_fixture.Map[1, 0].GetDecorations(), Is.EquivalentTo(remaining));
+            _fixture.Map.CommandManager.Redo();
+            Assert.That(placed.All(item => item.Valid && item.Finish == SampleFinish), Is.True);
+        }
+
+        [Test]
+        public void PasteDuringResizeKeepsEachLevelsFinishAndPose()
+        {
+            Vector2 position = new Vector2(0.1f, 2.5f);
+            _fixture.Tile.SetDecoration(_fixture.Data, position, 0.25f, 0, finish: SampleFinish);
+            _fixture.Tile.SetDecoration(_fixture.Data, position, 0.5f, -1);
+            Tile destination = _fixture.Map[1, 0];
+            destination.PasteTile(_fixture.Tile);
+            Decoration painted = destination.GetDecorations().Single(item => item.Level == 0);
+            Decoration original = destination.GetDecorations().Single(item => item.Level == -1);
+            Assert.That(painted.Tile, Is.SameAs(destination));
+            Assert.That(painted.Finish, Is.EqualTo(SampleFinish));
+            Assert.That(painted.Position, Is.EqualTo(position));
+            Assert.That(painted.Rotation, Is.EqualTo(0.25f));
+            Assert.That(original.Finish, Is.EqualTo(default(PlacementFinish)));
+            Assert.That(original.Rotation, Is.EqualTo(0.5f));
+        }
+
         private static void SetField(object target, string name, object value)
         {
             target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
@@ -511,6 +641,7 @@ namespace Warlander.Deedplanner.Editing.Tests
             private readonly Keyboard _keyboard;
 
             public Map Map { get; }
+            public Database Catalog { get; } = new Database();
             public Tile Tile => Map[0, 0];
             public DecorationData Data { get; }
             public MapEditFacade Facade { get; }
@@ -528,14 +659,13 @@ namespace Warlander.Deedplanner.Editing.Tests
                 SetField(Map, "_tileGrid", grid);
                 var solid = new CaveData(null, "Stone", "sw", Array.Empty<string[]>(), true, true, false);
                 var open = new CaveData(null, "Open", "o", Array.Empty<string[]>(), false, true, false);
-                var database = new Database();
-                database.AddCave(solid);
-                database.AddCave(open);
+                Catalog.AddCave(solid);
+                Catalog.AddCave(open);
                 for (int x = 0; x <= 2; x++)
                 {
                     for (int y = 0; y <= 1; y++)
                     {
-                        var tile = new Tile(Map, x, y, null, database, new CaveDataResolver(database), new GroundResolver(), null);
+                        var tile = new Tile(Map, x, y, null, Catalog, new CaveDataResolver(Catalog), new GroundResolver(), null);
                         tile.Cave.InitializeHeights(-30, 30);
                         tile.Cave.InitializeTerrain(open);
                         grid.SetTile(x, y, tile);
@@ -558,7 +688,7 @@ namespace Warlander.Deedplanner.Editing.Tests
                 SetField(model, "_originalModel", originalModel);
                 Data = new DecorationData(model, "Object", "object", Array.Empty<string[]>(), "tree",
                     false, false, false, true, false, null);
-                database.AddDecoration(Data);
+                Catalog.AddDecoration(Data);
                 var handler = new MapHandler(null, null, logger);
                 var registry = (MapRegistry)typeof(MapHandler).GetField("_registry", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(handler);
                 registry.SetMap(Map);
@@ -593,6 +723,16 @@ namespace Warlander.Deedplanner.Editing.Tests
             }
 
             public Decoration AddDecoration(int level, Vector2 position) => Tile.SetDecoration(Data, position, 0, level);
+
+            public Decoration AddPickableDecoration(int level)
+            {
+                Decoration decoration = AddDecoration(level, new Vector2(2, 2));
+                decoration.Model.GetComponent<Renderer>().enabled = false;
+                GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                cube.transform.SetParent(decoration.Model.transform, false);
+                cube.transform.localScale = new Vector3(1, 1, 0.5f);
+                return decoration;
+            }
 
             public Decoration LoadDecoration(Tile tile, Vector2 position, int level)
             {

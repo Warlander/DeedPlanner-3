@@ -5,6 +5,7 @@ using Warlander.Deedplanner.Bridges;
 using Warlander.Deedplanner.Docks;
 using Warlander.Deedplanner;
 using Warlander.Deedplanner.Caves;
+using Warlander.Deedplanner.Domain.Entities.Decorations;
 
 namespace Warlander.Deedplanner.Domain
 {
@@ -25,6 +26,8 @@ namespace Warlander.Deedplanner.Domain
         private readonly MaterialPropertyBlock _workingPropertyBlock = new MaterialPropertyBlock();
         private readonly Stack<MaterialPropertyBlock> _propertyBlocks = new Stack<MaterialPropertyBlock>();
         private readonly List<Renderer> _rendererBuffer = new List<Renderer>();
+        private readonly List<LitDecoration> _lights = new List<LitDecoration>();
+        private readonly Stack<LightState> _lightStates = new Stack<LightState>();
         private readonly List<Material> _materialBuffer = new List<Material>();
         private readonly List<Renderer> _modelBatchingCandidates = new List<Renderer>();
         private readonly Dictionary<Material, ModelBatching> _modelMaterials = new Dictionary<Material, ModelBatching>();
@@ -91,6 +94,11 @@ namespace Warlander.Deedplanner.Domain
             if (dynamicModel)
             {
                 dynamicModel.SetRaycastLayer(LayerMasks.GetLayerForLevel(entity.layer, level));
+                if (dynamicModel is Decoration decoration && decoration.Finish.Primary.HasValue &&
+                    decoration.Data.Finish.EmitsLight)
+                {
+                    _lights.Add(new LitDecoration(decoration, level));
+                }
             }
         }
 
@@ -186,11 +194,35 @@ namespace Warlander.Deedplanner.Domain
             ApplyCaveShellView(view);
             ApplyBridges(scope, view);
             ApplyDocks(scope, view);
+            ApplyLights(view);
 
             if (view.IsUnderground)
                 _caveGridRoot.localPosition = new Vector3(0, storeyIndex * 3, 0);
             else
                 _surfaceGridRoot.localPosition = new Vector3(0, storeyIndex * 3 + 0.01f, 0);
+        }
+
+        private void ApplyLights(MapRenderView view)
+        {
+            for (int i = _lights.Count - 1; i >= 0; i--)
+            {
+                LitDecoration source = _lights[i];
+                if (!source.Decoration)
+                {
+                    _lights.RemoveAt(i);
+                    continue;
+                }
+
+                Light light = source.Decoration.DyeLight;
+                if (!light || !light.isActiveAndEnabled) continue;
+                float opacity = (source.Level < 0) != view.IsUnderground ? 0f
+                    : GetOpacity(view, (source.Level < 0 ? CaveLevel.GetStoreyIndex(source.Level) : source.Level)
+                        - view.StoreyIndex);
+                float intensity = source.Decoration.Data.Finish.LightIntensity * opacity;
+                if (light.intensity == intensity) continue;
+                _lightStates.Push(new LightState(light));
+                light.intensity = intensity;
+            }
         }
 
         private float GetOpacity(MapRenderView view, int relativeLevel)
@@ -439,9 +471,39 @@ namespace Warlander.Deedplanner.Domain
             }
         }
 
+        private readonly struct LitDecoration
+        {
+            public readonly Decoration Decoration;
+            public readonly int Level;
+
+            public LitDecoration(Decoration decoration, int level)
+            {
+                Decoration = decoration;
+                Level = level;
+            }
+        }
+
+        private readonly struct LightState
+        {
+            private readonly Light _light;
+            private readonly float _intensity;
+
+            public LightState(Light light)
+            {
+                _light = light;
+                _intensity = light.intensity;
+            }
+
+            public void Restore()
+            {
+                if (_light) _light.intensity = _intensity;
+            }
+        }
+
         private sealed class RenderScope : IDisposable
         {
             private readonly MapLevelRenderer _owner;
+            private readonly int _lightStateCount;
             private readonly List<RendererState> _renderers;
             private readonly Vector3 _surfaceGridPosition;
             private readonly Vector3 _caveGridPosition;
@@ -452,6 +514,7 @@ namespace Warlander.Deedplanner.Domain
                 bool allowModelBatching)
             {
                 _owner = owner;
+                _lightStateCount = owner._lightStates.Count;
                 _renderers = owner._rendererStates.Count > 0 ? owner._rendererStates.Pop() : new List<RendererState>();
                 _surfaceGridPosition = surfaceGridPosition;
                 _caveGridPosition = caveGridPosition;
@@ -465,6 +528,7 @@ namespace Warlander.Deedplanner.Domain
 
             public void Restore()
             {
+                while (_owner._lightStates.Count > _lightStateCount) _owner._lightStates.Pop().Restore();
                 bool restoreOwned = _owner._ownedNullBlocks.Count > 0 || _owner._scopedPropertyBlocks.Count > 0;
                 for (int i = _renderers.Count - 1; i >= 0; i--)
                 {

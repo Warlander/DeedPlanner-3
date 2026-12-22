@@ -197,7 +197,7 @@ namespace Warlander.Deedplanner.Editing.Tests
             MethodInfo method = typeof(DecorationUpdater).GetMethod("CompletePlacement",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(method, Is.Not.Null);
-            method.Invoke(updater, new object[] { false, null, 0 });
+            method.Invoke(updater, new object[] { null, null, 0 });
 
             Assert.That(GetField<bool>(updater, "_placingDecoration"), Is.False);
             Assert.That(GetField<bool>(updater, "_isScrollRotate"), Is.False);

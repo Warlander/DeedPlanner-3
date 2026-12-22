@@ -15,6 +15,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Walls
         public bool HouseWall { get; }
         public bool Arch { get; }
         public bool ArchBuildable { get;}
+        public FinishOptions Finish { get; }
     
         public TextureReference Icon { get; }
 
@@ -22,7 +23,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Walls
 
         public WallData(ModelHandle bottomModel, ModelHandle normalModel, string name, string shortName, string[][] categories,
             Color color, float scale, bool houseWall, bool arch, bool archBuildable, Materials materials,
-            TextureReference icon)
+            TextureReference icon, FinishOptions finish = null)
         {
             BottomModel = bottomModel;
             NormalModel = normalModel;
@@ -35,6 +36,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Walls
             Arch = arch;
             ArchBuildable = archBuildable;
             Icon = icon;
+            Finish = finish ?? FinishOptions.Fixed;
             if (materials != null)
             {
                 Materials = materials;
