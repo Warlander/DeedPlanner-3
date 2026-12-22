@@ -14,6 +14,8 @@ Keep session reports and their generated artifacts out of the repository. Do not
 
 Always show proof of work for modifications, additions, and removals. Use before/after screenshots for visual changes, or a concise text summary of the previous and resulting behavior or content when that makes more sense. Include the relevant verification results and state anything you could not verify.
 
+**UI layout requires visual verification.** Capture, inspect and show the rendered Game view before and after a layout change at the same size, UI scale and state. Compare the visible edges of text, controls and dividers. Transparent sprite margins, shadows and font metrics can make equal layout values look uneven. Check affected edge cases such as a narrow panel, a different UI scale or an open picker. Layout measurements and automated tests alone cannot establish visual alignment. If you cannot inspect the result, report the layout as unverified.
+
 ## Commit Message Style
 
 Use a short, plain, capitalized imperative subject without a Conventional Commit prefix, for example `Sync Unity agent skills`. Check recent commit history before committing and follow it if the dominant convention changes.
@@ -94,7 +96,7 @@ Suggested verification ladder, cheapest first:
 1. Compile check (connected Editor via `unity command`, or `unity test --mode EditMode` batch) — catches syntax/type errors.
 2. EditMode tests (`unity test --mode EditMode` batch, or `test run --mode editor` on the connected Editor) when the change touches covered logic.
 3. Play mode enter/exit on the connected Editor to catch startup/initialization exceptions (VContainer wiring, scene load). While in play mode, use the Pipeline CodeEval command to execute C# against the running app — assert state, drive interactions, and read back results, giving real behavioral testing without a test assembly.
-4. Manual/QA pass by the developer for visual or gameplay behavior — agents cannot judge rendering correctness.
+4. Inspect the rendered UI as required under Proof of Work. Leave final visual and gameplay acceptance to the developer.
 
 For UI interaction bugs, reproduce through the real UI event path whenever practical and inexpensive. Direct model commands are useful for setup, but they do not replace clicking the affected controls and checking the actual visible elements rather than only their backing state.
 
