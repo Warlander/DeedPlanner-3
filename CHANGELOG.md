@@ -1,38 +1,42 @@
 # Changelog
 
-## Unreleased
+## [3.6.0] - 2026-12-22
 
-- Added dye controls below the Walls and Objects lists, with automatic RGB correction and separate colors for parts such as chair seats and ship sails
-- Added material choices and placement previews that remember each item's settings while you work on a plan
-- Grouped objects such as lamps and wells under one name while keeping older variants searchable and compatible with saved maps
-- Added dye totals by color and verified ingredient counts for objects with material choices to the Materials report
-- Fixed the Materials report counting neighboring wall edges as extra tiles in rooms and buildings
+- Added dyes below the Walls and Objects lists. You can color chair frames and seats separately, or give a ship different hull and sail colors
+- Added a color picker with recent colors and hex input. The picker keeps RGB values between 0 and 255
+- Added material choices for objects. You can preview each finish and place more copies without reselecting the material or dyes
+- Added light colors for lamps, the temple and the merry wreath. Choose black to turn the light off
+- Grouped wells, lamps and other objects by material. You can still search for older names, and saved plans keep their original variants
+- Added dye totals by color to the Materials report, along with ingredient counts for objects with material choices and verified recipes
+- Added Remove area to the Objects tab. Preview and remove trees, bushes and other objects on the active floor, then restore them with one Undo
 - Updated wall, fence, ship and furniture artwork and added the silver hanging lamp and empyrean candelabra
+- Fixed the Materials report counting neighboring wall edges as extra tiles in rooms and buildings
+- Fixed walls and fences along the outer edges of a plan disappearing after resizing or reloading
+- Fixed gates and fences leaving a gap above supporting walls
+- Fixed reversed fence sections sloping the wrong way on hills
+- Fixed wall selection on slopes and reversed canopies
+- Fixed log double-window textures so the logs match adjacent walls and the window frames keep their plank finish
+- Fixed short, three-tile-wide bridges always running east-west. Click the center tile to turn the bridge before placing it
+- Fixed bridges sitting above floors and docks or refusing to connect over uneven ground, including in caves
+- Fixed bridge paving reflecting light differently from the same paving on flat ground
+- Fixed an error when closing a map while bridge models were still loading
+- Fixed objects and their placement previews sinking into docks
+- Fixed the dock pillar buttons showing “Stone” instead of “Pottery” and cutting off the last letter of “Sandstone”
+- Fixed object previews snapping to the wrong height or allowing placement outside the map
+- Fixed object tooltips appearing for hidden objects or at the wrong height after a floor changed
+- Fixed missing parts on models as they loaded and incorrect gloss on objects that share a texture
 - Fixed missing details on the Jackal lodestone, obelisk, waystone and kingdom banners
-- Fixed identical elemental turrets, dark coals in lit forges and ovens, and stone statues using metal textures
+- Fixed identical orbs on elemental turrets, dark coals in lit forges and ovens, and stone statues using metal textures
 - Fixed statues, meditation rugs and other objects floating above floors
 - Fixed leaves and lavender flowers disappearing when zooming out, and a stray line on frond trees
 - Fixed washed-out thumbnails for marble, pale stone and other light surfaces
-- Fixed gates and fences leaving a gap above supporting walls
-- Fixed wall selection on slopes and reversed canopies
-- Fixed object previews snapping to the wrong height or allowing placement outside the map
-- Fixed object tooltips picking hidden objects or staying at the old height after a floor changed
-- Fixed an error when closing a map while bridge models were still loading
-- Fixed bridges sitting above floors and docks or refusing to connect over uneven ground, including in caves
-- Fixed short, three-tile-wide bridges always running east-west. Click the center tile to turn the bridge before placing it
-- Fixed objects and their placement previews sinking into docks
-- Fixed reversed fence sections sloping the wrong way on hills
-- Fixed walls and fences along the outer edges of a plan disappearing after resizing or reloading
 - Fixed the bottom of the sidebar getting cut off at GUI scale 9
-- Fixed bridge paving reflecting light differently from the same paving on flat ground
-- Fixed the dock pillar buttons showing “Stone” instead of “Pottery” and cutting off the last letter of “Sandstone”
-- Added Remove area to the Objects tab to preview and remove trees, bushes, and other objects from an area on the active floor, with one Undo step
 - Aligned the Objects sidebar and shortened the rotation sensitivity field
 - Grouped Search and the results under one divider in Objects, Ground, Caves, Floors, and Walls
 - Made the editing sidebars more compact and removed the extra Placement mode heading from Floors
 - Fixed the Symmetry heading not reaching both sidebar edges
 - Fixed long bridge segment buttons disappearing when the row runs out of space
-- Fixed log double-window textures so the logs match adjacent walls and the window frames keep their plank finish
+- Fixed the Linux download requiring players to mark DeedPlanner as executable after unzipping it
 
 ## [3.5.2] - 2026-11-10
 

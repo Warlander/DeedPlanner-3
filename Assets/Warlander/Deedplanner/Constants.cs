@@ -3,7 +3,7 @@
 
     public static class Constants
     {
-        public const string VersionString = "3.5.2 EA";
+        public const string VersionString = "3.6.0 EA";
         public const string TitleString = "DeedPlanner " + VersionString;
         public const string SimpleTitleString = "DeedPlanner";
         public const int SteamAppId = 1179760;
