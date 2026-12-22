@@ -433,6 +433,7 @@ jobs:
           mkdir -p steam/StandaloneWindows64 steam/StandaloneLinux64 steam/StandaloneMacOSX
           cp -r "dl/windows/DeedPlanner Windows/." steam/StandaloneWindows64/
           cp -r "dl/linux/DeedPlanner Linux/." steam/StandaloneLinux64/
+          chmod 755 steam/StandaloneLinux64/DeedPlanner.x86_64
           # ditto-created zip carries unix permissions, so the .app keeps its executable bit
           unzip -q "dl/mac/DeedPlanner-Mac.zip" -d steam/StandaloneMacOSX/
           # steam_appid.txt is for out-of-Steam launches; Valve warns against shipping it in depots
@@ -566,6 +567,7 @@ jobs:
 
       - name: Zip builds
         run: |
+          chmod 755 "dl/linux/DeedPlanner Linux/DeedPlanner.x86_64"
           (cd "dl/windows/DeedPlanner Windows" && zip -qr "$GITHUB_WORKSPACE/DeedPlanner-Windows.zip" .)
           (cd "dl/linux/DeedPlanner Linux" && zip -qr "$GITHUB_WORKSPACE/DeedPlanner-Linux.zip" .)
           # Mac is already a ditto zip (preserves .app permissions) - ship as-is
@@ -580,7 +582,7 @@ jobs:
           VERSION="${VERSION#v}"
           gh release create "${{ steps.tag.outputs.tag }}" \
             --draft --target "$GITHUB_SHA" \
-            --title "DeedPlanner $VERSION ALPHA" \
+            --title "DeedPlanner $VERSION EA" \
             --notes "Web version: https://deedplanner.warlander.app/
 
           Changelog:
