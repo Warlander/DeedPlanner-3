@@ -10,7 +10,7 @@ namespace Warlander.Deedplanner.Domain.Summary
         private IEnumerable<TileSummary> allTiles;
 
         public int RoomsCount => rooms.Count;
-        public int TilesCount => allTiles.Count();
+        public int TilesCount => rooms.Sum(room => room.TilesCount);
         
         public IEnumerable<TileSummary> AllTiles {
             get

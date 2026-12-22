@@ -41,6 +41,8 @@ namespace Warlander.Deedplanner.Domain.Summary.Tests
             Assert.That(summary.BuildingsCount, Is.EqualTo(1));
             Assert.That(summary.RoomsCount, Is.EqualTo(2));
             Assert.That(summary.GetBuildingAtCoords(1, 1), Is.SameAs(summary.GetBuildingAtCoords(2, 1)));
+            Assert.That(summary.GetBuildingAtCoords(1, 1).TilesCount, Is.EqualTo(2));
+            Assert.That(summary.GetRoomAtTile(fixture.Map[1, 1]).TilesCount, Is.EqualTo(1));
             Assert.That(summary.GetRoomAtTile(fixture.Map[1, 1]), Is.Not.SameAs(summary.GetRoomAtTile(fixture.Map[2, 1])));
             AssertMembership(summary, fixture.Map[2, 1], true, true, true);
             AssertMembership(summary, fixture.Map[3, 1], false, false, true);

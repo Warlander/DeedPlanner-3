@@ -211,7 +211,7 @@ namespace Warlander.Deedplanner.Editing
                     }
 
                     StringBuilder summary = new StringBuilder();
-                    summary.Append("Tiles in this room: ").Append(room.Tiles.Count).AppendLine();
+                    summary.Append("Tiles in this room: ").Append(room.TilesCount).AppendLine();
                     summary.AppendLine();
                     summary.Append(materials);
 

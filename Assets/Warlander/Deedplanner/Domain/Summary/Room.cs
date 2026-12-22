@@ -7,6 +7,7 @@ namespace Warlander.Deedplanner.Domain.Summary
     public class Room
     {
         public HashSet<TileSummary> Tiles { get; }
+        public int TilesCount => Tiles.Count(tile => tile.TilePart == TilePart.Everything);
         
         public Room(HashSet<TileSummary> newTiles)
         {
