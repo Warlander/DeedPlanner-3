@@ -368,6 +368,13 @@ namespace Warlander.Deedplanner.Bridges
 
         private void OnModelCreated(GameObject newModel)
         {
+            if (!this)
+            {
+                if (Application.isPlaying) Destroy(newModel);
+                else DestroyImmediate(newModel);
+                return;
+            }
+
             if (model)
             {
                 Destroy(model);
@@ -444,7 +451,7 @@ namespace Warlander.Deedplanner.Bridges
                 float yOffset = -(supportHeight + 20f * i) * 0.1f;
                 extensionModel.CreateOrGetModel(new Vector2(0, _skew), instance =>
                 {
-                    if (generation != _extensionGeneration)
+                    if (!this || generation != _extensionGeneration)
                     {
                         Destroy(instance);
                         return;

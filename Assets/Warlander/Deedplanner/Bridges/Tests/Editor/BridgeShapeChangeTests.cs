@@ -14,6 +14,25 @@ namespace Warlander.Deedplanner.Bridges.Tests
 {
     public class BridgeShapeChangeTests
     {
+        [Test]
+        public void RemovedPart_DiscardsModelThatFinishesLoadingAfterRemoval()
+        {
+            var part = new GameObject("Removed bridge part").AddComponent<BridgePart>();
+            var model = new GameObject("Delayed bridge model");
+            try
+            {
+                UnityEngine.Object.DestroyImmediate(part.gameObject);
+                typeof(BridgePart).GetMethod("OnModelCreated", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(part, new object[] { model });
+                Assert.That(model == null, Is.True);
+            }
+            finally
+            {
+                if (model) UnityEngine.Object.DestroyImmediate(model);
+                if (part) UnityEngine.Object.DestroyImmediate(part.gameObject);
+            }
+        }
+
         [TestCase(false, 1)]
         [TestCase(true, 1)]
         [TestCase(false, 3)]
