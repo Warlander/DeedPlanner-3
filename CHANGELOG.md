@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Fixed the Materials report counting neighboring wall edges as extra tiles in rooms and buildings
+- Fixed missing details on the Jackal lodestone, obelisk, waystone and kingdom banners
+- Fixed statues, meditation rugs and other objects floating above floors
 - Fixed washed-out thumbnails for marble, pale stone and other light surfaces
 - Fixed an error when closing a map while bridge models were still loading
 - Fixed bridge paving reflecting light differently from the same paving on flat ground

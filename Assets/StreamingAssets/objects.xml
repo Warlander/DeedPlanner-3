@@ -8892,7 +8892,9 @@
 		<object name="Forge, stone (lit)" shortname="forgelit" type="normal">
 			<model location="Objects/Fireplaces/forge.wom">
 				<override mesh="ForgeMesh" texture="Objects/Fireplaces/forgelit.jpg" normal="Objects/Fireplaces/forge_n.dds"/>
+				<override mesh="CoalMesh" texture="Objects/Fireplaces/forgelit.jpg" normal="Objects/Fireplaces/forge_n.dds"/>
 				<override mesh="CauldronMesh" texture="Objects/Fireplaces/forgecauldronglow.jpg" normal="Objects/Fireplaces/forgecauldron_n.dds"/>
+				<override mesh="IronMesh" texture="Objects/Fireplaces/forgecauldronglow.jpg" normal="Objects/Fireplaces/forgecauldron_n.dds"/>
 				<tex location="Objects/Fireplaces/forge.jpg" normal="Objects/Fireplaces/forge_n.dds"/>
 				<tex location="Objects/Fireplaces/forgecauldron.jpg" normal="Objects/Fireplaces/forgecauldron_n.dds"/>
 			</model>
@@ -8958,6 +8960,7 @@
 		<object name="Oven, stone (lit)" shortname="ovenlit" type="normal">
 			<model location="Objects/Fireplaces/Oven.wom">
 				<override mesh="OvenMesh" texture="Objects/Fireplaces/ovenlit.jpg" normal="Objects/Fireplaces/oven_n.dds"/>
+				<override mesh="CoalMesh" texture="Objects/Fireplaces/ovenlit.jpg" normal="Objects/Fireplaces/oven_n.dds"/>
 				<override mesh="PanMesh" texture="Objects/Fireplaces/ovenpanlit.jpg" normal="Objects/Fireplaces/ovenpan_n.dds"/>
 				<tex location="Objects/Fireplaces/oven.dds" normal="Objects/Fireplaces/oven_n.dds"/>
 				<tex location="Objects/Fireplaces/ovenpan.dds" normal="Objects/Fireplaces/ovenpan_n.dds"/>
@@ -9292,7 +9295,7 @@
 		</object>
 		<object name="Flowerpot (empty)" shortname="flowerpotEmpty" type="normal">
 			<model location="Objects/FlowerPots/FlowerpotClay.wom">
-				<override mesh="FlowerpotClayMesh" texture="Objects/FlowerPots/Flowerpot_burned.dds"/>
+				<override mesh="FlowerpotClayMesh" texture="Objects/FlowerPots/flowerpot_burned.dds"/>
 			</model>
 			<category>Decoration/Flowerpots</category>
 		</object>
@@ -10016,7 +10019,9 @@
 			<category>Magic turrets</category>
 		</object>
 		<object name="Acid turret" shortname="acidTurret" type="normal">
-			<model location="Objects/magicTurret_mainAcid.wom"/>
+			<model location="Objects/magicTurret_mainAcid.wom">
+				<override mesh="canonMesh" texture="Objects/acidSphere.dds"/>
+			</model>
 			<materials>
 				Planks = 5,
 				Logs = 1,
@@ -10027,7 +10032,9 @@
 			<category>Magic turrets</category>
 		</object>
 		<object name="Fire turret" shortname="fireTurret" type="normal">
-			<model location="Objects/magicTurret_mainFire.wom"/>
+			<model location="Objects/magicTurret_mainFire.wom">
+				<override mesh="canonMesh" texture="Objects/fireSphere.dds"/>
+			</model>
 			<materials>
 				Planks = 5,
 				Logs = 1,
@@ -10049,7 +10056,9 @@
 			<category>Magic turrets</category>
 		</object>
 		<object name="Lightning turret" shortname="lightningTurret" type="normal">
-			<model location="Objects/magicTurret_main.wom"/>
+			<model location="Objects/magicTurret_main.wom">
+				<override mesh="canonMesh" texture="Objects/electroSphere.dds"/>
+			</model>
 			<materials>
 				Planks = 5,
 				Logs = 1,
