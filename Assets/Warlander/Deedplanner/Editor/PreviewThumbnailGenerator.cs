@@ -24,7 +24,7 @@ namespace Warlander.Deedplanner.Editor
     public static class PreviewThumbnailGenerator
     {
         // Bump for rendering changes not covered by the preview input hash.
-        public const int GeneratorVersion = 9;
+        public const int GeneratorVersion = 10;
         private const int CellSize = 64;
         private const int RenderResolution = 256;
         private const float FitMargin = 1.02f;
@@ -184,8 +184,12 @@ namespace Warlander.Deedplanner.Editor
             Scene previewScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, sceneMode);
             try
             {
+                // Lights in other open scenes can wash out the preview.
+                ulong sceneMask = EditorSceneManager.CalculateAvailableSceneCullingMask();
+                EditorSceneManager.SetSceneCullingMask(previewScene, sceneMask);
                 SetupLighting();
                 _camera = CreateThumbnailCamera();
+                _camera.overrideSceneCullingMask = sceneMask;
 
                 List<PreviewEntry> floors = CollectFloors(document);
                 List<PreviewEntry> walls = CollectWalls(document);
@@ -241,7 +245,7 @@ namespace Warlander.Deedplanner.Editor
             Vector3 viewDirection = OffsetFromAngles().normalized;
             Quaternion keyRotation = Quaternion.LookRotation(viewDirection) * Quaternion.Euler(15f, 15f, 0f);
             Quaternion fillRotation = Quaternion.LookRotation(-viewDirection) * Quaternion.Euler(20f, 0f, 0f);
-            CreateDirectionalLight("PreviewKeyLight", keyRotation, new Color(1f, 0.98f, 0.95f), 1.35f);
+            CreateDirectionalLight("PreviewKeyLight", keyRotation, new Color(1f, 0.98f, 0.95f), 0.9f);
             CreateDirectionalLight("PreviewFillLight", fillRotation, new Color(0.85f, 0.9f, 1f), 0.4f);
         }
 

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fixed the Materials report counting neighboring wall edges as extra tiles in rooms and buildings
+- Fixed washed-out thumbnails for marble, pale stone and other light surfaces
 - Fixed an error when closing a map while bridge models were still loading
 - Fixed bridge paving reflecting light differently from the same paving on flat ground
 - Added Remove area to the Objects tab to preview and remove trees, bushes, and other objects from an area on the active floor, with one Undo step
