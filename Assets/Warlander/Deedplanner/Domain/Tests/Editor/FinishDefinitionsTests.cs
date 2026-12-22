@@ -20,6 +20,50 @@ namespace Warlander.Deedplanner.Domain.Tests
         }
 
         [Test]
+        public void ObjectCostsFollowTheSelectedMetalAndPreserveFractionalUnitsUntilSummed()
+        {
+            var options = new FinishOptions(choices: new[] { new FinishChoice(null, "Original"),
+                new FinishChoice("iron", "Iron"), new FinishChoice("gold", "Gold") });
+            DecorationData Item(string xml) => new DecorationData(null, "Test", "test",
+                Array.Empty<string[]>(), "normal", false, false, false, false, false, null,
+                finish: options, recipes: DecorationRecipes.Read(Document("<object>" + xml + "</object>").DocumentElement, options));
+            DecorationData item = Item("<materials for='iron' original='true'>Iron lumps = 2.5</materials>" +
+                "<materials for='gold'>Gold lumps = 25</materials>");
+            var tile = new Materials();
+            tile.AddObject(item, default);
+            tile.AddObject(item, new PlacementFinish("gold", null, null));
+            tile.AddObject(Item("<materials>Old ingredient = 1</materials>"), default);
+            tile.AddObject(Item("<materials for='*' craftable='false'/>"), default);
+            Assert.That(tile.ToString(), Does.StartWith("Object materials").And.Not.Contain("None"));
+            var report = new Materials();
+            report.Add("Iron lumps", 2);
+            report.Add(tile);
+            report.Add(tile);
+            string text = report.ToString();
+            Assert.That(text, Does.StartWith("Construction materials"));
+            Assert.That(text, Does.Contain("Iron lumps = 2"));
+            Assert.That(text, Does.Contain("Object materials"));
+            Assert.That(text, Does.Contain("Iron lumps = 5"));
+            Assert.That(text, Does.Contain("Gold lumps = 50"));
+            Assert.That(text, Does.Not.Contain("Old ingredient"));
+            Assert.That(text, Does.Contain("Objects without a verified recipe = 2"));
+            Assert.That(text, Does.Contain("Non-craftable objects = 2"));
+        }
+
+        [TestCase("Planks = -1")]
+        [TestCase("Planks = 0")]
+        [TestCase("Planks = 1, Planks = 2")]
+        [TestCase("Planks = 2 = 4")]
+        [TestCase("Planks")]
+        [TestCase(" = 2")]
+        [TestCase("")]
+        public void InvalidRecipeIngredientsAreRejected(string ingredients)
+        {
+            XmlElement item = Document("<object><materials for='*'>" + ingredients + "</materials></object>").DocumentElement;
+            Assert.Throws<FormatException>(() => DecorationRecipes.Read(item, FinishOptions.Fixed));
+        }
+
+        [Test]
         public void PaletteExclusionLeavesOriginalAndDoesNotMutateSharedChoices()
         {
             var xml = Document("<entities><palettes><palette id='oak' label='Wood'>" +
@@ -133,6 +177,32 @@ namespace Warlander.Deedplanner.Domain.Tests
             {
                 UnityEngine.Object.DestroyImmediate(model);
             }
+        }
+
+        [Test]
+        public void MaterialReportMergesDyeByRgbAcrossPiecesWithoutChangingConstructionUnits()
+        {
+            var seat = new DyeChannel("Seat", 64);
+            var chair = new FinishOptions(new DyeChannel("Frame", 216), seat);
+            var wall = new FinishOptions(new DyeChannel("Dye", 1000));
+            var red = new Color32(176, 64, 48, 255);
+            var black = new Color32(0, 0, 0, 255);
+            var area = new Materials();
+            area.Add("Planks", 3);
+            var tile = new Materials();
+            for (int i = 0; i < 4; i++) tile.AddDyes(chair, new PlacementFinish("oak", null, red));
+            area.Add(tile);
+            for (int i = 0; i < 5; i++) area.AddDyes(wall, new PlacementFinish(null, black, null));
+            area.AddDyes(wall, default);
+            string report = area.ToString();
+            Assert.That(report, Does.Contain("Planks = 3"));
+            Assert.That(report, Does.Contain("#B04030 = 256 g"));
+            Assert.That(report, Does.Contain("#000000 = 5 kg"));
+            Assert.That(new Materials().ToString(), Does.Not.Contain("Dye by color"));
+            var same = new Materials();
+            same.AddDyes(chair, new PlacementFinish(null, black, black));
+            Assert.That(same.ToString(), Does.StartWith("Dye by color").And.Not.Contain("None"));
+            Assert.That(same.ToString(), Does.Contain("#000000 = 280 g"));
         }
 
         private sealed class LoadWarnings : ICategoryLogger

@@ -278,7 +278,7 @@ namespace Warlander.Deedplanner.Domain
 
                 if (addAlways || addHorizontalWalls || addVerticalWalls)
                 {
-                    tileMaterials.Add(pair.Value.Materials);
+                    tileMaterials.AddPiece(pair.Value);
                 }
             }
 
@@ -333,7 +333,7 @@ namespace Warlander.Deedplanner.Domain
 
                 if (addAlways || addHorizontalWalls || addVerticalWalls)
                 {
-                    tileMaterials.Add(pair.Value.Materials);
+                    tileMaterials.AddPiece(pair.Value);
                 }
             }
             

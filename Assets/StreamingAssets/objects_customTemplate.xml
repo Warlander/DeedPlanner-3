@@ -53,6 +53,14 @@
 		</variants>
 		-->
 		<!-- A material key must exist in the target object's palette. Each variant keeps its own model and save ID. -->
+		<!-- For a selectable object's verified recipe, use <materials for="*">Planks = 3, Shafts = 2</materials>. -->
+		<!-- When the recipe depends on the selected material, give it a key. Mark the recipe used by older saves as original. -->
+		<!--
+		<materials for="iron" original="true">Iron lumps = 2.5</materials>
+		<materials for="gold">Gold lumps = 25</materials>
+		-->
+		<!-- Use unit counts, including fractions of standard units. Use <materials for="*" craftable="false"/> for finds. -->
+		<!-- Recipes without a for attribute stay available as before and do not enter the object totals. -->
 		<!-- type="corner" restricts placement to tile corners. -->
 		<!-- Optional fixedRotation="0" locks world Y rotation in degrees, including mirrored placement. -->
 		<!-- add custom object types here -->

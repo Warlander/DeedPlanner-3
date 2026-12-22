@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added dye totals by color and verified ingredient counts for objects with material choices to the Materials report
 - Fixed the Materials report counting neighboring wall edges as extra tiles in rooms and buildings
 - Fixed missing details on the Jackal lodestone, obelisk, waystone and kingdom banners
 - Fixed statues, meditation rugs and other objects floating above floors

@@ -12,6 +12,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
         public string[][] Categories { get; }
         public string Type { get; }
         public FinishOptions Finish { get; }
+        public DecorationRecipes Recipes { get; }
         public DecorationGroup Group { get; internal set; }
 
         public bool CenterOnly { get; }
@@ -25,7 +26,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
 
         public DecorationData(ModelHandle model, string name, string shortName, string[][] categories, string type,
             bool centerOnly, bool cornerOnly, bool floating, bool tree, bool bush, Materials materials,
-            float? fixedRotation = null, FinishOptions finish = null)
+            float? fixedRotation = null, FinishOptions finish = null, DecorationRecipes recipes = null)
         {
             Model = model;
             Name = name;
@@ -33,6 +34,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
             Categories = categories;
             Type = type;
             Finish = finish ?? FinishOptions.Fixed;
+            Recipes = recipes;
             CenterOnly = centerOnly;
             CornerOnly = cornerOnly;
             FixedRotation = fixedRotation;
@@ -40,7 +42,7 @@ namespace Warlander.Deedplanner.Domain.Entities.Decorations
             Tree = tree;
             Bush = bush;
 
-            Materials = materials ?? new Materials();
+            Materials = recipes?.Get(null) ?? materials ?? new Materials();
         }
 
         public void AppendDescription(StringBuilder text, PlacementFinish finish)

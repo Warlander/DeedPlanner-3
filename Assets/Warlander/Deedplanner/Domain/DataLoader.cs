@@ -594,7 +594,7 @@ namespace Warlander.Deedplanner.Domain
                             model = _assetFacade.GetModel(child, LayerMasks.DecorationLayer);
                             break;
                         case "materials":
-                            materials = new Materials(child);
+                            if (!child.HasAttribute("for")) materials = new Materials(child);
                             break;
                         case "category":
                             categories.Add(child.InnerText.Split('/'));
@@ -603,9 +603,18 @@ namespace Warlander.Deedplanner.Domain
                 }
 
                 FinishOptions finish = _finishes.Read(element);
+                DecorationRecipes recipes = null;
+                try
+                {
+                    recipes = DecorationRecipes.Read(element, finish);
+                }
+                catch (FormatException error)
+                {
+                    _logger.Warning($"Ignoring recipes for '{shortName}': {error.Message}");
+                }
                 DecorationData data = new DecorationData(model, name, shortName, categories.ToArray(),
                     type, centerOnly, cornerOnly, floating,
-                    tree, bush, materials, fixedRotation, finish);
+                    tree, bush, materials, fixedRotation, finish, recipes);
                 _database.AddDecoration(data);
             }
         }
