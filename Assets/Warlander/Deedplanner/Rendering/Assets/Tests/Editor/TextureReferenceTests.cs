@@ -81,8 +81,23 @@ namespace Warlander.Deedplanner.Rendering.Assets.Tests
 
             Assert.That(await first, Is.SameAs(expected));
             Assert.That(await second, Is.SameAs(expected));
+            Assert.That(reference.LoadForRenderingAsync(), Is.SameAs(first));
             Assert.That(await reference.LoadOrGetTextureAsync(), Is.SameAs(expected));
             Assert.That(loader.Attempts, Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task CachedRequestReloadsAfterTextureIsDestroyed()
+        {
+            var loader = new StubTextureLoader(() => Task.FromResult(CreateTexture()));
+            var reference = new TextureReference(loader, "shared.dds", linearData: true);
+            Task<Texture2D> first = reference.LoadForRenderingAsync();
+            Object.DestroyImmediate(await first);
+            Task<Texture2D> second = reference.LoadForRenderingAsync();
+            Assert.That(second, Is.Not.SameAs(first));
+            Assert.That((bool)await second, Is.True);
+            Assert.That(reference.LoadForRenderingAsync(), Is.SameAs(second));
+            Assert.That(loader.Attempts, Is.EqualTo(2));
         }
 
         [Test]
@@ -267,6 +282,7 @@ namespace Warlander.Deedplanner.Rendering.Assets.Tests
             public void LoadTextureDefinitions(XmlDocument document) => _factory.LoadTextureDefinitions(document);
             public TextureReference GetTextureReference(XmlElement element) => _factory.GetTextureReference(element);
             public TextureReference GetTextureReference(string location) => _factory.GetTextureReference(location);
+            public TextureReference GetMaskReference(string location) => _factory.GetMaskReference(location);
             public ModelHandle GetModel(XmlElement element, int layer = int.MaxValue) => throw new NotSupportedException();
             public ModelHandle GetModel(XmlElement element, Vector3 scale, int layer = int.MaxValue) => throw new NotSupportedException();
             public ModelHandle GetModel(string location, int layer = int.MaxValue) => throw new NotSupportedException();

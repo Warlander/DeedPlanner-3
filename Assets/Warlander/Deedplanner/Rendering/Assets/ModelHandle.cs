@@ -23,6 +23,9 @@ namespace Warlander.Deedplanner.Rendering.Assets
         private readonly Dictionary<ModelProperties, GameObject> _modifiedModels = new Dictionary<ModelProperties, GameObject>();
         private readonly List<ModelRequest> _modelRequests = new List<ModelRequest>();
         private bool _loadingOriginalModel = false;
+        private float _retryPreviewAt;
+
+        public bool CanRetryPreview => !_loadingOriginalModel && (_originalModel || Time.unscaledTime >= _retryPreviewAt);
 
         public string Tag { get; private set; }
         public Vector3 Scale { get; private set; }
@@ -163,6 +166,15 @@ namespace Warlander.Deedplanner.Rendering.Assets
             CreateOrGetModel(properties, callback);
         }
 
+        public void CreatePreview(Material material, int slope, Action<GameObject> callback)
+        {
+            CreateOrGetModel(material, instance =>
+            {
+                ApplySkewToInstance(instance, new Vector2(slope, 0));
+                callback(instance);
+            });
+        }
+
         public void CreateOrGetModel(Vector2 skew, Action<GameObject> callback)
         {
             ModelProperties properties = new ModelProperties(skew, null);
@@ -220,6 +232,7 @@ namespace Warlander.Deedplanner.Rendering.Assets
                     else Object.DestroyImmediate(model);
                 }
                 _loadingOriginalModel = false;
+                _retryPreviewAt = Time.unscaledTime + 5f;
                 _modelRequests.Clear();
                 _facade.Logger.Error("Model failed to load: " + _location + ": " + exception.Message);
                 return;
@@ -234,6 +247,7 @@ namespace Warlander.Deedplanner.Rendering.Assets
             _loadingOriginalModel = false;
             if (!masterModel)
             {
+                _retryPreviewAt = Time.unscaledTime + 5f;
                 _modelRequests.Clear();
                 _facade.Logger.Error("Model failed to load: " + _location);
                 return;
@@ -308,6 +322,8 @@ namespace Warlander.Deedplanner.Rendering.Assets
                     if (!customMaterial.GetTexture(ShaderPropertyIds.BaseMap))
                     {
                         customMaterial.SetTexture(ShaderPropertyIds.BaseMap, oldMaterial.GetTexture(ShaderPropertyIds.BaseMap));
+                        if (customMaterial.HasProperty(ShaderPropertyIds.AlphaCutoff) && oldMaterial.HasProperty(ShaderPropertyIds.AlphaCutoff))
+                            customMaterial.SetFloat(ShaderPropertyIds.AlphaCutoff, oldMaterial.GetFloat(ShaderPropertyIds.AlphaCutoff));
                     }
                     renderer.sharedMaterial = customMaterial;
                 }

@@ -22,7 +22,8 @@ namespace Warlander.Deedplanner.Rendering.Assets
         {
             _logger = loggerSource.Create(Category);
             ITextureLoader textureLoader = new AggregateTextureLoader(_logger);
-            _textureReferenceFactory = new TextureReferenceFactory(textureLoader, _logger);
+            ITextureLoader mipLoader = new AggregateTextureLoader(_logger, preserveMipMaps: true);
+            _textureReferenceFactory = new TextureReferenceFactory(textureLoader, _logger, mipLoader);
             IMaterialLoader materialLoader = new MaterialLoader(_textureReferenceFactory);
             IMaterialCache materialCache = new MaterialCache(materialLoader);
             IWurmMaterialLoader wurmMaterialLoader = new WurmMaterialLoader(materialCache);
@@ -80,6 +81,11 @@ namespace Warlander.Deedplanner.Rendering.Assets
         public TextureReference GetTextureReference(string location)
         {
             return _textureReferenceFactory.GetTextureReference(location);
+        }
+
+        public TextureReference GetMaskReference(string location)
+        {
+            return _textureReferenceFactory.GetMaskReference(location);
         }
     }
 }

@@ -14,5 +14,6 @@ namespace Warlander.Deedplanner.Rendering.Assets
 
         TextureReference GetTextureReference(XmlElement element);
         TextureReference GetTextureReference(string location);
+        TextureReference GetMaskReference(string location);
     }
 }

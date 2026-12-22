@@ -12,9 +12,9 @@ namespace Warlander.Deedplanner.Rendering.Assets
         private readonly GenericTextureLoader _genericTextureLoader;
         private readonly ICategoryLogger _logger;
 
-        public AggregateTextureLoader(ICategoryLogger logger)
+        public AggregateTextureLoader(ICategoryLogger logger, bool preserveMipMaps = false)
         {
-            _ddsTextureLoader = new DDSTextureLoader(logger);
+            _ddsTextureLoader = new DDSTextureLoader(logger, preserveMipMaps);
             _genericTextureLoader = new GenericTextureLoader(logger);
             _logger = logger;
         }

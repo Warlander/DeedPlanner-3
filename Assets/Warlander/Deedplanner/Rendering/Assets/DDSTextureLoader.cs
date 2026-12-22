@@ -10,10 +10,12 @@ namespace Warlander.Deedplanner.Rendering.Assets
     public class DDSTextureLoader : ITextureLoader
     {
         private readonly ICategoryLogger _logger;
+        private readonly bool _preserveMipMaps;
 
-        public DDSTextureLoader(ICategoryLogger logger)
+        public DDSTextureLoader(ICategoryLogger logger, bool preserveMipMaps = false)
         {
             _logger = logger;
+            _preserveMipMaps = preserveMipMaps;
         }
 
         public async Task<Texture2D> LoadTextureAsync(string location, bool readable, bool normalMap = false, bool linearData = false,
@@ -43,6 +45,10 @@ namespace Warlander.Deedplanner.Rendering.Assets
 
             int height = ReadShort(ddsBytes, 12);
             int width = ReadShort(ddsBytes, 16);
+            if (_preserveMipMaps && !normalMap)
+                return DxtMipChain.Create(ddsBytes, width, height, readable, canDiscardReadableData, linearData,
+                    linearData || Application.platform != RuntimePlatform.WebGLPlayer);
+
             int totalSize = width * height;
             int pitch = ReadInt(ddsBytes, 20);
 

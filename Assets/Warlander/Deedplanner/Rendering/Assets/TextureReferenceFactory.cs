@@ -11,29 +11,50 @@ namespace Warlander.Deedplanner.Rendering.Assets
     public class TextureReferenceFactory : ITextureReferenceFactory
     {
         private readonly ITextureLoader _textureLoader;
+        private readonly ITextureLoader _mipLoader;
+        private readonly Dictionary<string, float> _alphaCutoffs = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, int> _anisotropy = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, float> _heightScales = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, string> _occlusionLocations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, TextureReference> _occlusionReferences = new Dictionary<string, TextureReference>();
+        private readonly Dictionary<string, TextureReference> _maskReferences = new Dictionary<string, TextureReference>();
         private readonly Dictionary<string, Vector2> _specularRanges = new Dictionary<string, Vector2>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, string> _normalLocations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, TextureReference> _normalReferences = new Dictionary<string, TextureReference>();
         private readonly Dictionary<string, TextureReference> _references = new Dictionary<string, TextureReference>();
         private readonly ICategoryLogger _logger;
 
-        public TextureReferenceFactory(ITextureLoader textureLoader, ICategoryLogger logger)
+        public TextureReferenceFactory(ITextureLoader textureLoader, ICategoryLogger logger, ITextureLoader mipLoader = null)
         {
             _textureLoader = textureLoader;
+            _mipLoader = mipLoader ?? textureLoader;
             _logger = logger;
         }
 
         public void LoadTextureDefinitions(XmlDocument document)
         {
-            foreach (XmlElement element in document.SelectNodes("//tex[@normal or @occlusion or @heightScale] | //override[@normal or @occlusion or @heightScale] | //rock[@normal or @occlusion or @heightScale] | //roof[@normal or @occlusion or @heightScale]"))
+            const string modelOptions = "[@normal or @occlusion or @heightScale or @alphaCutoff or @anisotropy]";
+            foreach (XmlElement element in document.SelectNodes("//tex" + modelOptions + " | //override" + modelOptions
+                + " | //rock[@normal or @occlusion or @heightScale] | //roof[@normal or @occlusion or @heightScale]"))
             {
                 string location = element.Name == "tex" ? element.GetAttribute("location")
                     : element.Name == "override" ? element.GetAttribute("texture") : element.GetAttribute("tex");
                 if (element.HasAttribute("normal")) _normalLocations[location] = element.GetAttribute("normal");
                 if (element.HasAttribute("occlusion")) _occlusionLocations[location] = element.GetAttribute("occlusion");
+                if (element.HasAttribute("anisotropy"))
+                {
+                    int level = int.Parse(element.GetAttribute("anisotropy"), CultureInfo.InvariantCulture);
+                    if (level < 0 || level > 16)
+                        throw new FormatException("anisotropy must be between 0 and 16.");
+                    _anisotropy[location] = level;
+                }
+                if (element.HasAttribute("alphaCutoff"))
+                {
+                    float cutoff = float.Parse(element.GetAttribute("alphaCutoff"), CultureInfo.InvariantCulture);
+                    if (!(cutoff >= 0 && cutoff <= 1))
+                        throw new FormatException("alphaCutoff must be between 0 and 1.");
+                    _alphaCutoffs[location] = cutoff;
+                }
                 if (element.HasAttribute("heightScale"))
                 {
                     float heightScale = float.Parse(element.GetAttribute("heightScale"), CultureInfo.InvariantCulture);
@@ -80,7 +101,11 @@ namespace Warlander.Deedplanner.Rendering.Assets
             }
             Vector2? specularRange = _specularRanges.TryGetValue(location, out Vector2 range) ? range : (Vector2?)null;
             float heightScale = _heightScales.TryGetValue(location, out float scale) ? scale : 0;
-            TextureReference reference = new TextureReference(_textureLoader, location, normalReference: normalReference, specularRange: specularRange, occlusionReference: occlusionReference, heightScale: heightScale);
+            bool cutout = _alphaCutoffs.TryGetValue(location, out float cutoff);
+            int? anisotropy = _anisotropy.TryGetValue(location, out int level) ? level : (int?)null;
+            TextureReference reference = new TextureReference(cutout ? _mipLoader : _textureLoader, location,
+                normalReference: normalReference, specularRange: specularRange, occlusionReference: occlusionReference,
+                heightScale: heightScale, alphaCutoff: cutout ? cutoff : 0.5f, anisotropy: anisotropy);
             _references[location] = reference;
             return reference;
         }
@@ -89,6 +114,18 @@ namespace Warlander.Deedplanner.Rendering.Assets
         {
             string location = element.GetAttribute("location");
             return GetTextureReference(location);
+        }
+
+        public TextureReference GetMaskReference(string location)
+        {
+            if (string.IsNullOrEmpty(location)) return null;
+            location = location.Replace(Application.streamingAssetsPath + "/", "");
+            if (!_maskReferences.TryGetValue(location, out TextureReference reference))
+            {
+                reference = new TextureReference(_mipLoader, location, linearData: true);
+                _maskReferences.Add(location, reference);
+            }
+            return reference;
         }
     }
 }

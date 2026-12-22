@@ -19,6 +19,7 @@ namespace Warlander.Deedplanner.Rendering.Assets
             Texture2D occlusion = await reference.LoadOrGetOcclusionAsync();
             if (!material) return;
             material.SetTexture(ShaderPropertyIds.BaseMap, texture);
+            material.SetFloat(ShaderPropertyIds.AlphaCutoff, reference.AlphaCutoff);
             material.SetTexture(ShaderPropertyIds.OcclusionMap, occlusion);
             material.SetFloat(ShaderPropertyIds.OcclusionStrength, occlusion ? 0.35f : 0);
             material.SetFloat(ShaderPropertyIds.HeightScale, occlusion && heightDetail ? reference.HeightScale : 0);

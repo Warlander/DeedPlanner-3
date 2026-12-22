@@ -6487,6 +6487,7 @@
 
 		<object name="Coral tree (small)" shortname="coralS" type="tree">
 			<model location="Objects/Jackal/Trees/coralTree.wom" scale="4">
+				<tex location="Objects/Jackal/Trees/branch.dds" alphaCutoff="0.9"/>
 				<tex location="Objects/Jackal/Trees/bark03.dds" normal="Objects/Jackal/Trees/bark03_n.dds"/>
 			</model>
 			<category>Trees/Jackal</category>
@@ -6494,6 +6495,7 @@
 		</object>
 		<object name="Coral tree" shortname="coral" type="tree">
 			<model location="Objects/Jackal/Trees/coralTree.wom" scale="8">
+				<tex location="Objects/Jackal/Trees/branch.dds" alphaCutoff="0.9"/>
 				<tex location="Objects/Jackal/Trees/bark03.dds" normal="Objects/Jackal/Trees/bark03_n.dds"/>
 			</model>
 			<category>Trees/Jackal</category>
@@ -6501,6 +6503,7 @@
 		</object>
 		<object name="Coral tree (big)" shortname="coralB" type="tree">
 			<model location="Objects/Jackal/Trees/coralTree.wom" scale="16">
+				<tex location="Objects/Jackal/Trees/branch.dds" alphaCutoff="0.9"/>
 				<tex location="Objects/Jackal/Trees/bark03.dds" normal="Objects/Jackal/Trees/bark03_n.dds"/>
 			</model>
 			<category>Trees/Jackal</category>
@@ -6508,42 +6511,42 @@
 		</object>
 		<object name="Desolate tree (small)" shortname="desoS" type="tree">
 			<model location="Objects/Jackal/Trees/desolateTree.wom" scale="4">
-				<tex location="Objects/Jackal/Trees/desolateTree.dds" normal="Objects/Jackal/Trees/desolateTree_n.dds"/>
+				<tex location="Objects/Jackal/Trees/desolateTree.dds" normal="Objects/Jackal/Trees/desolateTree_n.dds" alphaCutoff="0.9"/>
 			</model>
 			<category>Trees/Jackal</category>
 			<category>Jackal</category>
 		</object>
 		<object name="Desolate tree" shortname="deso" type="tree">
 			<model location="Objects/Jackal/Trees/desolateTree.wom" scale="8">
-				<tex location="Objects/Jackal/Trees/desolateTree.dds" normal="Objects/Jackal/Trees/desolateTree_n.dds"/>
+				<tex location="Objects/Jackal/Trees/desolateTree.dds" normal="Objects/Jackal/Trees/desolateTree_n.dds" alphaCutoff="0.9"/>
 			</model>
 			<category>Trees/Jackal</category>
 			<category>Jackal</category>
 		</object>
 		<object name="Desolate tree (big)" shortname="desoB" type="tree">
 			<model location="Objects/Jackal/Trees/desolateTree.wom" scale="16">
-				<tex location="Objects/Jackal/Trees/desolateTree.dds" normal="Objects/Jackal/Trees/desolateTree_n.dds"/>
+				<tex location="Objects/Jackal/Trees/desolateTree.dds" normal="Objects/Jackal/Trees/desolateTree_n.dds" alphaCutoff="0.9"/>
 			</model>
 			<category>Trees/Jackal</category>
 			<category>Jackal</category>
 		</object>
 		<object name="Frond tree (small)" shortname="frondS" type="tree">
 			<model location="Objects/Jackal/Trees/frondTree.wom" scale="4">
-				<tex location="Objects/Jackal/Trees/frondtex.dds" normal="Objects/Jackal/Trees/frondtex_n.dds"/>
+				<tex location="Objects/Jackal/Trees/frondtex.dds" normal="Objects/Jackal/Trees/frondtex_n.dds" alphaCutoff="0.9" anisotropy="4"/>
 			</model>
 			<category>Trees/Jackal</category>
 			<category>Jackal</category>
 		</object>
 		<object name="Frond tree" shortname="frond" type="tree">
 			<model location="Objects/Jackal/Trees/frondTree.wom" scale="8">
-				<tex location="Objects/Jackal/Trees/frondtex.dds" normal="Objects/Jackal/Trees/frondtex_n.dds"/>
+				<tex location="Objects/Jackal/Trees/frondtex.dds" normal="Objects/Jackal/Trees/frondtex_n.dds" alphaCutoff="0.9" anisotropy="4"/>
 			</model>
 			<category>Trees/Jackal</category>
 			<category>Jackal</category>
 		</object>
 		<object name="Frond tree (big)" shortname="frondB" type="tree">
 			<model location="Objects/Jackal/Trees/frondTree.wom" scale="16">
-				<tex location="Objects/Jackal/Trees/frondtex.dds" normal="Objects/Jackal/Trees/frondtex_n.dds"/>
+				<tex location="Objects/Jackal/Trees/frondtex.dds" normal="Objects/Jackal/Trees/frondtex_n.dds" alphaCutoff="0.9" anisotropy="4"/>
 			</model>
 			<category>Trees/Jackal</category>
 			<category>Jackal</category>
@@ -6571,27 +6574,28 @@
 		</object>
 		<object name="Spiky tree (small)" shortname="spikyS" type="tree">
 			<model location="Objects/Jackal/Trees/spikyTree.wom" scale="4">
-				<tex location="Objects/Jackal/Trees/spikyTree.dds" normal="Objects/Jackal/Trees/spikyTree_n.dds"/>
+				<tex location="Objects/Jackal/Trees/spikyTree.dds" normal="Objects/Jackal/Trees/spikyTree_n.dds" alphaCutoff="0.9"/>
 			</model>
 			<category>Trees/Jackal</category>
 			<category>Jackal</category>
 		</object>
 		<object name="Spiky tree" shortname="spiky" type="tree">
 			<model location="Objects/Jackal/Trees/spikyTree.wom" scale="8">
-				<tex location="Objects/Jackal/Trees/spikyTree.dds" normal="Objects/Jackal/Trees/spikyTree_n.dds"/>
+				<tex location="Objects/Jackal/Trees/spikyTree.dds" normal="Objects/Jackal/Trees/spikyTree_n.dds" alphaCutoff="0.9"/>
 			</model>
 			<category>Trees/Jackal</category>
 			<category>Jackal</category>
 		</object>
 		<object name="Spiky tree (big)" shortname="spikyB" type="tree">
 			<model location="Objects/Jackal/Trees/spikyTree.wom" scale="16">
-				<tex location="Objects/Jackal/Trees/spikyTree.dds" normal="Objects/Jackal/Trees/spikyTree_n.dds"/>
+				<tex location="Objects/Jackal/Trees/spikyTree.dds" normal="Objects/Jackal/Trees/spikyTree_n.dds" alphaCutoff="0.9"/>
 			</model>
 			<category>Trees/Jackal</category>
 			<category>Jackal</category>
 		</object>
 		<object name="Tulip tree (small)" shortname="tulipS" type="tree">
 			<model location="Objects/Jackal/Trees/tulipTree.wom" scale="4">
+				<tex location="Objects/Jackal/Trees/leaves.dds" alphaCutoff="0.9"/>
 				<tex location="Objects/Jackal/Trees/tree.dds" normal="Objects/Jackal/Trees/tree_n.dds"/>
 			</model>
 			<category>Trees/Jackal</category>
@@ -6599,6 +6603,7 @@
 		</object>
 		<object name="Tulip tree" shortname="tulip" type="tree">
 			<model location="Objects/Jackal/Trees/tulipTree.wom" scale="8">
+				<tex location="Objects/Jackal/Trees/leaves.dds" alphaCutoff="0.9"/>
 				<tex location="Objects/Jackal/Trees/tree.dds" normal="Objects/Jackal/Trees/tree_n.dds"/>
 			</model>
 			<category>Trees/Jackal</category>
@@ -6606,6 +6611,7 @@
 		</object>
 		<object name="Tulip tree (big)" shortname="tulipB" type="tree">
 			<model location="Objects/Jackal/Trees/tulipTree.wom" scale="16">
+				<tex location="Objects/Jackal/Trees/leaves.dds" alphaCutoff="0.9"/>
 				<tex location="Objects/Jackal/Trees/tree.dds" normal="Objects/Jackal/Trees/tree_n.dds"/>
 			</model>
 			<category>Trees/Jackal</category>
@@ -8749,7 +8755,9 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Washing bowl" shortname="wBowl" type="normal">
-			<model location="Objects/WashingBowl.wom"/>
+			<model location="Objects/WashingBowl.wom">
+				<tex location="Objects/WashingBowl.dds" alphaCutoff="0.9"/>
+			</model>
 			<materials>
 				Brass lumps = 1,
 				Brass ribbons = 3,
@@ -9204,7 +9212,9 @@
 			<category>Unique items</category>
 		</object>
 		<object name="Valentine pottery" shortname="vPottery" type="normal">
-			<model location="Objects/valentine_roses1.wom"/>
+			<model location="Objects/valentine_roses1.wom">
+				<tex location="Objects/rose_leafs.dds" alphaCutoff="0.9"/>
+			</model>
 			<category>Unique items</category>
 		</object>
 		<object name="Garden gnome" shortname="gGnome" type="normal">
@@ -9300,31 +9310,45 @@
 			<category>Decoration/Flowerpots</category>
 		</object>
 		<object name="Flowerpot (blue flowers)" shortname="flowerpotBlue" type="normal">
-			<model location="Objects/FlowerPots/Flowerpot_blue.wom"/>
+			<model location="Objects/FlowerPots/Flowerpot_blue.wom">
+				<tex location="Objects/FlowerPots/flowerpot_planted.dds" alphaCutoff="0.9"/>
+			</model>
 			<category>Decoration/Flowerpots</category>
 		</object>
 		<object name="Flowerpot (dotted flowers)" shortname="flowerpotDotted" type="normal">
-			<model location="Objects/FlowerPots/Flowerpot_dotted.wom"/>
+			<model location="Objects/FlowerPots/Flowerpot_dotted.wom">
+				<tex location="Objects/FlowerPots/flowerpot_planted.dds" alphaCutoff="0.9"/>
+			</model>
 			<category>Decoration/Flowerpots</category>
 		</object>
 		<object name="Flowerpot (greenish flowers)" shortname="flowerpotGreen" type="normal">
-			<model location="Objects/FlowerPots/Flowerpot_greenish.wom"/>
+			<model location="Objects/FlowerPots/Flowerpot_greenish.wom">
+				<tex location="Objects/FlowerPots/flowerpot_planted.dds" alphaCutoff="0.9"/>
+			</model>
 			<category>Decoration/Flowerpots</category>
 		</object>
 		<object name="Flowerpot (orange flowers)" shortname="flowerpotOrange" type="normal">
-			<model location="Objects/FlowerPots/Flowerpot_orange.wom"/>
+			<model location="Objects/FlowerPots/Flowerpot_orange.wom">
+				<tex location="Objects/FlowerPots/flowerpot_planted.dds" alphaCutoff="0.9"/>
+			</model>
 			<category>Decoration/Flowerpots</category>
 		</object>
 		<object name="Flowerpot (purple flowers)" shortname="flowerpotPurple" type="normal">
-			<model location="Objects/FlowerPots/Flowerpot_purple.wom"/>
+			<model location="Objects/FlowerPots/Flowerpot_purple.wom">
+				<tex location="Objects/FlowerPots/flowerpot_planted.dds" alphaCutoff="0.9"/>
+			</model>
 			<category>Decoration/Flowerpots</category>
 		</object>
 		<object name="Flowerpot (white flowers)" shortname="flowerpotWhite" type="normal">
-			<model location="Objects/FlowerPots/Flowerpot_white.wom"/>
+			<model location="Objects/FlowerPots/Flowerpot_white.wom">
+				<tex location="Objects/FlowerPots/flowerpot_planted.dds" alphaCutoff="0.9"/>
+			</model>
 			<category>Decoration/Flowerpots</category>
 		</object>
 		<object name="Flowerpot (yellow flowers)" shortname="flowerpotYellow" type="normal">
-			<model location="Objects/FlowerPots/Flowerpot_yellow.wom"/>
+			<model location="Objects/FlowerPots/Flowerpot_yellow.wom">
+				<tex location="Objects/FlowerPots/flowerpot_planted.dds" alphaCutoff="0.9"/>
+			</model>
 			<category>Decoration/Flowerpots</category>
 		</object>
 
@@ -10266,7 +10290,9 @@
 		</object>
 
 		<object name="Christmas tree" shortname="christmasTree" type="normal">
-			<model location="Objects/Christmas/Tree/xmasTree.wom" />
+			<model location="Objects/Christmas/Tree/xmasTree.wom">
+				<tex location="Objects/Christmas/Tree/xmasTree.dds" alphaCutoff="0.7"/>
+			</model>
 			<materials>
 				Wood scraps = 1,
 				Felled pine trees = 1

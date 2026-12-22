@@ -6,9 +6,12 @@ namespace Warlander.Deedplanner.Rendering.Assets
 {
     public class TextureReference
     {
+        private static readonly Task<Texture2D> _noTexture = Task.FromResult<Texture2D>(null);
+
         private readonly ITextureLoader _textureLoader;
         private readonly bool _normalMap;
         private readonly bool _linearData;
+        private readonly int? _anisotropy;
         private readonly TextureReference _occlusionReference;
         private readonly TextureReference _normalReference;
 
@@ -21,8 +24,12 @@ namespace Warlander.Deedplanner.Rendering.Assets
         public string Location { get; }
         public Vector2 SpecularRange { get; }
         public float HeightScale { get; }
+        public float AlphaCutoff { get; }
 
-        public TextureReference(ITextureLoader textureLoader, string location, bool normalMap = false, TextureReference normalReference = null, Vector2? specularRange = null, TextureReference occlusionReference = null, bool linearData = false, float heightScale = 0)
+        public TextureReference(ITextureLoader textureLoader, string location, bool normalMap = false,
+            TextureReference normalReference = null, Vector2? specularRange = null,
+            TextureReference occlusionReference = null, bool linearData = false, float heightScale = 0,
+            float alphaCutoff = 0.5f, int? anisotropy = null)
         {
             _textureLoader = textureLoader;
             Location = location;
@@ -32,17 +39,14 @@ namespace Warlander.Deedplanner.Rendering.Assets
             _normalReference = normalReference;
             SpecularRange = specularRange ?? new Vector2(0, 1);
             HeightScale = heightScale;
+            AlphaCutoff = alphaCutoff;
+            _anisotropy = anisotropy;
         }
 
         public Task<Texture2D> LoadOrGetTextureAsync()
         {
-            if (texture)
-            {
-                return Task.FromResult(texture);
-            }
-
-            // Share pending requests to avoid exhausting WebGL’s browser connection pool.
-            if (textureLoadTask == null || textureLoadTask.IsCompleted)
+            // Share pending and successful requests, retry missing or destroyed textures.
+            if (textureLoadTask == null || (textureLoadTask.IsCompleted && !texture))
             {
                 textureLoadTask = LoadTextureInternalAsync();
             }
@@ -55,11 +59,14 @@ namespace Warlander.Deedplanner.Rendering.Assets
                 ? Location
                 : Application.streamingAssetsPath + "/" + Location;
 
-            texture = await _textureLoader.LoadTextureAsync(location, false, _normalMap, _linearData,
+            Texture2D result = await _textureLoader.LoadTextureAsync(location, false, _normalMap, _linearData,
                 () => _renderUsage && !_spriteUsage);
+            if (result == Texture2D.whiteTexture) return result;
+            texture = result;
             if (texture)
             {
                 texture.name = Location;
+                if (_anisotropy.HasValue) texture.anisoLevel = _anisotropy.Value;
             }
             return texture;
         }
@@ -77,12 +84,12 @@ namespace Warlander.Deedplanner.Rendering.Assets
         
         public Task<Texture2D> LoadOrGetNormalAsync()
         {
-            return _normalReference != null ? _normalReference.LoadForRenderingAsync() : Task.FromResult<Texture2D>(null);
+            return _normalReference != null ? _normalReference.LoadForRenderingAsync() : _noTexture;
         }
 
         public Task<Texture2D> LoadOrGetOcclusionAsync()
         {
-            return _occlusionReference != null ? _occlusionReference.LoadForRenderingAsync() : Task.FromResult<Texture2D>(null);
+            return _occlusionReference != null ? _occlusionReference.LoadForRenderingAsync() : _noTexture;
         }
 
         public async Task<Sprite> LoadOrGetSpriteAsync()
