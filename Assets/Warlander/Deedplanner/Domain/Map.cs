@@ -265,22 +265,6 @@ namespace Warlander.Deedplanner.Domain
                 {
                     continue;
                 }
-                if (x == Width || y == Height)
-                {
-                    foreach (XmlElement levelElement in tileElement.SelectNodes("level"))
-                    {
-                        foreach (XmlElement objectElement in levelElement.SelectNodes("object"))
-                        {
-                            if (_dataCatalog.GetDecoration(objectElement.GetAttribute("id"))?.CornerOnly == true)
-                            {
-                                this[x, y].DeserializeDecoration(objectElement,
-                                    Convert.ToInt32(levelElement.GetAttribute("value")));
-                            }
-                        }
-                    }
-                    continue;
-                }
-
                 this[x, y].DeserializeEntities(tileElement);
             }
             IsDeserializing = false;

@@ -140,8 +140,18 @@ namespace Warlander.Deedplanner.Domain
             Map.GetRelativeTile(this, -1, -1)?.RefreshCaveEntities();
         }
 
+        private bool FitsGrid(EntityType type)
+        {
+            return (X < Map.Width || type.IsVerticalTileBorder()) &&
+                   (Y < Map.Height || type.IsHorizontalTileBorder());
+        }
+
         private void PasteEntity(EntityData data, LevelEntity entity)
         {
+            if (!FitsGrid(data.Type) && !(entity is Decoration decoration && decoration.Data.CornerOnly))
+            {
+                return;
+            }
             entity.Tile = this;
             Entities[data] = entity;
             Map.AddEntityToMap(entity.gameObject, data.Level);
@@ -970,7 +980,7 @@ namespace Warlander.Deedplanner.Domain
                 string tag = childElement.Name;
                 switch (tag)
                 {
-                    case "ground":
+                    case "ground" when FitsGrid(EntityType.Ground):
                         Ground.Deserialize(childElement);
                         break;
                     case "level":
@@ -989,13 +999,14 @@ namespace Warlander.Deedplanner.Domain
                 string tag = childElement.Name.ToLowerInvariant();
                 switch (tag)
                 {
-                    case "floor":
+                    case "floor" when FitsGrid(EntityType.Floorroof):
                         DeserializeFloor(childElement, level);
                         break;
-                    case "hwall": case "vwall":
+                    case "hwall" when FitsGrid(EntityType.Hwall):
+                    case "vwall" when FitsGrid(EntityType.Vwall):
                         DeserializeWall(childElement, level);
                         break;
-                    case "roof":
+                    case "roof" when FitsGrid(EntityType.Floorroof):
                         DeserializeRoof(childElement, level);
                         break;
                     case "object":
@@ -1087,6 +1098,10 @@ namespace Warlander.Deedplanner.Domain
             string yString = element.GetAttribute("y");
 
             DecorationData data = _dataCatalog.GetDecoration(id);
+            if (!FitsGrid(EntityType.Object) && data?.CornerOnly != true)
+            {
+                return;
+            }
             if (data == null)
             {
                 _logger.Warning("Unable to load decoration " + id);

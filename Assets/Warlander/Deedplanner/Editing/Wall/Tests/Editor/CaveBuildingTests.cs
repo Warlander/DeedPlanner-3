@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using System.Xml;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -10,6 +11,7 @@ using Warlander.Deedplanner.Caves;
 using Warlander.Deedplanner.Docks;
 using Warlander.Deedplanner.Domain;
 using Warlander.Deedplanner.Domain.Entities.Caves;
+using Warlander.Deedplanner.Domain.Entities.Decorations;
 using Warlander.Deedplanner.Domain.Entities.Floors;
 using Warlander.Deedplanner.Domain.Entities.Grounds;
 using Warlander.Deedplanner.Domain.Entities.Walls;
@@ -81,6 +83,38 @@ namespace Warlander.Deedplanner.Editing.Tests
             _fixture.Release(_fixture.Floors);
 
             Assert.That(_fixture.Tile.GetTileContent(-1), Is.SameAs(existing));
+        }
+
+        [TestCase(1, 0, true, false)]
+        [TestCase(4, 3, false, true)]
+        [TestCase(-2, -1, false, false)]
+        [TestCase(-7, -6, true, true)]
+        public void UpperFenceUsesGroundModelOnlyAboveSupportOnTheSameEdge(int level, int below, bool horizontal, bool onFence)
+        {
+            Tile tile = _fixture.Tile;
+            bool UsesBottom(WallData data) => new WallSpan(tile, level, horizontal, WallSupportSide.Ground, data).Bottom;
+
+            if (horizontal)
+                tile.SetVerticalWall(_fixture.Wall, false, below);
+            else
+                tile.SetHorizontalWall(_fixture.Wall, false, below);
+            _fixture.Facade.FinishAction();
+            Assert.That(UsesBottom(_fixture.Fence), Is.False);
+
+            WallData support = onFence ? _fixture.Fence : _fixture.Wall;
+            if (horizontal)
+                tile.SetHorizontalWall(support, true, below);
+            else
+                tile.SetVerticalWall(support, true, below);
+            _fixture.Facade.FinishAction();
+
+            Assert.That(UsesBottom(_fixture.Fence), Is.True);
+            Assert.That(UsesBottom(_fixture.Wall), Is.False);
+            Assert.That(UsesBottom(_fixture.Arch), Is.False);
+            _fixture.Map.CommandManager.Undo();
+            Assert.That(UsesBottom(_fixture.Fence), Is.False);
+            _fixture.Map.CommandManager.Redo();
+            Assert.That(UsesBottom(_fixture.Fence), Is.True);
         }
 
         [TestCase(-2, -1)]
@@ -269,6 +303,118 @@ namespace Warlander.Deedplanner.Editing.Tests
             _fixture.Map.CommandManager.Undo();
             Assert.That(_fixture.Map[2, 3].GetHorizontalWall(1).Finish, Is.EqualTo(finish));
             Assert.That(_fixture.Map[3, 2].GetVerticalFence(1).Finish, Is.EqualTo(finish));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ResizeAndXmlKeepOnlyLegalOuterEdgesIncludingReversedFences(bool horizontal)
+        {
+            var finish = new PlacementFinish(null, new Color32(0, 92, 250, 255), null);
+            _fixture.Tile.SetHorizontalWall(_fixture.Fence, true, 0, WallSupportSide.OppositeTile, finish);
+            _fixture.Tile.SetVerticalWall(_fixture.Fence, true, 0, WallSupportSide.OppositeTile, finish);
+            var document = new XmlDocument();
+            XmlElement element = document.CreateElement("tile");
+            _fixture.Tile.Serialize(document, element);
+
+            Tile pasted = horizontal ? _fixture.Map[1, 3] : _fixture.Map[3, 1];
+            Tile loaded = horizontal ? _fixture.Map[2, 3] : _fixture.Map[3, 2];
+            pasted.PasteTile(_fixture.Tile);
+            loaded.DeserializeEntities(element);
+            foreach (Tile tile in new[] { pasted, loaded })
+            {
+                Wall fence = horizontal ? tile.GetHorizontalFence(0) : tile.GetVerticalFence(0);
+                Assert.That(fence.Finish, Is.EqualTo(finish));
+                Assert.That(fence.Reversed, Is.True);
+                Assert.That(fence.SupportSide, Is.EqualTo(WallSupportSide.OppositeTile));
+                Assert.That(horizontal ? tile.GetVerticalFence(0) : tile.GetHorizontalFence(0), Is.Null);
+            }
+        }
+
+        [Test]
+        public void DelayedWallAndObjectModelsDiscardDestroyedTargetsAndCompleteRemainingRequests()
+        {
+            ModelHandle model = _fixture.Wall.NormalModel;
+            SetField(model, "_loadingOriginalModel", true);
+            var document = new XmlDocument();
+            document.LoadXml("<object><finish primary='Light'>" +
+                "<light x='0' y='1' z='0' range='4' intensity='1'/></finish></object>");
+            var data = new DecorationData(model, "Lamp", "lamp", Array.Empty<string[]>(), "normal",
+                false, false, false, false, false, null, finish: new FinishDefinitions(null, null).Read(document.DocumentElement));
+            var finish = new PlacementFinish(null, new Color32(255, 0, 0, 255), null);
+            Wall wall = _fixture.Tile.SetHorizontalWall(_fixture.Wall, false, 0, finish: finish);
+            Decoration removed = _fixture.Tile.SetDecoration(data, Vector2.one, 0, 0, finish: finish);
+            Decoration remaining = _fixture.Tile.SetDecoration(data, Vector2.one * 2, 0, 0, finish: finish);
+            Assert.That(remaining.Model, Is.Null);
+            Object.DestroyImmediate(wall.gameObject);
+            Object.DestroyImmediate(removed.gameObject);
+
+            CompleteModelRequests(model);
+
+            Assert.That(remaining.Model.GetComponentInChildren<Light>(true), Is.Not.Null);
+            Assert.That(GameObject.Find("/" + model.OriginalModel.name + "(Clone)"), Is.Null);
+        }
+
+        [Test]
+        public void SlopedFenceFollowsBothCorners([Values] bool horizontal, [Values] bool reversed, [Values(7, -7)] int slope)
+        {
+            Wall wall = horizontal ? _fixture.Tile.SetHorizontalWall(_fixture.Fence, reversed, 0)
+                : _fixture.Tile.SetVerticalWall(_fixture.Fence, reversed, 0);
+            wall.UpdateModel(slope, true);
+
+            var block = new MaterialPropertyBlock();
+            wall.Model.GetComponent<MeshRenderer>().GetPropertyBlock(block);
+            float shear = block.GetVector(ShaderPropertyIds.ShearY).x;
+            Vector3 Endpoint(float x) => wall.Model.transform.TransformPoint(x, x * shear, 0);
+            Vector3 start = wall.transform.position;
+            Vector3 end = start + (horizontal ? Vector3.right : Vector3.forward) * 4f - Vector3.up * (slope * 0.1f);
+            Assert.That(Vector3.Distance(Endpoint(reversed ? 0 : 4), start), Is.LessThan(0.001f));
+            Assert.That(Vector3.Distance(Endpoint(reversed ? 4 : 0), end), Is.LessThan(0.001f));
+            Assert.That(wall.SlopeDifference, Is.EqualTo(slope));
+        }
+
+        [Test]
+        public void LateSlopeCallbackCannotReplaceTheNewerWallModel()
+        {
+            ModelHandle model = _fixture.Wall.BottomModel;
+            Wall wall = _fixture.Tile.SetHorizontalWall(_fixture.Wall, false, 0);
+            SetField(model, "_loadingOriginalModel", true);
+            wall.UpdateModel(4, true);
+            SetField(model, "_loadingOriginalModel", false);
+            wall.UpdateModel(2, true);
+            GameObject current = wall.Model;
+
+            CompleteModelRequests(model);
+
+            Assert.That(wall.Model, Is.SameAs(current));
+            Assert.That(wall.SlopeDifference, Is.EqualTo(2));
+            Assert.That(GameObject.Find("/" + model.OriginalModel.name + "(Clone)"), Is.Null);
+        }
+
+        [Test]
+        public void SingleModelWallSelectsFinishByFloorEvenAtSameSlope()
+        {
+            var document = new XmlDocument();
+            document.LoadXml("<wall><finish primary='Face'>" +
+                "<surface model='bottom' mesh='*' solid='primary'/></finish></wall>");
+            ModelHandle model = _fixture.Wall.NormalModel;
+            var data = new WallData(model, model, "Wall", "both", Array.Empty<string[]>(), Color.white, 1,
+                true, false, false, null, null, new FinishDefinitions(null, null).Read(document.DocumentElement));
+            var finish = new PlacementFinish(null, new Color32(150, 45, 80, 255), null);
+            Wall wall = _fixture.Tile.SetHorizontalWall(data, false, 0, finish: finish);
+            var block = new MaterialPropertyBlock();
+            wall.Model.GetComponent<MeshRenderer>().GetPropertyBlock(block);
+            Assert.That(block.GetVector(ShaderPropertyIds.FinishWeights).x, Is.EqualTo(1));
+
+            wall.UpdateModel(0, false);
+
+            wall.Model.GetComponent<MeshRenderer>().GetPropertyBlock(block);
+            Assert.That(block.HasVector(ShaderPropertyIds.FinishWeights), Is.False);
+        }
+
+        private static void CompleteModelRequests(ModelHandle model)
+        {
+            typeof(ModelHandle).GetMethod("OnMasterModelLoaded", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(model, new object[] { model.OriginalModel });
         }
 
         private static void SetField(object target, string name, object value)

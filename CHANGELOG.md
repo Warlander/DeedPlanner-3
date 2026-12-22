@@ -7,7 +7,11 @@
 - Fixed statues, meditation rugs and other objects floating above floors
 - Fixed leaves and lavender flowers disappearing when zooming out, and a stray line on frond trees
 - Fixed washed-out thumbnails for marble, pale stone and other light surfaces
+- Fixed gates and fences leaving a gap above supporting walls
+- Fixed wall selection on slopes and reversed canopies
 - Fixed an error when closing a map while bridge models were still loading
+- Fixed reversed fence sections sloping the wrong way on hills
+- Fixed walls and fences along the outer edges of a plan disappearing after resizing or reloading
 - Fixed bridge paving reflecting light differently from the same paving on flat ground
 - Added Remove area to the Objects tab to preview and remove trees, bushes, and other objects from an area on the active floor, with one Undo step
 - Aligned the Objects sidebar and shortened the rotation sensitivity field

@@ -557,6 +557,28 @@ namespace Warlander.Deedplanner.Editing.Tests
             Assert.That(saved.HasAttribute("dye2"), Is.False);
         }
 
+        [Test]
+        public void OuterVertexKeepsLegacyCornerIdAndFinishButSkipsOrdinaryObjects()
+        {
+            _fixture.Catalog.AddDecoration(_fixture.CornerData("legacyCorner"));
+            Tile corner = _fixture.Map[_fixture.Map.Width, _fixture.Map.Height];
+            var document = new XmlDocument();
+            document.LoadXml("<tile><level value='0'>" +
+                "<object id='legacyCorner' position='CORNER' rotation='0' material='custom' dye='0102037F'/>" +
+                "<object id='object' x='2' y='2' rotation='0'/>" +
+                "</level></tile>");
+            corner.DeserializeEntities(document.DocumentElement);
+            Decoration loaded = corner.GetDecorations().Single();
+            Assert.That(loaded.Finish, Is.EqualTo(new PlacementFinish("custom", new Color32(1, 2, 3, 127), null)));
+
+            XmlElement saved = document.CreateElement("object");
+            loaded.Serialize(document, saved);
+            Assert.That(saved.GetAttribute("id"), Is.EqualTo("legacyCorner"));
+            Assert.That(saved.GetAttribute("material"), Is.EqualTo("custom"));
+            Assert.That(saved.GetAttribute("dye"), Is.EqualTo("0102037F"));
+            Assert.That(saved.HasAttribute("dye2"), Is.False);
+        }
+
         [TestCase("")]
         [TestCase("123")]
         [TestCase("ZZZZZZ")]
