@@ -11,6 +11,7 @@ using Warlander.Deedplanner.Domain;
 using Warlander.Deedplanner.Domain.Entities.Decorations;
 using Warlander.Deedplanner.Domain.Entities.Grounds;
 using Warlander.Deedplanner.Rendering.Assets;
+using Warlander.Deedplanner.Rendering;
 using Warlander.Deedplanner.Rendering.Outline;
 using Warlander.Deedplanner.Rendering.Water;
 using Warlander.Deedplanner.Rendering.Projectors;
@@ -35,6 +36,7 @@ namespace Warlander.Deedplanner.Cameras
         [Inject] private IMapProjectorFacade _mapProjectorFacade;
         [Inject] private IOutlineCoordinator _outlineCoordinator;
         [Inject] private ISharedMaterials _sharedMaterials;
+        [Inject] private PlacementPreview _placementPreview;
         [Inject] private IWaterFacade _waterFacade;
         [Inject] private TabContext _tabContext;
         [Inject] private ICaveHitResolver _caveHitResolver;
@@ -143,6 +145,7 @@ namespace Warlander.Deedplanner.Cameras
         private IDisposable _mapRenderScope;
         private IDisposable _gridRenderScope;
         private IDisposable _groundRenderScope;
+        private bool _hidPreview;
 
         private CameraMode cameraMode = CameraMode.Top;
         private int _level = 0;
@@ -241,6 +244,11 @@ namespace Warlander.Deedplanner.Cameras
 
             Map map = _mapHandler.Map;
             CompleteCameraRendering();
+            if (this != _cameraCoordinator.Current && !_placementPreview.Suspended)
+            {
+                _placementPreview.Suspended = true;
+                _hidPreview = true;
+            }
             ModelPropertyBlockRetention retention = RenderEntireMap && Level >= 0 && _cameraCoordinator.IsOnlyRenderingCamera(this)
                 ? ModelPropertyBlockRetention.Enabled : ModelPropertyBlockRetention.Disabled;
             _mapRenderScope = map.PrepareForCamera(new MapRenderView(Level, RenderEntireMap, map.RenderGrid, retention));
@@ -276,6 +284,11 @@ namespace Warlander.Deedplanner.Cameras
             _groundRenderScope = null;
             _mapRenderScope?.Dispose();
             _mapRenderScope = null;
+            if (_hidPreview)
+            {
+                _placementPreview.Suspended = false;
+                _hidPreview = false;
+            }
         }
 
         private void UpdateHoverOutline()
@@ -393,7 +406,7 @@ namespace Warlander.Deedplanner.Cameras
                         {
                             tooltipBuild.AppendLine();
                         }
-                        tooltipBuild.Append(hoveredDecoration.Data.Name);
+                        hoveredDecoration.Data.AppendDescription(tooltipBuild, hoveredDecoration.Finish);
                     }
                 }
 
@@ -421,7 +434,8 @@ namespace Warlander.Deedplanner.Cameras
             _tooltipHandler.ShowTooltipContent(SlopeGrid);
         }
 
-        private Decoration FindClosestDecorationToCursor(Ray ray, int mask)        {
+        private Decoration FindClosestDecorationToCursor(Ray ray, int mask)
+        {
             if ((mask & (LayerMasks.DecorationMask | LayerMasks.CaveDecorationMask)) == 0)
             {
                 return null;
@@ -450,7 +464,9 @@ namespace Warlander.Deedplanner.Cameras
 
                     foreach (Decoration decoration in tile.GetDecorations())
                     {
-                        if (decoration.WorldBounds.IntersectRay(ray, out float distance) && distance < closestDistance)
+                        if ((mask & (1 << decoration.gameObject.layer)) == 0) continue;
+                        Bounds bounds = decoration.WorldBounds;
+                        if (bounds.size != Vector3.zero && bounds.IntersectRay(ray, out float distance) && distance < closestDistance)
                         {
                             closestDecoration = decoration;
                             closestDistance = distance;

@@ -12,6 +12,7 @@
 - Fixed washed-out thumbnails for marble, pale stone and other light surfaces
 - Fixed gates and fences leaving a gap above supporting walls
 - Fixed wall selection on slopes and reversed canopies
+- Fixed object tooltips picking hidden objects or staying at the old height after a floor changed
 - Fixed an error when closing a map while bridge models were still loading
 - Fixed reversed fence sections sloping the wrong way on hills
 - Fixed walls and fences along the outer edges of a plan disappearing after resizing or reloading

@@ -1,6 +1,7 @@
 using Warlander.Deedplanner.Persistence;
 using UnityEngine;
 using Warlander.Deedplanner.Domain;
+using Warlander.Deedplanner.Rendering;
 using Warlander.Deedplanner.Rendering.Water;
 using Warlander.Deedplanner.Ui;
 using Warlander.Deedplanner.Rendering.Outline;
@@ -12,15 +13,17 @@ namespace Warlander.Deedplanner.Screenshots
         private readonly MapHandler _mapHandler;
         private readonly IWaterFacade _waterFacade;
         private readonly IOutlineCoordinator _outlineCoordinator;
+        private readonly PlacementPreview _preview;
 
         private Camera _screenshotCamera;
 
         public ScreenshotRenderer(MapHandler mapHandler, IWaterFacade waterFacade,
-            IOutlineCoordinator outlineCoordinator)
+            IOutlineCoordinator outlineCoordinator, PlacementPreview preview = null)
         {
             _mapHandler = mapHandler;
             _waterFacade = waterFacade;
             _outlineCoordinator = outlineCoordinator;
+            _preview = preview;
         }
 
         public Texture2D TakeScreenshot(ScreenshotRequest request)
@@ -32,8 +35,10 @@ namespace Warlander.Deedplanner.Screenshots
             }
 
             bool previousOutlineSuspension = _outlineCoordinator.RenderingSuspended;
+            bool previewSuspended = _preview?.Suspended ?? false;
 
             _outlineCoordinator.RenderingSuspended = true;
+            if (_preview != null) _preview.Suspended = true;
 
             try
             {
@@ -79,6 +84,7 @@ namespace Warlander.Deedplanner.Screenshots
             finally
             {
                 _outlineCoordinator.RenderingSuspended = previousOutlineSuspension;
+                if (_preview != null) _preview.Suspended = previewSuspended;
             }
         }
 

@@ -238,6 +238,25 @@ namespace Warlander.Deedplanner.Editing.Tests
             Assert.That(item.WorldBounds.size.z, Is.EqualTo(original.size.x).Within(0.001f));
         }
 
+        [TestCase(0, 1)]
+        [TestCase(-1, -2)]
+        public void HoverTooltip_FollowsEachCamerasVisibleStoreys(int lower, int upper)
+        {
+            Decoration first = _fixture.AddPickableDecoration(lower);
+            Decoration second = _fixture.AddPickableDecoration(upper);
+            _fixture.AddPickableDecoration(lower < 0 ? 1 : -2);
+
+            Assert.That(_fixture.HoveredDecoration(lower), Is.SameAs(first));
+            Assert.That(_fixture.HoveredDecoration(lower, true), Is.SameAs(second));
+            Assert.That(_fixture.HoveredDecoration(lower), Is.SameAs(first));
+
+            second.Model.SetActive(false);
+            Assert.That(_fixture.HoveredDecoration(upper), Is.SameAs(first));
+            _fixture.RenderSettings.RenderTrees = false;
+            _fixture.Tile.Refresh();
+            Assert.That(_fixture.HoveredDecoration(upper), Is.Null);
+        }
+
         [Test]
         public void RightClick_HitFloorUsesFloorLevelInsteadOfCameraLevel()
         {
@@ -720,6 +739,7 @@ namespace Warlander.Deedplanner.Editing.Tests
                 _cameraRoot.SetActive(false);
                 _camera = _cameraRoot.AddComponent<MultiCamera>();
                 SetField(_camera, "cameraMode", CameraMode.Top);
+                SetField(_camera, "_mapHandler", handler);
                 var coordinator = _cameraRoot.AddComponent<CameraCoordinator>();
                 SetField(coordinator, "_cameras", new[] { _camera });
                 GameObject overlay = Root("Overlay").gameObject;
@@ -754,6 +774,19 @@ namespace Warlander.Deedplanner.Editing.Tests
                 cube.transform.SetParent(decoration.Model.transform, false);
                 cube.transform.localScale = new Vector3(1, 1, 0.5f);
                 return decoration;
+            }
+
+            public Decoration HoveredDecoration(int level, bool entireMap = false)
+            {
+                TargetLevel(level);
+                using (Map.PrepareForCamera(new MapRenderView(level, entireMap, false)))
+                {
+                    var ray = new Ray(new Vector3(2, 12, 2), Vector3.down);
+                    int mask = LayerMasks.GetMaskForTab(Tab.Objects, level);
+                    MethodInfo find = typeof(MultiCamera).GetMethod("FindClosestDecorationToCursor",
+                        BindingFlags.Instance | BindingFlags.NonPublic);
+                    return (Decoration)find.Invoke(_camera, new object[] { ray, mask });
+                }
             }
 
             public Decoration LoadDecoration(Tile tile, Vector2 position, int level)

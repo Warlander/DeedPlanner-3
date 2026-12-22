@@ -13,6 +13,7 @@ using Warlander.Deedplanner.Rendering.Water;
 using Warlander.Deedplanner.Rendering.Assets;
 using Warlander.Deedplanner.Ui;
 using Warlander.Deedplanner.Ui.Home;
+using Warlander.Deedplanner.Ui.Finishes;
 using Warlander.Deedplanner.Ui.Widgets;
 using Warlander.Deedplanner.Bridges.Widgets;
 using Warlander.Deedplanner.Cameras;
@@ -179,6 +180,8 @@ namespace Warlander.Deedplanner.Composition
             builder.Register<CaveUpdater>(Lifetime.Singleton).As<IUpdater>();
             builder.Register<RoofUpdater>(Lifetime.Singleton).As<IUpdater>();
             builder.Register<FloorUpdater>(Lifetime.Singleton).As<IUpdater>();
+            builder.Register<RecentDyes>(Lifetime.Singleton);
+            builder.Register<PlacementPreview>(Lifetime.Singleton);
             builder.Register<WallUpdater>(Lifetime.Singleton).As<IUpdater>();
             builder.Register<MenuUpdater>(Lifetime.Singleton).As<IUpdater>();
             builder.Register<DecorationUpdater>(Lifetime.Singleton).As<IUpdater>();
