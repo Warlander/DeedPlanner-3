@@ -52,15 +52,9 @@ namespace Warlander.Deedplanner.Editing
             }
 
             ResetState();
+            _finishPanel?.Close();
+            _preview?.Hide();
             if (_ghostObject) _ghostObject.SetActive(false);
-            if (_targetedTile != null)
-            {
-                foreach (Decoration decoration in _targetedTile.GetDecorations())
-                {
-                    _outlineCoordinator.RemoveObject(decoration, 1);
-                }
-                _targetedTile = null;
-            }
             _removalFilter = DecorationRemovalFilter.Vegetation;
             _view.SetAreaRemovalFilters(_removalFilter);
             _view.SetAreaRemovalCounts(null, null, null);

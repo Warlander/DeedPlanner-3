@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added dye controls below the Walls and Objects lists, with automatic RGB correction and separate colors for parts such as chair seats and ship sails
+- Added material choices and placement previews that remember each item's settings while you work on a plan
+- Grouped objects such as lamps and wells under one name while keeping older variants searchable and compatible with saved maps
 - Added dye totals by color and verified ingredient counts for objects with material choices to the Materials report
 - Fixed the Materials report counting neighboring wall edges as extra tiles in rooms and buildings
 - Updated wall, fence, ship and furniture artwork and added the silver hanging lamp and empyrean candelabra
@@ -12,10 +15,12 @@
 - Fixed washed-out thumbnails for marble, pale stone and other light surfaces
 - Fixed gates and fences leaving a gap above supporting walls
 - Fixed wall selection on slopes and reversed canopies
+- Fixed object previews snapping to the wrong height or allowing placement outside the map
 - Fixed object tooltips picking hidden objects or staying at the old height after a floor changed
 - Fixed an error when closing a map while bridge models were still loading
 - Fixed reversed fence sections sloping the wrong way on hills
 - Fixed walls and fences along the outer edges of a plan disappearing after resizing or reloading
+- Fixed the bottom of the sidebar getting cut off at GUI scale 9
 - Fixed bridge paving reflecting light differently from the same paving on flat ground
 - Added Remove area to the Objects tab to preview and remove trees, bushes, and other objects from an area on the active floor, with one Undo step
 - Aligned the Objects sidebar and shortened the rotation sensitivity field

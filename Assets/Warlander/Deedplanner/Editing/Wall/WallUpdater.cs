@@ -1,4 +1,5 @@
 using Warlander.Deedplanner.Persistence;
+using System.Collections.Generic;
 using UnityEngine;
 using Warlander.Deedplanner.Domain;
 using Warlander.Deedplanner.Domain.Entities.Floors;
@@ -11,10 +12,12 @@ using Warlander.Deedplanner.Settings;
 using Warlander.Deedplanner.Rendering.Assets;
 using Warlander.Deedplanner.Docks;
 using Warlander.Deedplanner.Ui.Tooltips;
+using Warlander.Deedplanner.Rendering;
+using Warlander.Deedplanner.Ui.Finishes;
 
 namespace Warlander.Deedplanner.Editing
 {
-    public class WallUpdater : IUpdater
+    public class WallUpdater : IUpdater, System.IDisposable
     {
         private readonly IWallUpdaterView _view;
         private readonly EditingSettings _settings;
@@ -26,6 +29,15 @@ namespace Warlander.Deedplanner.Editing
         private readonly IDataCatalog _dataCatalog;
         private readonly IMapEditFacade _mapEditFacade;
         private readonly TooltipHandler _tooltipHandler;
+        private readonly RecentDyes _recentDyes;
+        private readonly WallPreview _preview;
+        private readonly Dictionary<WallData, PlacementFinish> _finishes = new Dictionary<WallData, PlacementFinish>();
+        private FinishPanel _finishPanel;
+        private bool _previewWanted;
+        private bool _deleting;
+        private WallData _strokeWall;
+        private PlacementFinish _strokeFinish;
+        private PlacementFinish _selectedFinish;
 
         public Tab TargetTab => Tab.Walls;
 
@@ -36,7 +48,8 @@ namespace Warlander.Deedplanner.Editing
 
         public WallUpdater(IWallUpdaterView view, EditingSettings settings, CameraCoordinator cameraCoordinator,
             DPInput input, MapHandler mapHandler, TabContext tabContext, PreviewAtlasCatalog previewAtlasCatalog,
-            IDataCatalog dataCatalog, IMapEditFacade mapEditFacade, TooltipHandler tooltipHandler)
+            IDataCatalog dataCatalog, IMapEditFacade mapEditFacade, TooltipHandler tooltipHandler,
+            RecentDyes recentDyes = null, PlacementPreview preview = null)
         {
             _view = view;
             _settings = settings;
@@ -48,10 +61,15 @@ namespace Warlander.Deedplanner.Editing
             _dataCatalog = dataCatalog;
             _mapEditFacade = mapEditFacade;
             _tooltipHandler = tooltipHandler;
+            _recentDyes = recentDyes;
+            if (preview != null) _preview = new WallPreview(preview);
         }
 
         public void Initialize()
         {
+            _finishPanel = new FinishPanel(_view.FinishPanel, _recentDyes);
+            _finishPanel.Changed += OnFinishChanged;
+            _mapHandler.MapInitialized += OnMapInitialized;
             _view.WallSelected += OnWallSelected;
             _view.ReverseChanged += OnReverseChanged;
             _view.AutomaticReverseChanged += OnAutomaticReverseChanged;
@@ -77,11 +95,38 @@ namespace Warlander.Deedplanner.Editing
         public void Disable()
         {
             _paintLevel = null;
+            _strokeWall = null;
+            _deleting = false;
+            _preview?.Hide();
+            _finishPanel?.Close();
+        }
+
+        public void Dispose()
+        {
+            _mapHandler.MapInitialized -= OnMapInitialized;
+            _finishPanel?.Dispose();
+            _preview?.Clear();
+        }
+
+        private void OnMapInitialized()
+        {
+            Disable();
+            _finishes.Clear();
+            OnWallSelected(_selectedWall);
         }
 
         private void OnWallSelected(WallData data)
         {
+            if (data == null) return;
             _selectedWall = data;
+            _finishes.TryGetValue(data, out _selectedFinish);
+            _finishPanel.Show(data.Name, data.Finish, _selectedFinish);
+        }
+
+        private void OnFinishChanged(PlacementFinish finish)
+        {
+            _selectedFinish = finish;
+            _finishes[_selectedWall] = finish;
         }
 
         private void OnReverseChanged(bool value)
@@ -96,17 +141,33 @@ namespace Warlander.Deedplanner.Editing
 
         public void Tick()
         {
-            bool painting = _input.UpdatersShared.Placement.ReadValue<float>() > 0;
+            _previewWanted = false;
+            TickPointer();
+            if (!_previewWanted) _preview?.Hide();
+        }
+
+        private void TickPointer()
+        {
+            RaycastHit raycast = _cameraCoordinator.Current.CurrentRaycast;
+            if (_input.UpdatersShared.Placement.WasPressedThisFrame() && raycast.transform)
+            {
+                _strokeWall = _selectedWall;
+                _strokeFinish = _selectedFinish;
+            }
+            if (_input.UpdatersShared.Deletion.WasPressedThisFrame())
+                _deleting = raycast.transform;
+            bool painting = _input.UpdatersShared.Placement.IsPressed() && _strokeWall != null;
             if (!painting)
             {
                 _paintLevel = null;
+                _strokeWall = null;
             }
+            _deleting &= _input.UpdatersShared.Deletion.IsPressed();
             if (_input.UpdatersShared.Placement.WasReleasedThisFrame() || _input.UpdatersShared.Deletion.WasReleasedThisFrame())
             {
                 _mapEditFacade.FinishAction();
             }
 
-            RaycastHit raycast = _cameraCoordinator.Current.CurrentRaycast;
             if (!raycast.transform)
             {
                 return;
@@ -196,7 +257,8 @@ namespace Warlander.Deedplanner.Editing
             }
 
             Map map = _mapHandler.Map;
-            if (x < 0 || y < 0 || x > map.Width || y > map.Height)
+            if (x < 0 || y < 0 || x > map.Width || y > map.Height ||
+                (horizontal ? x == map.Width : y == map.Height))
             {
                 return;
             }
@@ -207,8 +269,11 @@ namespace Warlander.Deedplanner.Editing
                 return;
             }
 
-            Wall existingWall = horizontal ? map[x, y].GetHorizontalWallOrFence(floor)
-                : map[x, y].GetVerticalWallOrFence(floor);
+            Tile tile = map[x, y];
+            bool fence = !_deleting && (painting ? _strokeWall : _selectedWall)?.ArchBuildable == true;
+            Wall existingWall = fence
+                ? (horizontal ? tile.GetHorizontalFence(floor) : tile.GetVerticalFence(floor))
+                : (horizontal ? tile.GetHorizontalWallOrFence(floor) : tile.GetVerticalWallOrFence(floor));
             bool differentBase = existingWall != null && existingWall.SupportSide != supportSide;
             string baseTooltip = supportSide == WallSupportSide.Ground ? "Wall base: Ground" : "Wall base: Support deck";
             _tooltipHandler.ShowTooltipText(painting ? baseTooltip + " (locked)" : baseTooltip, 10);
@@ -219,7 +284,7 @@ namespace Warlander.Deedplanner.Editing
                     : "Click to replan this wall on the deck.", 11);
             }
 
-            if (painting)
+            if (painting || !_deleting && _preview != null && _selectedWall != null)
             {
                 Floor currentFloor = GetFloor(_mapHandler.Map[x, y], floor);
                 bool shouldReverse = false;
@@ -239,16 +304,25 @@ namespace Warlander.Deedplanner.Editing
                     shouldReverse = !shouldReverse;
                 }
 
-                if (horizontal)
+                if (!painting)
                 {
-                    _mapEditFacade.SetHorizontalWall(x, y, _selectedWall, shouldReverse, floor, supportSide);
+                    if (existingWall != null && existingWall.Data == _selectedWall &&
+                        existingWall.Finish == _selectedFinish && existingWall.Reversed == shouldReverse && !differentBase)
+                        return;
+                    _previewWanted = true;
+                    _preview.Show(_selectedWall, _selectedFinish, new WallSpan(map[x, y], floor, horizontal, supportSide, _selectedWall),
+                        horizontal, shouldReverse);
+                }
+                else if (horizontal)
+                {
+                    _mapEditFacade.SetHorizontalWall(x, y, _strokeWall, shouldReverse, floor, supportSide, _strokeFinish);
                 }
                 else
                 {
-                    _mapEditFacade.SetVerticalWall(x, y, _selectedWall, shouldReverse, floor, supportSide);
+                    _mapEditFacade.SetVerticalWall(x, y, _strokeWall, shouldReverse, floor, supportSide, _strokeFinish);
                 }
             }
-            else if (_input.UpdatersShared.Deletion.ReadValue<float>() > 0)
+            else if (_deleting)
             {
                 if (floor != _cameraCoordinator.Current.Level)
                 {

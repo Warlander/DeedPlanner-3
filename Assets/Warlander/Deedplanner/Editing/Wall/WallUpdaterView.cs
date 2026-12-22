@@ -3,12 +3,16 @@ using UnityEngine;
 using UnityEngine.UI;
 using Warlander.Deedplanner.Domain.Entities.Walls;
 using Warlander.Deedplanner.Ui.Widgets;
+using Warlander.Deedplanner.Ui.Finishes;
 
 namespace Warlander.Deedplanner.Editing
 {
     public class WallUpdaterView : MonoBehaviour, IWallUpdaterView
     {
         [SerializeField] private UnityTree _wallsTree;
+        [SerializeField] private FinishPanelView _finishPanel;
+
+        public IFinishPanelView FinishPanel => _finishPanel;
 
         [SerializeField] private Toggle _reverseToggle;
         [SerializeField] private Toggle _automaticReverseToggle;

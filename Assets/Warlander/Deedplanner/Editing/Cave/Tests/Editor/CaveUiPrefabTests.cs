@@ -122,6 +122,32 @@ namespace Warlander.Deedplanner.Editing.Tests
         }
 
         [Test]
+        public void HeightChooserFitsTheSidebarAtGuiScaleNine()
+        {
+            const string path = "Assets/Prefabs/MainScene/Height Chooser.prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var chooser = (RectTransform)root.transform;
+                float height = Constants.DefaultGuiHeight * (9 * Constants.GuiScaleUnitsToRealScale);
+                chooser.sizeDelta = new Vector2(40, height);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(chooser);
+
+                Assert.That(LayoutUtility.GetMinHeight(chooser), Is.LessThanOrEqualTo(height));
+                var levels = (RectTransform)chooser.Find("Heights Panel");
+                var windows = (RectTransform)chooser.Find("Windows Panel");
+                Assert.That(LayoutUtility.GetMinHeight(levels), Is.LessThanOrEqualTo(levels.rect.height));
+                Assert.That(windows.rect.height, Is.GreaterThanOrEqualTo(LayoutUtility.GetMinHeight(windows)));
+                Vector3 bottom = chooser.InverseTransformPoint(windows.TransformPoint(windows.rect.min));
+                Assert.That(bottom.y, Is.GreaterThanOrEqualTo(chooser.rect.yMin - 0.01f));
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        [Test]
         public void CaveSelectorKeepsSizesWhenSceneOverridesResetChildRects()
         {
             const string path = "Assets/Prefabs/MainScene/Height Chooser.prefab";

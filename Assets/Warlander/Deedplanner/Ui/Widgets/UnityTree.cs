@@ -7,6 +7,11 @@ using UnityEngine.UI;
 
 namespace Warlander.Deedplanner.Ui.Widgets
 {
+    public interface ISearchableTreeEntry
+    {
+        bool Matches(string query);
+    }
+
     public class UnityTree : MonoBehaviour, IEntryTooltipView
     {
 
@@ -24,6 +29,7 @@ namespace Warlander.Deedplanner.Ui.Widgets
         [SerializeField] private int searchMinimumCharacters = 3;
 
         public object SelectedValue { get; private set; }
+        public string SearchText => searchInputField ? searchInputField.text.Trim() : string.Empty;
 
         public UnityListElement SelectedElement => toggleGroup.ActiveToggles().FirstOrDefault().GetComponent<UnityListElement>();
 
@@ -156,8 +162,7 @@ namespace Warlander.Deedplanner.Ui.Widgets
 
         private void UpdateSearch()
         {
-            string text = searchInputField.text;
-            text = text.Trim().ToLower();
+            string text = SearchText;
             // to avoid change spam in tree, any search shorter than number of characters set in inspector will be ignored
             if (text.Length < searchMinimumCharacters)
             {
@@ -169,6 +174,10 @@ namespace Warlander.Deedplanner.Ui.Widgets
                 UpdateSearchRecursively(treeNode, text);
             }
         }
+
+        private static bool Matches(object value, string text) => !string.IsNullOrEmpty(text) &&
+            (value is ISearchableTreeEntry entry ? entry.Matches(text)
+                : value.ToString().IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0);
 
         private bool UpdateSearchRecursively(UnityTreeNode currentNode, string text)
         {
@@ -191,8 +200,7 @@ namespace Warlander.Deedplanner.Ui.Widgets
             // first check if an child contains given text, to expand or collapse the branch
             foreach (UnityListElement unityListElement in currentNode.Leaves)
             {
-                string valueString = unityListElement.Value.ToString().ToLower();
-                bool childContainsElement = valueString.Contains(text) && !string.IsNullOrEmpty(text);
+                bool childContainsElement = Matches(unityListElement.Value, text);
                 if (childContainsElement)
                 {
                     selfContainsElement = true;
@@ -213,8 +221,7 @@ namespace Warlander.Deedplanner.Ui.Widgets
             // hide individual leaves for search purposes
             foreach (UnityListElement unityListElement in currentNode.Leaves)
             {
-                string valueString = unityListElement.Value.ToString().ToLower();
-                bool childContainsElement = valueString.Contains(text) && !string.IsNullOrEmpty(text);
+                bool childContainsElement = Matches(unityListElement.Value, text);
                 bool noSearchBranchExpanded = currentNode.Expanded && string.IsNullOrEmpty(text);
                 unityListElement.gameObject.SetActive(childContainsElement || noSearchBranchExpanded);
             }

@@ -380,6 +380,76 @@ namespace Warlander.Deedplanner.Editing.Tests
             Assert.That(placed.Position, Is.EqualTo(Vector2.zero));
         }
 
+        [TestCase(7.9f, 0.1f, 2, 0)]
+        [TestCase(0.1f, 3.9f, 0, 1)]
+        [TestCase(7.9f, 3.9f, 2, 1)]
+        public void GridSnap_OuterBoundaryAllowsOnlyCornerObjectsAndKeepsDeletion(float x, float z, int tileX, int tileY)
+        {
+            Light light = _fixture.EnableGridSnap();
+            _fixture.TargetPosition(0, 0, new Vector2(x, z));
+            _fixture.MouseButton(MouseButton.Left);
+            Assert.That(light.enabled, Is.False);
+
+            _fixture.TargetPosition(0, 0, new Vector2(2, 2));
+            _fixture.ReleaseMouse();
+            Assert.That(light.enabled, Is.True);
+            Assert.That(_fixture.Map.Cast<Tile>().SelectMany(tile => tile.GetDecorations()), Is.Empty);
+
+            _fixture.SelectDecoration(_fixture.CornerData("waystone"));
+            _fixture.TargetPosition(0, 0, new Vector2(x, z));
+            _fixture.MouseButton(MouseButton.Left);
+            Assert.That(light.enabled, Is.True);
+            _fixture.ReleaseMouse();
+            Tile boundary = _fixture.Map[tileX, tileY];
+            Assert.That(boundary.GetDecorations().Single().Position, Is.EqualTo(Vector2.zero));
+            Assert.That(light.enabled, Is.False);
+
+            _fixture.SelectDecoration(_fixture.Data);
+            _fixture.DeleteKey();
+            Assert.That(boundary.GetDecorations(), Is.Empty);
+        }
+
+        [Test]
+        public void GridSnap_CaveHitRejectsSolidNeighborAndKeepsRightClickOnHitTile()
+        {
+            Light light = _fixture.EnableGridSnap();
+            _fixture.Map[1, 0].Cave.InitializeTerrain(_fixture.Catalog.GetCave("sw"));
+            _fixture.AddDecoration(-1, new Vector2(2, 2));
+            _fixture.TargetCaveFloor(new Vector2(3.9f, 0.1f));
+
+            _fixture.MouseButton(MouseButton.Left);
+            Assert.That(light.enabled, Is.False);
+            _fixture.Map[1, 0].Cave.InitializeTerrain(_fixture.Catalog.GetCave("o"));
+            _fixture.ReleaseMouse();
+            Assert.That(light.enabled, Is.True);
+            Assert.That(_fixture.Map[1, 0].GetDecorations(), Is.Empty);
+
+            _fixture.MouseButton(MouseButton.Right);
+            Assert.That(_fixture.Tile.GetDecorations(), Is.Empty);
+        }
+
+        [TestCase(false, 1)]
+        [TestCase(true, 0)]
+        public void GridSnap_FloorOrDockPreviewUsesDestinationHeightAndPreservesHitSelection(bool dock, int level)
+        {
+            Light light = _fixture.EnableGridSnap();
+            _fixture.TargetFloor(level, dock, new Vector2(3.9f, 0.1f));
+            _fixture.AddDecoration(level, new Vector2(2, 2));
+
+            _fixture.MouseButton(MouseButton.Left);
+            Assert.That(light.enabled, Is.True);
+            Vector3 preview = light.transform.position;
+            _fixture.ReleaseMouse();
+            Decoration placed = _fixture.Map[1, 0].GetDecorations().Single();
+            Assert.That(placed.Level, Is.EqualTo(level));
+            Assert.That(placed.transform.position, Is.EqualTo(preview));
+            Assert.That(light.enabled, Is.False);
+
+            _fixture.MouseButton(MouseButton.Right);
+            Assert.That(_fixture.Tile.GetDecorations(), Is.Empty);
+            Assert.That(_fixture.Map[1, 0].GetDecorations(), Does.Contain(placed));
+        }
+
         [TestCase(0f)]
         [TestCase(0.75f)]
         public void Facade_FixedRotationOverridesInputAndMirroring(float fixedRotation)
@@ -535,6 +605,26 @@ namespace Warlander.Deedplanner.Editing.Tests
             Assert.That(_fixture.Tile.GetDecorations(), Is.EquivalentTo(new[] { nearby, other }));
         }
 
+        [Test]
+        public void RightClickRemovesBothMirroredObjectsOnTheSameTileAsOneUndoStep()
+        {
+            _fixture.Symmetry.PlaceVerticalAxis(1);
+            _fixture.Facade.SetDecoration(0, 0, _fixture.Data, new Vector2(1, 2), 0, 0, finish: SampleFinish);
+            _fixture.Facade.FinishAction();
+            Decoration[] original = _fixture.Tile.GetDecorations().ToArray();
+            Assert.That(original.Length, Is.EqualTo(2));
+            _fixture.Updater.Tick();
+            Assert.That(_fixture.Outlines.HasOutlinedObjects, Is.True);
+            _fixture.MouseButton(MouseButton.Right);
+            Assert.That(_fixture.Outlines.HasOutlinedObjects, Is.False);
+            Assert.That(_fixture.Tile.GetDecorations(), Is.Empty);
+            _fixture.Map.CommandManager.Undo();
+            Assert.That(_fixture.Tile.GetDecorations(), Is.EquivalentTo(original));
+            Assert.That(original.All(item => item.Finish == SampleFinish), Is.True);
+            _fixture.Map.CommandManager.Redo();
+            Assert.That(_fixture.Tile.GetDecorations(), Is.Empty);
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void UndoDeletionRestoresFloatingPositionAndFinish(bool singleObject)
@@ -678,6 +768,7 @@ namespace Warlander.Deedplanner.Editing.Tests
             private readonly MultiCamera _camera;
             private readonly BoxCollider _overlay;
             private readonly DPInput _input;
+            private readonly EditingSettings _settings;
             private readonly Mouse _mouse;
             private readonly Keyboard _keyboard;
 
@@ -753,9 +844,9 @@ namespace Warlander.Deedplanner.Editing.Tests
                 _input.devices = new InputDevice[] { _mouse, _keyboard };
                 _input.Enable();
                 _materials = ScriptableObject.CreateInstance<SharedMaterials>();
-                EditingSettings settings = DeedPlannerSettings.Create(logger.Create(DeedPlannerSettings.Category), new MemoryStore()).Editing;
-                settings.DecorationSnapToGrid = false;
-                Updater = new DecorationUpdater(null, settings, coordinator, _input, handler, Outlines,
+                _settings = DeedPlannerSettings.Create(logger.Create(DeedPlannerSettings.Category), new MemoryStore()).Editing;
+                _settings.DecorationSnapToGrid = false;
+                Updater = new DecorationUpdater(null, _settings, coordinator, _input, handler, Outlines,
                     _materials, null, logger, null, null, Facade);
                 _ghost = new GameObject("Decoration level ghost");
                 SetField(Updater, "_selectedDecoration", Data);
@@ -823,6 +914,14 @@ namespace Warlander.Deedplanner.Editing.Tests
 
             public float PreviewRotation => _ghost.transform.eulerAngles.y;
 
+            public Light EnableGridSnap()
+            {
+                _settings.DecorationSnapToGrid = true;
+                var light = _ghost.AddComponent<Light>();
+                SetField(Updater, "_ghostLight", light);
+                return light;
+            }
+
             public DecorationData CornerData(string shortName, float? fixedRotation = null)
             {
                 return new DecorationData(Data.Model, shortName, shortName, Array.Empty<string[]>(), "corner",
@@ -846,12 +945,37 @@ namespace Warlander.Deedplanner.Editing.Tests
                 SetRaycast(_overlay);
             }
 
-            public void TargetFloor(int level)
+            public void TargetFloor(int level, bool dock = false, Vector2? position = null)
             {
-                var floorData = new FloorData(Data.Model, "Floor", "floor", Array.Empty<string[]>(), false, false, null);
-                Floor floor = Tile.SetFloor(floorData, EntityOrientation.Up, level);
-                var collider = floor.GetComponent<BoxCollider>();
-                SetRaycast(collider);
+                var floorData = new FloorData(Data.Model, "Floor", "floor", Array.Empty<string[]>(), false, true, null);
+                if (dock)
+                {
+                    var deck = Root("Dock").gameObject.AddComponent<Dock>();
+                    deck.Initialize(Tile, 0, floorData, null, EntityOrientation.Up, anchorLevel: level);
+                    Map.AddDock(deck);
+                    SetRaycast(deck.GetComponent<BoxCollider>(), position);
+                }
+                else
+                {
+                    Floor floor = Tile.SetFloor(floorData, EntityOrientation.Up, level);
+                    SetRaycast(floor.GetComponent<BoxCollider>(), position);
+                }
+            }
+
+            public void TargetCaveFloor(Vector2 position)
+            {
+                var chunk = Root("Cave").gameObject.AddComponent<CaveChunk>();
+                chunk.Initialize(0, 0, Map.Width, Map.Height, null);
+                chunk.RebuildCollider(new CaveTopologyBuilder(Map.Caves, new TextureIndex(), Catalog.GetCave("sw"), Map.Width, Map.Height));
+                Physics.SyncTransforms();
+                var origin = new Vector3(position.x, -1, position.y);
+                Assert.That(chunk.GetComponent<Collider>().Raycast(new Ray(origin, Vector3.down), out RaycastHit hit, 10), Is.True);
+                Assert.That(new CaveHitResolver().TryResolve(chunk, hit.triangleIndex, out CaveHit caveHit), Is.True);
+                Assert.That(caveHit.Kind, Is.EqualTo(CaveFaceKind.Floor));
+                SetField(_camera, "_level", -1);
+                typeof(MultiCamera).GetProperty(nameof(MultiCamera.CurrentRaycast)).SetValue(_camera, hit);
+                typeof(MultiCamera).GetProperty(nameof(MultiCamera.CurrentCaveHit)).SetValue(_camera, caveHit);
+                typeof(MultiCamera).GetProperty(nameof(MultiCamera.HasCurrentCaveHit)).SetValue(_camera, true);
             }
 
             public void TargetGround()
@@ -863,10 +987,11 @@ namespace Warlander.Deedplanner.Editing.Tests
                 SetRaycast(collider);
             }
 
-            private void SetRaycast(BoxCollider collider)
+            private void SetRaycast(BoxCollider collider, Vector2? position = null)
             {
                 Physics.SyncTransforms();
                 var origin = collider.transform.TransformPoint(collider.center) + Vector3.up * 10f;
+                if (position.HasValue) origin = new Vector3(position.Value.x, origin.y, position.Value.y);
                 Assert.That(collider.Raycast(new Ray(origin, Vector3.down), out RaycastHit hit, 20f), Is.True);
                 typeof(MultiCamera).GetProperty(nameof(MultiCamera.CurrentRaycast)).SetValue(_camera, hit);
             }
@@ -911,6 +1036,11 @@ namespace Warlander.Deedplanner.Editing.Tests
                 Object.DestroyImmediate(_modelRoot);
                 Object.DestroyImmediate(_materials);
             }
+        }
+
+        private sealed class TextureIndex : ICaveTextureIndex
+        {
+            public int GetIndex(CaveData terrain) => 0;
         }
 
         private sealed class GroundResolver : IGroundDataResolver

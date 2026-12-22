@@ -13,16 +13,17 @@ using Warlander.Deedplanner.Rendering.Outline;
 using Warlander.Deedplanner.Cameras;
 using Warlander.Deedplanner.Logging;
 using Warlander.Deedplanner.Settings;
+using Warlander.Deedplanner.Rendering;
+using Warlander.Deedplanner.Ui.Finishes;
 
 namespace Warlander.Deedplanner.Editing
 {
-    public partial class DecorationUpdater : IUpdater
+    public partial class DecorationUpdater : IUpdater, System.IDisposable
     {
         public static readonly LogCategory Category = new LogCategory("Decorations");
 
-        private static readonly Color AllowedGhostColor = new Color(0f, 1f, 0f, 0.5882353f);
+        private static readonly Color AllowedGhostColor = new Color(1f, 1f, 1f, 0.74f);
         private static readonly Color DisabledGhostColor = new Color(1f, 0f, 0f, 0.5882353f);
-        private const float MinimumPlacementGap = 0.25f;
         private const float CornerSnapDistance = 0.25f;
 
         private readonly IDecorationUpdaterView _view;
@@ -37,22 +38,34 @@ namespace Warlander.Deedplanner.Editing
         private readonly PreviewAtlasCatalog _previewAtlasCatalog;
         private readonly IDataCatalog _dataCatalog;
         private readonly IMapEditFacade _mapEditFacade;
+        private readonly PlacementPreview _preview;
+        private readonly RecentDyes _recentDyes;
+        private readonly DecorationSelection _selection = new DecorationSelection();
+        private FinishPanel _finishPanel;
 
         public Tab TargetTab => Tab.Objects;
 
         private DecorationData _selectedDecoration;
         private DecorationData _lastGhostData;
+        private PlacementFinish _lastGhostFinish;
+        private DecorationData _pressedData;
+        private PlacementFinish _pressedFinish;
+        private int _pressedFloor;
+        private int _previewRequest;
         private string _rotationSensitivity;
         private bool _rotationSnapping;
         private GameObject _ghostObject;
+        private Light _ghostLight;
 
-        private MaterialPropertyBlock _allowedGhostPropertyBlock;
-        private MaterialPropertyBlock _disabledGhostPropertyBlock;
+        private MaterialPropertyBlock _previewBlock;
+        private bool? _previewAllowed;
 
         private Vector3 _position;
         private float _rotation;
         private bool _placingDecoration = false;
         private Tile _targetedTile;
+        private readonly List<Decoration> _outlined = new List<Decoration>();
+        private readonly List<Decoration> _onTarget = new List<Decoration>();
         private Vector2 _dragStartPos;
 
         private bool _isScrollRotate = false;
@@ -60,7 +73,8 @@ namespace Warlander.Deedplanner.Editing
         public DecorationUpdater(IDecorationUpdaterView view, EditingSettings settings, CameraCoordinator cameraCoordinator,
             DPInput input, MapHandler mapHandler, IOutlineCoordinator outlineCoordinator,
             ISharedMaterials sharedMaterials, TabContext tabContext, ILoggerSource loggerSource,
-            PreviewAtlasCatalog previewAtlasCatalog, IDataCatalog dataCatalog, IMapEditFacade mapEditFacade)
+            PreviewAtlasCatalog previewAtlasCatalog, IDataCatalog dataCatalog, IMapEditFacade mapEditFacade,
+            RecentDyes recentDyes = null, PlacementPreview preview = null)
         {
             _view = view;
             _settings = settings;
@@ -74,14 +88,15 @@ namespace Warlander.Deedplanner.Editing
             _previewAtlasCatalog = previewAtlasCatalog;
             _dataCatalog = dataCatalog;
             _mapEditFacade = mapEditFacade;
+            _recentDyes = recentDyes;
+            _preview = preview;
         }
 
         public void Initialize()
         {
-            _allowedGhostPropertyBlock = new MaterialPropertyBlock();
-            _allowedGhostPropertyBlock.SetColor(ShaderPropertyIds.BaseColor, AllowedGhostColor);
-            _disabledGhostPropertyBlock = new MaterialPropertyBlock();
-            _disabledGhostPropertyBlock.SetColor(ShaderPropertyIds.BaseColor, DisabledGhostColor);
+            _finishPanel = new FinishPanel(_view.FinishPanel, _recentDyes);
+            _finishPanel.Changed += OnFinishChanged;
+            _mapHandler.MapInitialized += OnMapInitialized;
 
             _view.DecorationSelected += OnDecorationSelected;
             _view.SnapToGridChanged += OnSnapToGridChanged;
@@ -91,10 +106,10 @@ namespace Warlander.Deedplanner.Editing
 
             foreach (DecorationData data in _dataCatalog.GetAllDecorations())
             {
-                foreach (string[] category in data.Categories)
+                foreach (DecorationEntry entry in DecorationEntry.For(data))
                 {
                     _previewAtlasCatalog.TryGetSprite(PreviewAtlasCategory.Objects, data.ShortName, out Sprite sprite);
-                    _view.AddDecorationEntry(data, category, sprite);
+                    _view.AddDecorationEntry(entry, sprite);
                 }
             }
 
@@ -112,9 +127,31 @@ namespace Warlander.Deedplanner.Editing
             _tabContext.TileSelectionMode = TileSelectionMode.Nothing;
         }
 
-        private void OnDecorationSelected(DecorationData data)
+        private void OnDecorationSelected(DecorationEntry entry, string query)
         {
-            _selectedDecoration = data;
+            _selection.Select(entry, query);
+            ShowSelection();
+        }
+
+        private void OnFinishChanged(PlacementFinish finish)
+        {
+            _selection.Change(finish);
+            ShowSelection();
+        }
+
+        private void OnMapInitialized()
+        {
+            ResetPlacement();
+            ClearTarget();
+            _selection.Reset();
+            if (_selection.Data != null) ShowSelection();
+        }
+
+        private void ShowSelection()
+        {
+            _selectedDecoration = _selection.Data;
+            _finishPanel.Show(_selection.Name, _selection.Options, _selection.Settings);
+            if (!_placingDecoration) _preview.Hide();
         }
 
         private void OnSnapToGridChanged(bool value)
@@ -149,14 +186,15 @@ namespace Warlander.Deedplanner.Editing
             RaycastHit raycast = _cameraCoordinator.Current.CurrentRaycast;
             if (!raycast.transform)
             {
-                if (_ghostObject)
-                {
-                    _ghostObject.SetActive(false);
-                }
+                _preview?.Hide();
+                if (_placingDecoration && !_input.UpdatersShared.Placement.IsPressed())
+                    ResetPlacement();
+                if (!_placingDecoration) ClearTarget();
                 return;
             }
 
-            DecorationData data = _selectedDecoration;
+            DecorationData data = _placingDecoration && _pressedData != null ? _pressedData : _selectedDecoration;
+            PlacementFinish finish = _placingDecoration ? _pressedFinish : _selection.Finish;
             if (data == null)
             {
                 return;
@@ -169,16 +207,12 @@ namespace Warlander.Deedplanner.Editing
             bool validDock = dock != null && dock.Tile != null && dock.Tile.GetDock(dock.Realm) == dock;
             bool caveHit = _cameraCoordinator.Current.HasCurrentCaveHit;
 
-            Material ghostMaterial = _sharedMaterials.GhostMaterial;
-            if (data != _lastGhostData || !_ghostObject)
-            {
-                _lastGhostData = data;
-                data.Model.CreateOrGetModel(ghostMaterial, OnGhostCreated);
-                return;
-            }
+            if (data != _lastGhostData || finish != _lastGhostFinish || (!_ghostObject && data.Model.CanRetryPreview))
+                RequestGhost(data, finish);
 
+            bool floorHit = levelEntity is Floor && levelEntity.Valid;
             int targetFloor = _cameraCoordinator.Current.Level;
-            if (levelEntity && levelEntity.Valid && levelEntity.GetType() == typeof(Floor))
+            if (floorHit)
             {
                 targetFloor = levelEntity.Level;
             }
@@ -186,99 +220,86 @@ namespace Warlander.Deedplanner.Editing
             {
                 targetFloor = dock.AnchorLevel;
             }
+            if (_placingDecoration && _pressedData != null) targetFloor = _pressedFloor;
 
             Map map = _mapHandler.Map;
 
-            if (_targetedTile != null)
-            {
-                foreach (Decoration decoration in _targetedTile.GetDecorations())
-                {
-                    _outlineCoordinator.RemoveObject(decoration, 1);
-                }
-            }
+            if (!_placingDecoration)
+                _position = CalculateCorrectedPosition(raycast.point, data, _settings.DecorationSnapToGrid);
 
+            Tile placementTile = map ? map[Mathf.FloorToInt(_position.x / 4f), Mathf.FloorToInt(_position.z / 4f)] : null;
             if (!_placingDecoration)
             {
-                _position = CalculateCorrectedPosition(raycast.point, data, _settings.DecorationSnapToGrid);
-                _targetedTile = null;
-                if (overlayMesh || groundMesh || caveHit)
+                // Deletion and outlines follow the hit even when placement snaps across a tile edge.
+                if (caveHit && map)
                 {
-                    int tileX = caveHit
-                        ? _cameraCoordinator.Current.CurrentCaveHit.CellX
-                        : Mathf.FloorToInt(_position.x / 4f);
-                    int tileY = caveHit
-                        ? _cameraCoordinator.Current.CurrentCaveHit.CellY
-                        : Mathf.FloorToInt(_position.z / 4f);
-                    _targetedTile = map[tileX, tileY];
-                    if (caveHit && !map.Caves.IsOpen(tileX, tileY))
-                    {
-                        _targetedTile = null;
-                    }
-                    DockRealm realm = targetFloor < 0 ? DockRealm.Cave : DockRealm.Surface;
-                    Dock targetedDock = _targetedTile?.GetDock(realm);
-                    _position.y = targetedDock != null
-                        ? targetedDock.Height * 0.1f
-                        : map.GetInterpolatedHeightForLevel(_position.x, _position.z, targetFloor);
-                    if (data.Floating)
-                    {
-                        _position.y = Mathf.Max(_position.y, 0);
-                    }
+                    var hit = _cameraCoordinator.Current.CurrentCaveHit;
+                    _targetedTile = map.Caves.IsOpen(hit.CellX, hit.CellY) ? map[hit.CellX, hit.CellY] : null;
                 }
-                else if (levelEntity && levelEntity.Valid)
-                {
-                    _targetedTile = levelEntity.Tile;
-                }
-                else if (validDock)
-                {
-                    _targetedTile = dock.Tile;
-                }
+                else if (overlayMesh || groundMesh) _targetedTile = placementTile;
+                else if (levelEntity && levelEntity.Valid) _targetedTile = levelEntity.Tile;
+                else _targetedTile = validDock ? dock.Tile : null;
             }
 
-            if (_targetedTile != null)
-            {
-                foreach (Decoration decoration in _targetedTile.GetDecorations())
-                {
-                    if (decoration.Level == targetFloor)
-                    {
-                        _outlineCoordinator.AddObject(decoration, OutlineType.Neutral, 1);
-                    }
-                }
-            }
+            RefreshOutlines(targetFloor);
 
-            bool canPlaceNewObject = ((overlayMesh || groundMesh || caveHit) && _targetedTile != null) ||
-                                     (levelEntity && levelEntity.Valid && levelEntity.GetType() == typeof(Floor)) ||
-                                     validDock;
-            if (canPlaceNewObject || _placingDecoration)
+            bool showPreview = placementTile != null && _targetedTile != null &&
+                (_placingDecoration || overlayMesh || groundMesh || caveHit || floorHit || validDock);
+            if (_ghostObject && showPreview)
             {
-                _ghostObject.gameObject.SetActive(true);
+                DockRealm realm = targetFloor < 0 ? DockRealm.Cave : DockRealm.Surface;
+                Dock targetDock = map.GetDock(placementTile, realm);
+                _position.y = targetDock != null
+                    ? targetDock.Height * 0.1f
+                    : map.GetInterpolatedHeightForLevel(_position.x, _position.z, targetFloor);
+                if (data.Floating) _position.y = Mathf.Max(_position.y, 0);
+                if (placementTile.GetTileContent(targetFloor)) _position.y += 0.25f;
+                _preview?.Show(_ghostObject);
                 _ghostObject.transform.position = _position;
             }
             else
             {
-                _ghostObject.gameObject.SetActive(false);
+                _preview?.Hide();
             }
 
-            bool placementOverlap = true;
-            Vector2 position2d = new Vector2(_position.x, _position.z);
-            IEnumerable<Decoration> nearbyDecorations = GetAllNearbyDecorations(_targetedTile, targetFloor);
-
-            foreach (Decoration decoration in nearbyDecorations)
+            if (_input.UpdatersShared.Deletion.WasPerformedThisFrame())
             {
-                Vector3 decorationPosition3d = decoration.transform.position;
-                Vector2 decorationPosition2d = new Vector2(decorationPosition3d.x, decorationPosition3d.z);
-                float distance = Vector2.Distance(position2d, decorationPosition2d);
-                if (distance < MinimumPlacementGap)
+                ResetPlacement();
+                if (_targetedTile != null)
                 {
-                    placementOverlap = false;
-                    break;
+                    foreach (Decoration decoration in _onTarget)
+                    {
+                        if (decoration.Valid) Remove(decoration);
+                    }
+                    _mapEditFacade.FinishAction();
+                    ClearTarget();
                 }
+                return;
             }
 
-            ToggleGhostPropertyBlock(placementOverlap ? _allowedGhostPropertyBlock : _disabledGhostPropertyBlock);
+            if (_input.DecorationUpdater.DeleteSingleObject.WasPressedThisFrame() &&
+                !_placingDecoration && _view?.IsEditingText != true &&
+                _targetedTile?.FindNearbyDecoration(targetFloor, _position) is Decoration occupied)
+            {
+                Remove(occupied);
+                _mapEditFacade.FinishAction();
+                ClearTarget();
+                return;
+            }
 
-            if (_input.UpdatersShared.Placement.WasPressedThisFrame() && canPlaceNewObject && _targetedTile != null)
+            if (!_ghostObject) return;
+            bool allowed = showPreview &&
+                (data.CornerOnly || placementTile.X < map.Width && placementTile.Y < map.Height) &&
+                (targetFloor >= 0 || map.Caves.IsOpen(placementTile.X, placementTile.Y)) &&
+                !placementTile.FindNearbyDecoration(targetFloor, _position);
+            SetPreviewAllowed(allowed);
+
+            if (_input.UpdatersShared.Placement.WasPressedThisFrame() && allowed)
             {
                 _placingDecoration = true;
+                _pressedData = data;
+                _pressedFinish = finish;
+                _pressedFloor = targetFloor;
                 _dragStartPos = _cameraCoordinator.Current.MousePosition;
             }
 
@@ -324,80 +345,68 @@ namespace Warlander.Deedplanner.Editing
 
             if (_input.UpdatersShared.Placement.WasReleasedThisFrame() && _placingDecoration)
             {
-                CompletePlacement(placementOverlap, data, targetFloor);
-            }
-
-            if (_input.UpdatersShared.Deletion.WasPerformedThisFrame())
-            {
-                _placingDecoration = false;
-                _isScrollRotate = false;
-                _ghostObject.transform.localRotation = Quaternion.identity;
-            }
-
-            if (_input.UpdatersShared.Deletion.WasPerformedThisFrame() && !_placingDecoration && _targetedTile != null)
-            {
-                IEnumerable<Decoration> decorationsOnTile = _targetedTile.GetDecorations();
-                foreach (Decoration decoration in decorationsOnTile)
-                {
-                    if (decoration.Level != targetFloor)
-                    {
-                        continue;
-                    }
-                    _mapEditFacade.SetDecoration(_targetedTile.X, _targetedTile.Y, null, decoration.Position,
-                        decoration.Rotation, decoration.Level);
-                }
-                _mapEditFacade.FinishAction();
-            }
-
-            if (_input.DecorationUpdater.DeleteSingleObject.WasPressedThisFrame() && !_placingDecoration)
-            {
-                foreach (Decoration decoration in nearbyDecorations)
-                {
-                    Vector3 decorationPosition3d = decoration.transform.position;
-                    Vector2 decorationPosition2d = new Vector2(decorationPosition3d.x, decorationPosition3d.z);
-                    float distance = Vector2.Distance(position2d, decorationPosition2d);
-                    if (distance < MinimumPlacementGap)
-                    {
-                        _mapEditFacade.SetDecoration(decoration.Tile.X, decoration.Tile.Y, null, decoration.Position,
-                            decoration.Rotation, decoration.Level);
-                        break;
-                    }
-                }
-                _mapEditFacade.FinishAction();
+                CompletePlacement(allowed ? placementTile : null, data, targetFloor);
             }
         }
 
-        private void CompletePlacement(bool placementAllowed, DecorationData data, int targetFloor)
+        private void Remove(Decoration decoration)
         {
-            if (placementAllowed)
+            _mapEditFacade.SetDecoration(decoration.Tile.X, decoration.Tile.Y, null, decoration.Position,
+                decoration.Rotation, decoration.Level);
+        }
+
+        private void RequestGhost(DecorationData data, PlacementFinish finish)
+        {
+            _preview?.Hide();
+            if (_ghostObject) Object.Destroy(_ghostObject);
+            _ghostObject = null;
+            _ghostLight = null;
+            _lastGhostData = data;
+            _lastGhostFinish = finish;
+            int request = ++_previewRequest;
+            if (!data.Model.CanRetryPreview) return;
+            data.Model.CreateOrGetModel(_sharedMaterials.GhostMaterial, ghost =>
             {
-                float decorationPositionX = _position.x - _targetedTile.X * 4f;
-                float decorationPositionY = _position.z - _targetedTile.Y * 4f;
+                if (request != _previewRequest)
+                {
+                    Object.Destroy(ghost);
+                    return;
+                }
+                ghost.SetActive(false);
+                if (_isScrollRotate) ghost.transform.localRotation = Quaternion.Euler(0, _rotation, 0);
+                _ghostLight = data.Finish.Apply(ghost, finish);
+                _ghostObject = ghost;
+                _previewAllowed = null;
+            });
+        }
+
+        private void CompletePlacement(Tile placementTile, DecorationData data, int targetFloor)
+        {
+            if (placementTile != null)
+            {
+                float decorationPositionX = _position.x - placementTile.X * 4f;
+                float decorationPositionY = _position.z - placementTile.Y * 4f;
                 Vector2 decorationPosition = new Vector2(decorationPositionX, decorationPositionY);
-                Decoration placed = _mapEditFacade.SetDecoration(_targetedTile.X, _targetedTile.Y, data,
-                    decorationPosition, _rotation * Mathf.Deg2Rad, targetFloor, data.Floating);
+                Decoration placed = _mapEditFacade.SetDecoration(placementTile.X, placementTile.Y, data,
+                    decorationPosition, _rotation * Mathf.Deg2Rad, targetFloor, data.Floating, _pressedFinish);
                 if (placed == null)
                 {
                     _logger.Warning("Attempted placing decoration at X: " + decorationPosition.x + ", Y: " + decorationPosition.y);
                 }
+                else SetPreviewAllowed(false);
                 _mapEditFacade.FinishAction();
             }
 
-            _placingDecoration = false;
-            _ghostObject.transform.localRotation = Quaternion.identity;
-            _isScrollRotate = false;
-            _rotation = 0f;
+            ResetPlacement();
         }
 
-        private void OnGhostCreated(GameObject ghost)
+        private void ResetPlacement()
         {
-            if (_ghostObject)
-            {
-                Object.Destroy(_ghostObject);
-            }
-
-            _ghostObject = ghost;
-            if (_removingArea) _ghostObject.SetActive(false);
+            _placingDecoration = false;
+            _pressedData = null;
+            if (_ghostObject) _ghostObject.transform.localRotation = Quaternion.identity;
+            _isScrollRotate = false;
+            _rotation = 0f;
         }
 
         private Vector3 CalculateCorrectedPosition(Vector3 originalPosition, DecorationData data, bool snapToGrid)
@@ -431,59 +440,27 @@ namespace Warlander.Deedplanner.Editing
                 }
             }
 
-            if (data.Floating)
-            {
-                pos.y = Mathf.Max(originalPosition.y, 0);
-            }
-
             return pos;
         }
 
-        private IEnumerable<Decoration> GetAllNearbyDecorations(Tile centralTile, int level)
+        private void SetPreviewAllowed(bool allowed)
         {
-            List<Decoration> decorations = new List<Decoration>();
-
-            if (centralTile == null)
+            if (_previewAllowed == allowed) return;
+            _previewAllowed = allowed;
+            if (_ghostLight) _ghostLight.enabled = allowed;
+            _previewBlock ??= new MaterialPropertyBlock();
+            foreach (Renderer render in _ghostObject.GetComponentsInChildren<Renderer>(true))
             {
-                return decorations;
-            }
-
-            for (int x = -1; x <= 1; x++)
-            {
-                for (int y = -1; y <= 1; y++)
-                {
-                    Tile relativeTile = centralTile.Map.GetRelativeTile(centralTile, x, y);
-                    if (relativeTile != null)
-                    {
-                        foreach (Decoration decoration in relativeTile.GetDecorations())
-                        {
-                            if (decoration.Level == level)
-                            {
-                                decorations.Add(decoration);
-                            }
-                        }
-                    }
-                }
-            }
-
-            return decorations;
-        }
-
-        private void ToggleGhostPropertyBlock(MaterialPropertyBlock propertyBlock)
-        {
-            if (!_ghostObject)
-            {
-                return;
-            }
-
-            foreach (Renderer render in _ghostObject.GetComponentsInChildren<Renderer>())
-            {
-                render.SetPropertyBlock(propertyBlock);
+                render.GetPropertyBlock(_previewBlock);
+                _previewBlock.SetColor(ShaderPropertyIds.BaseColor, allowed ? AllowedGhostColor : DisabledGhostColor);
+                render.SetPropertyBlock(_previewBlock);
             }
         }
 
         public void Disable()
         {
+            _finishPanel?.Close();
+            _preview?.Hide();
             if (_removingArea) SetAreaRemovalMode(false);
             if (_ghostObject)
             {
@@ -492,9 +469,41 @@ namespace Warlander.Deedplanner.Editing
             ResetState();
         }
 
+        public void Dispose()
+        {
+            _previewRequest++;
+            _mapHandler.MapInitialized -= OnMapInitialized;
+            _finishPanel?.Dispose();
+            if (_ghostObject) Object.Destroy(_ghostObject);
+        }
+
+        private void RefreshOutlines(int level)
+        {
+            _onTarget.Clear();
+            _targetedTile?.CollectDecorations(level, _onTarget);
+            foreach (Decoration decoration in _outlined)
+                if (!_onTarget.Contains(decoration)) _outlineCoordinator.RemoveObject(decoration, 1);
+            _outlined.Clear();
+            foreach (Decoration decoration in _onTarget)
+            {
+                _outlineCoordinator.AddObject(decoration, OutlineType.Neutral, 1);
+                _outlined.Add(decoration);
+            }
+        }
+
+        private void ClearTarget()
+        {
+            _targetedTile = null;
+            foreach (Decoration decoration in _outlined)
+                _outlineCoordinator.RemoveObject(decoration, 1);
+            _outlined.Clear();
+            _onTarget.Clear();
+        }
+
         private void ResetState()
         {
-            _placingDecoration = false;
+            ResetPlacement();
+            ClearTarget();
             _dragStartPos = new Vector2();
 
             _mapEditFacade.CancelAction();

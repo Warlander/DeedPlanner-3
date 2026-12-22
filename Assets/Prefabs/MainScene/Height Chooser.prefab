@@ -1290,7 +1290,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -1563,7 +1563,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -1829,7 +1829,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -2096,7 +2096,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -2375,7 +2375,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -2642,7 +2642,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -2915,7 +2915,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -3184,7 +3184,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -3457,7 +3457,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -3724,7 +3724,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -3990,7 +3990,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -4259,7 +4259,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -4519,7 +4519,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -4785,7 +4785,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -5064,7 +5064,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -5336,7 +5336,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -5615,7 +5615,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -5875,7 +5875,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -6370,7 +6370,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -6853,7 +6853,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -7126,7 +7126,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -7385,7 +7385,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -7868,7 +7868,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -8350,7 +8350,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -8622,7 +8622,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -8895,7 +8895,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0
@@ -9148,7 +9148,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 40
-  m_MinHeight: 28
+  m_MinHeight: 25
   m_PreferredWidth: 40
   m_PreferredHeight: 28
   m_FlexibleWidth: 0

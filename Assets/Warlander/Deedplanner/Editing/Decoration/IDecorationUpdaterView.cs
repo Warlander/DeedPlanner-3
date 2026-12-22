@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Warlander.Deedplanner.Domain.Entities.Decorations;
+using Warlander.Deedplanner.Ui.Finishes;
 using UnityEngine;
 
 namespace Warlander.Deedplanner.Editing
@@ -17,7 +17,9 @@ namespace Warlander.Deedplanner.Editing
 
     public interface IDecorationUpdaterView
     {
-        event Action<DecorationData> DecorationSelected;
+        IFinishPanelView FinishPanel { get; }
+        bool IsEditingText { get; }
+        event Action<DecorationEntry, string> DecorationSelected;
         event Action<bool> SnapToGridChanged;
         event Action<bool> RotationSnappingChanged;
         event Action<string> RotationSensitivityChanged;
@@ -26,7 +28,7 @@ namespace Warlander.Deedplanner.Editing
         event Action AreaRemovalRequested;
         event Action AreaSelectionCleared;
 
-        void AddDecorationEntry(DecorationData data, string[] category, Sprite sprite);
+        void AddDecorationEntry(DecorationEntry entry, Sprite sprite);
         void SetSnapToGrid(bool value);
         void SetRotationSnapping(bool value);
         void SetRotationSensitivity(string text);

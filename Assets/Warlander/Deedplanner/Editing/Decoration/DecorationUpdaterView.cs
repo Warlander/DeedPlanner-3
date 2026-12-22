@@ -3,14 +3,20 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Warlander.Deedplanner.Domain.Entities.Decorations;
+using UnityEngine.EventSystems;
 using Warlander.Deedplanner.Ui.Widgets;
+using Warlander.Deedplanner.Ui.Finishes;
 
 namespace Warlander.Deedplanner.Editing
 {
     public class DecorationUpdaterView : MonoBehaviour, IDecorationUpdaterView
     {
         [SerializeField] private UnityTree _decorationsTree;
+        [SerializeField] private FinishPanelView _finishPanel;
+
+        public IFinishPanelView FinishPanel => _finishPanel;
+        public bool IsEditingText => EventSystem.current?.currentSelectedGameObject?
+            .GetComponentInParent<TMP_InputField>()?.isFocused == true;
 
         [SerializeField] private Toggle _snapToGridToggle;
         [SerializeField] private Toggle _rotationSnappingToggle;
@@ -35,7 +41,7 @@ namespace Warlander.Deedplanner.Editing
 
         private AreaSelectionOverlay _areaOverlay;
 
-        public event Action<DecorationData> DecorationSelected;
+        public event Action<DecorationEntry, string> DecorationSelected;
         public event Action<bool> SnapToGridChanged;
         public event Action<bool> RotationSnappingChanged;
         public event Action<string> RotationSensitivityChanged;
@@ -60,9 +66,9 @@ namespace Warlander.Deedplanner.Editing
             SetAreaRemovalMode(false);
         }
 
-        public void AddDecorationEntry(DecorationData data, string[] category, Sprite sprite)
+        public void AddDecorationEntry(DecorationEntry entry, Sprite sprite)
         {
-            IconUnityListElement iconListElement = (IconUnityListElement) _decorationsTree.Add(data, category);
+            IconUnityListElement iconListElement = (IconUnityListElement) _decorationsTree.Add(entry, entry.Category);
             iconListElement.Sprite = sprite;
         }
 
@@ -145,7 +151,7 @@ namespace Warlander.Deedplanner.Editing
 
         private void OnDecorationsTreeValueChanged(object value)
         {
-            DecorationSelected?.Invoke(value as DecorationData);
+            if (value is DecorationEntry entry) DecorationSelected?.Invoke(entry, _decorationsTree.SearchText);
         }
 
         private void OnSnapToGridChanged(bool value)
