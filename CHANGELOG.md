@@ -18,6 +18,9 @@
 - Fixed object previews snapping to the wrong height or allowing placement outside the map
 - Fixed object tooltips picking hidden objects or staying at the old height after a floor changed
 - Fixed an error when closing a map while bridge models were still loading
+- Fixed bridges sitting above floors and docks or refusing to connect over uneven ground, including in caves
+- Fixed short, three-tile-wide bridges always running east-west. Click the center tile to turn the bridge before placing it
+- Fixed objects and their placement previews sinking into docks
 - Fixed reversed fence sections sloping the wrong way on hills
 - Fixed walls and fences along the outer edges of a plan disappearing after resizing or reloading
 - Fixed the bottom of the sidebar getting cut off at GUI scale 9

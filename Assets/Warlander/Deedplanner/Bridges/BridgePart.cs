@@ -56,11 +56,11 @@ namespace Warlander.Deedplanner.Bridges
         private Mesh _pavingMesh;
         private MeshCollider _selectionMeshCollider;
         private Mesh _selectionMesh;
-        private int _skew;
+        private float _skew;
         private float _height;
 
         public void Initialise(Bridge parentBridge, BridgePartType partType, BridgePartSide partSide,
-            EntityOrientation orientation, int x, int y, float height, int skew, int segmentIndex, int laneIndex,
+            EntityOrientation orientation, int x, int y, float height, float skew, int segmentIndex, int laneIndex,
             int level)
         {
             SetRaycastLayer(LayerMasks.GetLayerForLevel(LayerMasks.BridgeLayer, level));
@@ -228,7 +228,7 @@ namespace Warlander.Deedplanner.Bridges
             }
         }
 
-        private Mesh CreateSelectionMesh(int slopeDifference)
+        private Mesh CreateSelectionMesh(float slopeDifference)
         {
             // temporary bounds for new wall before it is initialized with final model
             Bounds bounds = new Bounds(new Vector3(-2, 0, -2), new Vector3(4, 0.01f, 4));
@@ -292,7 +292,7 @@ namespace Warlander.Deedplanner.Bridges
             return mesh;
         }
         
-        private static Vector3[] CreateBoundsVerticesArray(Bounds bounds, int slopeDifference)
+        private static Vector3[] CreateBoundsVerticesArray(Bounds bounds, float slopeDifference)
         {
             Vector3[] vectors = new Vector3[8];
             const float padding = 1.01f;
@@ -308,7 +308,7 @@ namespace Warlander.Deedplanner.Bridges
             return vectors;
         }
 
-        private Vector3 GetPositionForHeight(float height, int skew)
+        private Vector3 GetPositionForHeight(float height, float skew)
         {
             if (_renderOrientation == EntityOrientation.Left)
             {
@@ -325,16 +325,24 @@ namespace Warlander.Deedplanner.Bridges
             return new Vector3(Tile.X * 4, height * 0.1f, (Tile.Y + 1) * 4);
         }
 
-        public void UpdateHeight(float height, int delta)
+        public void UpdateHeight(float height, float delta)
         {
             _height = height;
             transform.position = GetPositionForHeight(height, delta);
 
-            int signedSkew = (_renderOrientation == EntityOrientation.Right || _renderOrientation == EntityOrientation.Up)
+            float signedSkew = (_renderOrientation == EntityOrientation.Right || _renderOrientation == EntityOrientation.Up)
                 ? -delta : delta;
-            if (signedSkew != _skew)
+            if (!Mathf.Approximately(signedSkew, _skew))
             {
                 _skew = signedSkew;
+                if (_pavingMesh)
+                {
+                    Vector3[] vertices = _pavingMesh.vertices;
+                    vertices[2].y = vertices[3].y = PavingEpsilon + _skew * 0.1f;
+                    _pavingMesh.vertices = vertices;
+                    _pavingMesh.RecalculateNormals();
+                    _pavingMesh.RecalculateTangents();
+                }
                 // Skew selects a different model variant; OnModelCreated rebuilds selection mesh and extensions.
                 ParentBridge.Data.GetModelForPart(partType, modelSide).CreateOrGetModel(new Vector2(0, _skew), OnModelCreated);
                 return;

@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using TMPro;
+using Warlander.Deedplanner.Bridges;
 using Warlander.Deedplanner.Cameras;
 using Warlander.Deedplanner.Inputs;
 using Warlander.Deedplanner.Ui.Tooltips;
@@ -27,6 +28,122 @@ namespace Warlander.Deedplanner.Docks.Tests
 {
     public class DockEditingTests
     {
+        [TestCase(DockRealm.Surface, 0)]
+        [TestCase(DockRealm.Surface, 1)]
+        [TestCase(DockRealm.Cave, -1)]
+        [TestCase(DockRealm.Cave, -2)]
+        public void BridgeClickUsesDockStoreyOverLowerTerrain(DockRealm realm, int level)
+        {
+            using var fixture = new DockFixture(4, 4);
+            SetField(fixture.Map[1, 1], "surfaceHeight", -25);
+            Dock dock = fixture.CreateDock(realm, 1, 1, 0, level);
+            new DockPlacementCommand(fixture.Map, dock, null).Execute();
+            Physics.SyncTransforms();
+            var ray = new Ray(new Vector3(6, 10, 6), Vector3.down);
+            Assert.That(dock.GetComponent<Collider>().Raycast(ray, out RaycastHit hit, 20), Is.True);
+
+            var updater = new BridgesUpdater(null, null, null, null, null, null, null, null);
+            var endpoint = (TileCoords)typeof(BridgesUpdater)
+                .GetMethod("ResolveEndpoint", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(updater, new object[] { hit });
+
+            Assert.That(endpoint.X, Is.EqualTo(dock.Tile.X));
+            Assert.That(endpoint.Y, Is.EqualTo(dock.Tile.Y));
+            Assert.That(endpoint.Level, Is.EqualTo(level));
+        }
+
+        [TestCase(DockRealm.Surface, 0, false)]
+        [TestCase(DockRealm.Surface, 0, true)]
+        [TestCase(DockRealm.Cave, -1, false)]
+        [TestCase(DockRealm.Cave, -1, true)]
+        public void BridgeChecksBothLandingTilesInsteadOfSlopesOrAdjacentDocks(DockRealm realm, int level, bool vertical)
+        {
+            using var fixture = new DockFixture(6, 6);
+            Map map = fixture.Map;
+            var start = new TileCoords(1, 1, level);
+            var end = new TileCoords(vertical ? 1 : 4, vertical ? 4 : 1, level);
+            Tile near = map[vertical ? 1 : 2, vertical ? 2 : 1];
+            Tile far = map[end.X, end.Y];
+            if (realm == DockRealm.Cave)
+            {
+                near.Cave.InitializeHeights(-25, 30);
+                far.Cave.InitializeHeights(-25, 30);
+            }
+            else
+            {
+                SetField(near, "surfaceHeight", -25);
+                SetField(far, "surfaceHeight", -25);
+            }
+
+            Dock neighbor = fixture.CreateDock(realm, vertical ? 0 : 1, vertical ? 1 : 0, 20, level);
+            new DockPlacementCommand(map, neighbor, null).Execute();
+            Assert.That(BridgeSpanValidator.Validate(map, start, end, out _), Is.False);
+            new DockPlacementCommand(map, fixture.CreateDock(realm, 1, 1, 0, level), null).Execute();
+            Assert.That(BridgeSpanValidator.Validate(map, start, end, out _), Is.False);
+            var placement = new DockPlacementCommand(map, fixture.CreateDock(realm, end.X, end.Y, 0, level), null);
+            placement.Execute();
+            Assert.That(BridgeSpanValidator.Validate(map, end, start, out string error), Is.True, error);
+            placement.Undo();
+            Assert.That(BridgeSpanValidator.Validate(map, start, end, out _), Is.False);
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(-1)]
+        [TestCase(-2)]
+        public void WideBridgeRequiresMatchingDeckHeightsAcrossLanes(int level)
+        {
+            using var fixture = new DockFixture(6, 6);
+            Map map = fixture.Map;
+            DockRealm realm = level < 0 ? DockRealm.Cave : DockRealm.Surface;
+            var start = new TileCoords(1, 2, level);
+            var end = new TileCoords(4, 1, level);
+            Dock low = fixture.CreateDock(realm, 1, 1, 10, level);
+            Dock high = fixture.CreateDock(realm, 1, 2, 20, level);
+            new DockPlacementCommand(map, low, null).Execute();
+            new DockPlacementCommand(map, high, null).Execute();
+            Assert.That(BridgeSpanValidator.Validate(map, start, end, out _), Is.False);
+            new DockPlacementCommand(map, fixture.CreateDock(realm, 1, 2, 10, level), high).Execute();
+            Assert.That(BridgeSpanValidator.Validate(map, start, end, out string error), Is.True, error);
+        }
+
+        [Test]
+        public void TurningBridgeRechecksTheTwoRowsOfLandings()
+        {
+            using var fixture = new DockFixture(6, 6);
+            Map map = fixture.Map;
+            for (int x = 1; x <= 3; x++)
+            {
+                new DockPlacementCommand(map, fixture.CreateDock(DockRealm.Surface, x, 1, 10, 0), null).Execute();
+                new DockPlacementCommand(map, fixture.CreateDock(DockRealm.Surface, x, 3, 20, 0), null).Execute();
+            }
+
+            var first = new TileCoords(1, 3, 0);
+            var second = new TileCoords(3, 1, 0);
+            Assert.That(BridgeSpanValidator.Validate(map, new BridgeSpan(first, second), out _), Is.False);
+            var turned = new BridgeSpan(first, second, true);
+            Assert.That(BridgeSpanValidator.Validate(map, turned, out string error), Is.True, error);
+        }
+
+        [Test]
+        public void WideBridgeMatchesADeckWithAFloorButNotRoundedTerrain()
+        {
+            using var fixture = new DockFixture(6, 6);
+            Map map = fixture.Map;
+            SetField(map, "_roofCalculator", new MapRoofCalculator(map));
+            var start = new TileCoords(1, 1, 0);
+            var end = new TileCoords(4, 2, 0);
+            new DockPlacementCommand(map, fixture.CreateDock(DockRealm.Surface, 1, 1, 0, 0), null).Execute();
+            SetField(map[2, 2], "surfaceHeight", 3);
+            SetField(map[2, 3], "surfaceHeight", 3);
+            Assert.That(BridgeSpanValidator.Validate(map, start, end, out _), Is.False);
+
+            SetField(map[2, 2], "surfaceHeight", 0);
+            SetField(map[2, 3], "surfaceHeight", 0);
+            fixture.Edits.SetFloor(1, 2, fixture.Floor, EntityOrientation.Up, 0);
+            Assert.That(BridgeSpanValidator.Validate(map, start, end, out string error), Is.True, error);
+        }
+
         [Test]
         public void CreatingReplacementLeavesExistingDockAttachedUntilCommandExecutes()
         {

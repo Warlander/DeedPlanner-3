@@ -25,6 +25,8 @@ namespace Warlander.Deedplanner.Bridges
         public bool IsCave => !surfaced;
         public Vector2Int FirstTile => new Vector2Int(firstX, firstY);
         public Vector2Int SecondTile => new Vector2Int(secondX, secondY);
+        private BridgeAnchor StartAnchor => new BridgeAnchor(Vector2Int.Min(FirstTile, SecondTile), verticalOrientation, true, firstLevel);
+        private BridgeAnchor EndAnchor => new BridgeAnchor(Vector2Int.Max(FirstTile, SecondTile), verticalOrientation, false, secondLevel);
 
         public event Action Rebuilt;
 
@@ -144,7 +146,7 @@ namespace Warlander.Deedplanner.Bridges
         /// <summary>
         /// Constructor used for runtime bridge creation from the Bridges tab.
         /// </summary>
-        public Bridge(Map map, TileCoords start, TileCoords end, BridgeData data,
+        public Bridge(Map map, BridgeSpan span, BridgeData data,
             BridgeType type, int additionalData, string segments, IDataCatalog dataCatalog,
             IOutlineCoordinator outlineCoordinator, ICategoryLogger logger)
         {
@@ -156,32 +158,14 @@ namespace Warlander.Deedplanner.Bridges
             this.segments = BridgePartTypeUtils.DecodeSegments(segments);
             this.additionalData = additionalData;
             bridgeType = type;
-            surfaced = start.Level >= 0;
-
-            int minX = Mathf.Min(start.X, end.X);
-            int maxX = Mathf.Max(start.X, end.X);
-            int minY = Mathf.Min(start.Y, end.Y);
-            int maxY = Mathf.Max(start.Y, end.Y);
-
-            if (maxY - minY > maxX - minX)
-            {
-                verticalOrientation = true;
-                minY += 1;
-                maxY -= 1;
-            }
-            else
-            {
-                verticalOrientation = false;
-                minX += 1;
-                maxX -= 1;
-            }
-
-            firstLevel = start.Level;
-            firstX = minX;
-            firstY = minY;
-            secondLevel = end.Level;
-            secondX = maxX;
-            secondY = maxY;
+            surfaced = span.Start.Level >= 0;
+            verticalOrientation = span.Vertical;
+            firstLevel = span.Start.Level;
+            firstX = span.MinTile.x;
+            firstY = span.MinTile.y;
+            secondLevel = span.End.Level;
+            secondX = span.MaxTile.x;
+            secondY = span.MaxTile.y;
 
             ConstructBridge(map, null);
         }
@@ -246,9 +230,9 @@ namespace Warlander.Deedplanner.Bridges
 
             // Length axis only - max of both spans overestimates for bridges wider than long.
             int bridgeLength = (verticalOrientation ? endY - startY : endX - startX) + 2;
-            int startHeight = GetAbsoluteHeight(map[startX, startY], firstLevel);
-            int endHeight = GetAbsoluteHeight(map[endX + 1, endY + 1], secondLevel);
-            float heightStep = (float)(endHeight - startHeight) / (bridgeLength - 1);
+            float startHeight = StartAnchor.GetHeight(map);
+            float endHeight = EndAnchor.GetHeight(map);
+            float heightStep = (endHeight - startHeight) / (bridgeLength - 1);
         
             for (int x = startX; x <= endX; x++) {
                 for (int y = startY; y <= endY; y++) {
@@ -258,7 +242,7 @@ namespace Warlander.Deedplanner.Bridges
                         startHeight, endHeight, heightStep);
                     float totalHeightAfter = CalculateHeightAtPoint(currentSegment + 1, bridgeTypeCalc, bridgeLength,
                         startHeight, endHeight, heightStep);
-                    int delta = Mathf.RoundToInt(totalHeightAfter - totalHeight);
+                    float delta = totalHeightAfter - totalHeight;
                     BridgePartType segment = segments[currentSegment];
                     BridgePartSide side = GetPartSide(startX, startY, endX, endY, x, y, verticalOrientation);
                     EntityOrientation orientation = GetPartOrientation(verticalOrientation, currentSegment);
@@ -286,13 +270,13 @@ namespace Warlander.Deedplanner.Bridges
         }
 
         private float CalculateHeightAtPoint(int segment, IBridgeType bridgeTypeCalc, int bridgeLength,
-            int startHeight, int endHeight, float heightStep)
+            float startHeight, float endHeight, float heightStep)
         {
             if (segment < 0)
             {
                 return startHeight;
             }
-            if (segment >= bridgeLength)
+            if (segment >= bridgeLength - 1)
             {
                 return endHeight;
             }
@@ -316,19 +300,6 @@ namespace Warlander.Deedplanner.Bridges
             int secondStorey = CaveLevel.GetStoreyIndex(secondLevel);
             int storey = Mathf.RoundToInt(Mathf.Lerp(firstStorey, secondStorey, progress));
             return -storey - 1;
-        }
-        
-        private int GetAbsoluteHeight(Tile tile, int level) 
-        {
-            int baseHeight = tile.GetAbsoluteHeightForLevel(level);
-            int buildingLevel = level >= 0 ? level : CaveLevel.GetStoreyIndex(level);
-            if (buildingLevel > 0)
-            {
-                // Tiny bit of extra height for levels above ground level to account for height of the level.
-                baseHeight += 3;
-            }
-            
-            return baseHeight;
         }
         
         private BridgePartSide GetPartSide(int startX, int startY, int endX, int endY, int x, int y, bool isVertical) {
@@ -587,14 +558,16 @@ namespace Warlander.Deedplanner.Bridges
 
         private bool HasAnchor(int x, int y, bool cave)
         {
-            int startX = Mathf.Min(firstX, secondX);
-            int endX = Mathf.Max(firstX, secondX);
-            int startY = Mathf.Min(firstY, secondY);
-            int endY = Mathf.Max(firstY, secondY);
-
+            var corner = new Vector2Int(x, y);
             bool LevelMatches(int level) => cave ? level < 0 : level >= 0;
-            return (LevelMatches(firstLevel) && x == startX && y == startY)
-                || (LevelMatches(secondLevel) && x == endX + 1 && y == endY + 1);
+            return (LevelMatches(firstLevel) && (StartAnchor.Corner == corner || StartAnchor.TilePosition == corner))
+                || (LevelMatches(secondLevel) && (EndAnchor.Corner == corner || EndAnchor.TilePosition == corner));
+        }
+
+        internal bool HasAnchorTile(Tile tile)
+        {
+            var position = new Vector2Int(tile.X, tile.Y);
+            return StartAnchor.TilePosition == position || EndAnchor.TilePosition == position;
         }
 
         public void RefreshHeights(Map map)
@@ -611,9 +584,9 @@ namespace Warlander.Deedplanner.Bridges
             int bridgeLength = (verticalOrientation ? endY - startY : endX - startX) + 2;
 
             IBridgeType bridgeTypeCalc = GetTypeForBridge(bridgeType);
-            int startHeight = GetAbsoluteHeight(map[startX, startY], firstLevel);
-            int endHeight = GetAbsoluteHeight(map[endX + 1, endY + 1], secondLevel);
-            float heightStep = (float)(endHeight - startHeight) / (bridgeLength - 1);
+            float startHeight = StartAnchor.GetHeight(map);
+            float endHeight = EndAnchor.GetHeight(map);
+            float heightStep = (endHeight - startHeight) / (bridgeLength - 1);
 
             foreach (BridgePart part in bridgeParts)
             {
@@ -621,7 +594,7 @@ namespace Warlander.Deedplanner.Bridges
                     startHeight, endHeight, heightStep);
                 float totalHeightAfter = CalculateHeightAtPoint(part.SegmentIndex + 1, bridgeTypeCalc, bridgeLength,
                     startHeight, endHeight, heightStep);
-                int delta = Mathf.RoundToInt(totalHeightAfter - totalHeight);
+                float delta = totalHeightAfter - totalHeight;
                 part.UpdateHeight(totalHeight, delta);
             }
         }

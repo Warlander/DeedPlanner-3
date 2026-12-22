@@ -294,32 +294,26 @@ namespace Warlander.Deedplanner.Editing
             var plans = new List<BridgePlacementPlan>();
             snapshot.ForEachTransform(transform =>
             {
-                TileCoords start = TransformCell(snapshot, request.Start, transform);
-                TileCoords end = TransformCell(snapshot, request.End, transform);
-                bool reverse = ShouldReverseBridge(start, end);
-                if (reverse)
-                {
-                    TileCoords swap = start;
-                    start = end;
-                    end = swap;
-                }
-                string key = BridgeKey(start, end);
-                if (!visited.Add(key) || !BridgeSpanValidator.Validate(map, start, end, out _))
+                TileCoords first = TransformCell(snapshot, request.Span.First, transform);
+                TileCoords second = TransformCell(snapshot, request.Span.Second, transform);
+                var span = new BridgeSpan(first, second, request.Span.Vertical);
+                string key = BridgeKey(span.Start, span.End);
+                if (!visited.Add(key) || !BridgeSpanValidator.Validate(map, span, out _))
                 {
                     return;
                 }
-                string segments = reverse ? Reverse(request.Segments) : request.Segments;
-                HashSet<BridgePartCoordinate> footprint = CreateBridgeFootprint(start, end);
+                string segments = span.Reversed ? Reverse(request.Segments) : request.Segments;
+                HashSet<BridgePartCoordinate> footprint = CreateBridgeFootprint(span);
                 if (footprint.Any(occupied.Contains))
                 {
                     return;
                 }
                 occupied.UnionWith(footprint);
-                plans.Add(new BridgePlacementPlan(start, end, segments, transform));
+                plans.Add(new BridgePlacementPlan(span, segments, transform));
             });
             foreach (BridgePlacementPlan plan in plans)
             {
-                Bridge bridge = _bridgeFactory.CreateBridge(map, plan.Start, plan.End, request.Material, request.Type,
+                Bridge bridge = _bridgeFactory.CreateBridge(map, plan.Span, request.Material, request.Type,
                     request.AdditionalData, plan.Segments);
                 map.CommandManager.AddToActionAndExecute(new BridgePlacementCommand(map, bridge));
                 if (plan.Transform == SymmetryTransform.Identity)
@@ -331,29 +325,13 @@ namespace Warlander.Deedplanner.Editing
             return original;
         }
 
-        private static HashSet<BridgePartCoordinate> CreateBridgeFootprint(TileCoords start, TileCoords end)
+        private static HashSet<BridgePartCoordinate> CreateBridgeFootprint(BridgeSpan span)
         {
-            int minX = Mathf.Min(start.X, end.X);
-            int maxX = Mathf.Max(start.X, end.X);
-            int minY = Mathf.Min(start.Y, end.Y);
-            int maxY = Mathf.Max(start.Y, end.Y);
-            bool vertical = maxY - minY > maxX - minX;
-            if (vertical)
-            {
-                minY++;
-                maxY--;
-            }
-            else
-            {
-                minX++;
-                maxX--;
-            }
-
-            int realm = start.Level < 0 ? -1 : 0;
+            int realm = span.Start.Level < 0 ? -1 : 0;
             var footprint = new HashSet<BridgePartCoordinate>();
-            for (int x = minX; x <= maxX; x++)
+            for (int x = span.MinTile.x; x <= span.MaxTile.x; x++)
             {
-                for (int y = minY; y <= maxY; y++)
+                for (int y = span.MinTile.y; y <= span.MaxTile.y; y++)
                 {
                     footprint.Add(new BridgePartCoordinate(x, y, realm));
                 }
@@ -560,16 +538,13 @@ namespace Warlander.Deedplanner.Editing
 
         private sealed class BridgePlacementPlan
         {
-            public TileCoords Start { get; }
-            public TileCoords End { get; }
+            public BridgeSpan Span { get; }
             public string Segments { get; }
             public SymmetryTransform Transform { get; }
 
-            public BridgePlacementPlan(TileCoords start, TileCoords end, string segments,
-                SymmetryTransform transform)
+            public BridgePlacementPlan(BridgeSpan span, string segments, SymmetryTransform transform)
             {
-                Start = start;
-                End = end;
+                Span = span;
                 Segments = segments;
                 Transform = transform;
             }
@@ -595,11 +570,6 @@ namespace Warlander.Deedplanner.Editing
         private static TileCoords TransformCell(SymmetrySnapshot snapshot, TileCoords value,
             SymmetryTransform transform) => new TileCoords(snapshot.TransformCellX(value.X, transform),
             snapshot.TransformCellY(value.Y, transform), value.Level);
-
-        private static bool ShouldReverseBridge(TileCoords start, TileCoords end) =>
-            Mathf.Abs(end.Y - start.Y) > Mathf.Abs(end.X - start.X)
-                ? start.Y > end.Y
-                : start.X > end.X;
 
         private static bool ReversesBridgeLength(Bridge bridge, SymmetryTransform transform) =>
             bridge.IsLongitudinal()

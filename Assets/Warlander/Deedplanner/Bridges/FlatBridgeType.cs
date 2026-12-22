@@ -6,7 +6,7 @@ namespace Warlander.Deedplanner.Bridges
         public BridgeType Type => BridgeType.Flat;
         public int[] ExtraArguments { get; } = { 0 };
         
-        public int CalculateAddedHeight(int currentSegment, int bridgeLength, int startHeight, int endHeight, int extraArgument)
+        public int CalculateAddedHeight(int currentSegment, int bridgeLength, float startHeight, float endHeight, int extraArgument)
         {
             return 0;
         }

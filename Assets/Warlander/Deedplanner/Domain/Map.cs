@@ -177,8 +177,8 @@ namespace Warlander.Deedplanner.Domain
                 }
             }
 
-            _bridgesController.InitializeBridgesAfterResize(originalMap, addLeft, addBottom);
             _dockCollection.InitializeDocksAfterResize(originalMap, addLeft, addBottom);
+            _bridgesController.InitializeBridgesAfterResize(originalMap, addLeft, addBottom);
 
             for (int i = 0; i <= Width; i++)
             {
@@ -269,8 +269,8 @@ namespace Warlander.Deedplanner.Domain
             }
             IsDeserializing = false;
 
-            _bridgesController.InitializeBridges(mapRoot);
             _dockCollection.InitializeDocks(mapRoot);
+            _bridgesController.InitializeBridges(mapRoot);
 
             Ground.UpdateNow();
 
@@ -439,23 +439,41 @@ namespace Warlander.Deedplanner.Domain
         public void AddDock(Dock dock)
         {
             _dockCollection.AddDock(dock);
-            RefreshEntitiesAroundDock(dock.Tile);
+            RefreshEntitiesAroundDock(dock);
         }
 
         public void RemoveDock(Dock dock)
         {
             _dockCollection.RemoveDock(dock);
-            RefreshEntitiesAroundDock(dock.Tile);
+            RefreshEntitiesAroundDock(dock);
         }
 
-        // Refresh the deck tile and walls attached to its borders.
-        private void RefreshEntitiesAroundDock(Tile tile)
+        private void RefreshEntitiesAroundDock(Dock dock)
         {
+            Tile tile = dock.Tile;
             for (int dx = -1; dx <= 1; dx++)
             {
                 for (int dy = -1; dy <= 1; dy++)
                 {
                     this[tile.X + dx, tile.Y + dy]?.Refresh();
+                }
+            }
+            RefreshBridgeLandings(tile, dock.Realm == DockRealm.Cave);
+        }
+
+        private void RefreshBridgeLandings(Tile tile, bool cave)
+        {
+            RefreshNeighbor(tile.X - 1, tile.Y);
+            RefreshNeighbor(tile.X + 1, tile.Y);
+            RefreshNeighbor(tile.X, tile.Y - 1);
+            RefreshNeighbor(tile.X, tile.Y + 1);
+
+            void RefreshNeighbor(int x, int y)
+            {
+                Bridge bridge = this[x, y]?.GetBridgePart(cave)?.ParentBridge;
+                if (bridge != null && bridge.HasAnchorTile(tile))
+                {
+                    bridge.RefreshHeights(this);
                 }
             }
         }
@@ -512,9 +530,10 @@ namespace Warlander.Deedplanner.Domain
             _dockCollection.RevalidateForWallChange(x, y, vertical);
         }
 
-        public void RefreshDocksForFloorChange(int x, int y)
+        internal void RefreshForFloorChange(Tile tile, bool cave)
         {
-            _dockCollection.RevalidateForFloorChange(x, y);
+            _dockCollection.RevalidateForFloorChange(tile.X, tile.Y);
+            RefreshBridgeLandings(tile, cave);
         }
 
         public void RefreshBridgesForCaveHeight(int x, int y)

@@ -1,12 +1,9 @@
-using Warlander.Deedplanner.Ui.Widgets;
+using Warlander.Deedplanner.Domain;
 using Warlander.Deedplanner.Editing;
 using Warlander.Deedplanner.Persistence;
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 using VContainer.Unity;
-using Warlander.Deedplanner.Domain;
-using Warlander.Deedplanner.Bridges;
 
 namespace Warlander.Deedplanner.Bridges.Widgets
 {
@@ -18,8 +15,7 @@ namespace Warlander.Deedplanner.Bridges.Widgets
         private readonly IDataCatalog _dataCatalog;
         private readonly IMapEditFacade _mapEditFacade;
 
-        private TileCoords _start;
-        private TileCoords _end;
+        private BridgeSpan _span;
         private string _lastMaterial;
         private string _lastType;
         private int _hiddenMaterials;
@@ -44,7 +40,7 @@ namespace Warlander.Deedplanner.Bridges.Widgets
             _view.BecameInactive += OnViewBecameInactive;
             _bridgesUpdater.TileSelectionChanged += OnTileSelectionChanged;
 
-            OnTileSelectionChanged(_bridgesUpdater.FirstClickedTile, _bridgesUpdater.SecondClickedTile);
+            OnTileSelectionChanged(_bridgesUpdater.SelectedSpan);
             RefreshActionVisibility();
         }
 
@@ -59,40 +55,24 @@ namespace Warlander.Deedplanner.Bridges.Widgets
             _bridgesUpdater.TileSelectionChanged -= OnTileSelectionChanged;
         }
 
-        private void OnTileSelectionChanged(TileCoords first, TileCoords second)
+        private void OnTileSelectionChanged(BridgeSpan span)
         {
-            _start = first;
-            _end = second;
-
-            if (first == null || second == null)
+            bool turned = span != null && _span != null && span.First == _span.First && span.Second == _span.Second;
+            _span = span;
+            if (span == null)
             {
                 _view.SetMaterials(new List<BridgeData>());
                 _view.SetTypes(new List<BridgeType>(), false);
                 _view.SetExtraArguments(new List<int>(), false);
                 _view.SetMessage(string.Empty);
-                RefreshActionVisibility();
-                return;
+            }
+            else if (!turned)
+            {
+                IReadOnlyList<BridgeData> materials = BuildMaterials(span.Width);
+                _view.SetMaterials(materials, GetMaterialIndex(materials, _lastMaterial));
             }
 
-            IReadOnlyList<BridgeData> materials = BuildMaterials(first, second);
-            int materialIndex = GetMaterialIndex(materials, _lastMaterial);
-            _view.SetMaterials(materials, materialIndex);
-
-            string error = string.Empty;
-            bool spanValid = ValidateSpan(first, second, out error);
-            if (materials.Count == 0)
-            {
-                _view.SetMessage(BuildMessage("No bridge material supports this width.", false));
-            }
-            else if (!spanValid)
-            {
-                _view.SetMessage(BuildMessage(error));
-            }
-            else
-            {
-                _view.SetMessage(BuildMessage("Select a bridge material and type, then click Place."));
-            }
-
+            RefreshMessage();
             RefreshActionVisibility();
         }
 
@@ -103,13 +83,13 @@ namespace Warlander.Deedplanner.Bridges.Widgets
                 _lastMaterial = material.Name;
             }
 
-            if (_start == null || _end == null)
+            if (_span == null)
             {
                 _view.SetTypes(new List<BridgeType>(), false);
                 return;
             }
 
-            IReadOnlyList<BridgeType> types = BuildTypes(material, _start, _end);
+            IReadOnlyList<BridgeType> types = BuildTypes(material, _span.Length);
             int typeIndex = GetTypeIndex(types, _lastType);
             _view.SetTypes(types, types.Count > 1, typeIndex);
 
@@ -144,15 +124,16 @@ namespace Warlander.Deedplanner.Bridges.Widgets
                 return;
             }
 
-            if (!ValidateSpan(_start, _end, out string error))
+            if (!BridgeSpanValidator.Validate(_mapHandler.Map, _span, out _))
             {
-                _view.SetMessage(error);
+                RefreshMessage();
+                RefreshActionVisibility();
                 return;
             }
 
             int extraArgument = _view.SelectedExtraArgument;
-            string segments = BuildDefaultSegments(_start, _end, material, type.Value);
-            var request = new BridgePlacementRequest(_start, _end, material, type.Value, extraArgument, segments);
+            string segments = BridgeDefaults.GetDefaultSegments(type.Value, material, _span.Length);
+            var request = new BridgePlacementRequest(_span, material, type.Value, extraArgument, segments);
             Bridge bridge = _mapEditFacade.PlaceBridge(request);
             _bridgesUpdater.ClearTileSelection();
             if (bridge != null)
@@ -179,35 +160,38 @@ namespace Warlander.Deedplanner.Bridges.Widgets
 
         private void RefreshMessage()
         {
-            if (_view.SelectedMaterial == null || _view.SelectedType == null)
+            if (_span == null)
             {
                 return;
             }
 
-            string error = string.Empty;
-            bool valid = ValidateSpan(_start, _end, out error);
-            _view.SetMessage(BuildMessage(valid ? "Select a bridge material and type, then click Place." : error));
-        }
-
-        private string BuildMessage(string baseMessage, bool includeHiddenMaterialsHint = true)
-        {
-            if (_start == null || _end == null)
+            string size = $"{_span.Length} long, {_span.Width} wide.";
+            if (_view.SelectedMaterial == null)
             {
-                return baseMessage;
+                _view.SetMessage($"{size} No bridge material supports this width.");
+                return;
             }
 
-            int spanX = Mathf.Abs(_end.X - _start.X);
-            int spanY = Mathf.Abs(_end.Y - _start.Y);
-            int length = Mathf.Max(spanX, spanY) - 1;
-            int width = Mathf.Min(spanX, spanY) + 1;
-            string message = $"Span: {length} long, {width} wide. {baseMessage}";
-
-            if (includeHiddenMaterialsHint && _hiddenMaterials > 0)
+            bool valid = BridgeSpanValidator.Validate(_mapHandler.Map, _span, out string error);
+            string message;
+            if (_span.CanTurn)
             {
-                message += " Some materials are hidden - they cannot span a bridge this wide.";
+                string direction = _span.Vertical ? "North-south" : "East-west";
+                message = $"{direction}, {size}\nClick the center tile to turn the bridge.";
+                if (!valid) message += $"\n{error}";
+            }
+            else
+            {
+                message = $"Span: {size} " + (valid ? "Select a bridge material and type, then click Place." : error);
             }
 
-            return message;
+            if (_hiddenMaterials > 0)
+            {
+                message += _span.CanTurn ? "\nOnly materials that fit are shown."
+                    : " Some materials are hidden - they cannot span a bridge this wide.";
+            }
+
+            _view.SetMessage(message);
         }
 
         private void RefreshActionVisibility()
@@ -221,19 +205,14 @@ namespace Warlander.Deedplanner.Bridges.Widgets
 
             _view.SetCancelButtonVisible(true);
 
-            string error = string.Empty;
-            bool placeVisible = _start != null && _end != null
-                && _view.SelectedMaterial != null
-                && _view.SelectedType != null
-                && ValidateSpan(_start, _end, out error);
+            bool placeVisible = _span != null && _view.SelectedMaterial != null && _view.SelectedType != null
+                && BridgeSpanValidator.Validate(_mapHandler.Map, _span, out _);
             _view.SetPlaceButtonVisible(placeVisible);
         }
 
-        private IReadOnlyList<BridgeData> BuildMaterials(TileCoords start, TileCoords end)
+        private IReadOnlyList<BridgeData> BuildMaterials(int bridgeWidth)
         {
             List<BridgeData> materials = new List<BridgeData>();
-            int bridgeWidth = Mathf.Min(Mathf.Abs(end.X - start.X), Mathf.Abs(end.Y - start.Y)) + 1;
-
             foreach (BridgeData data in _dataCatalog.GetAllBridges())
             {
                 if (data.MaxWidth >= bridgeWidth)
@@ -246,11 +225,9 @@ namespace Warlander.Deedplanner.Bridges.Widgets
             return materials;
         }
 
-        private IReadOnlyList<BridgeType> BuildTypes(BridgeData material, TileCoords start, TileCoords end)
+        private IReadOnlyList<BridgeType> BuildTypes(BridgeData material, int bridgeLength)
         {
             List<BridgeType> types = new List<BridgeType>();
-            int bridgeLength = Mathf.Max(Mathf.Abs(end.X - start.X), Mathf.Abs(end.Y - start.Y)) - 1;
-
             foreach (BridgeType type in Enum.GetValues(typeof(BridgeType)))
             {
                 if (!material.IsTypeAllowed(type))
@@ -303,17 +280,6 @@ namespace Warlander.Deedplanner.Bridges.Widgets
             }
 
             return 0;
-        }
-
-        private bool ValidateSpan(TileCoords start, TileCoords end, out string error)
-        {
-            return BridgeSpanValidator.Validate(_mapHandler.Map, start, end, out error);
-        }
-
-        private string BuildDefaultSegments(TileCoords start, TileCoords end, BridgeData material, BridgeType type)
-        {
-            int bridgeLength = Mathf.Max(Mathf.Abs(end.X - start.X), Mathf.Abs(end.Y - start.Y)) - 1;
-            return BridgeDefaults.GetDefaultSegments(type, material, bridgeLength);
         }
     }
 }

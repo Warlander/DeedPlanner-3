@@ -1,11 +1,53 @@
 using System.Reflection;
 using System.Runtime.Serialization;
 using NUnit.Framework;
+using UnityEngine;
+using Warlander.Deedplanner.Domain;
 
 namespace Warlander.Deedplanner.Bridges.Tests
 {
     public class BridgeGeometryTests
     {
+        [TestCase(4, 7, 6, 9)]
+        [TestCase(4, 9, 6, 7)]
+        [TestCase(6, 7, 4, 9)]
+        [TestCase(6, 9, 4, 7)]
+        public void TurningSquareSpanKeepsThreeLanesAndOrdersLevelsAlongTheNewAxis(int x, int y, int endX, int endY)
+        {
+            var first = new TileCoords(x, y, 1);
+            var second = new TileCoords(endX, endY, 2);
+            var horizontal = new BridgeSpan(first, second);
+            Assert.That(horizontal.IsTurnTile(5, 8), Is.True);
+            Assert.That(horizontal.IsTurnTile(5, 7), Is.False);
+            Assert.That(horizontal.IsTurnTile(x, y), Is.False);
+            Assert.That(horizontal.Vertical, Is.False);
+            Assert.That(horizontal.Start.Level, Is.EqualTo(x < endX ? 1 : 2));
+            Assert.That(horizontal.MinTile, Is.EqualTo(new Vector2Int(5, 7)));
+            Assert.That(horizontal.MaxTile, Is.EqualTo(new Vector2Int(5, 9)));
+
+            var vertical = new BridgeSpan(first, second, true);
+            Assert.That(vertical.Vertical, Is.True);
+            Assert.That(vertical.IsTurnTile(5, 8), Is.True);
+            Assert.That(vertical.Start.Level, Is.EqualTo(y < endY ? 1 : 2));
+            Assert.That(vertical.End.Level, Is.EqualTo(y < endY ? 2 : 1));
+            Assert.That(vertical.MinTile, Is.EqualTo(new Vector2Int(4, 8)));
+            Assert.That(vertical.MaxTile, Is.EqualTo(new Vector2Int(6, 8)));
+            Assert.That(vertical.Width, Is.EqualTo(3));
+            Assert.That(vertical.Length, Is.EqualTo(1));
+        }
+
+        [TestCase(1, 2, true)]
+        [TestCase(2, 1, false)]
+        [TestCase(2, 4, true)]
+        [TestCase(4, 2, false)]
+        [TestCase(1, 1, false)]
+        public void OnlySquareSelectionsWithACenterTileCanTurn(int x, int y, bool vertical)
+        {
+            var span = new BridgeSpan(new TileCoords(0, 0, 0), new TileCoords(x, y, 0), !vertical);
+            Assert.That(span.CanTurn, Is.False);
+            Assert.That(span.Vertical, Is.EqualTo(vertical));
+        }
+
         [TestCase(true, 1, 1)]
         [TestCase(false, 1, 1)]
         [TestCase(true, 1, 2)]

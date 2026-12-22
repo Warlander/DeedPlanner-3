@@ -4,8 +4,7 @@ namespace Warlander.Deedplanner.Bridges
 {
     public readonly struct BridgePlacementRequest
     {
-        public TileCoords Start { get; }
-        public TileCoords End { get; }
+        public BridgeSpan Span { get; }
         public BridgeData Material { get; }
         public BridgeType Type { get; }
         public int AdditionalData { get; }
@@ -13,9 +12,14 @@ namespace Warlander.Deedplanner.Bridges
 
         public BridgePlacementRequest(TileCoords start, TileCoords end, BridgeData material, BridgeType type,
             int additionalData, string segments)
+            : this(new BridgeSpan(start, end), material, type, additionalData, segments)
         {
-            Start = start;
-            End = end;
+        }
+
+        public BridgePlacementRequest(BridgeSpan span, BridgeData material, BridgeType type,
+            int additionalData, string segments)
+        {
+            Span = span;
             Material = material;
             Type = type;
             AdditionalData = additionalData;

@@ -428,6 +428,33 @@ namespace Warlander.Deedplanner.Editing.Tests
             Assert.That(_fixture.Tile.GetDecorations(), Is.Empty);
         }
 
+        [TestCase(0, 0)]
+        [TestCase(1, 57)]
+        [TestCase(-1, 0)]
+        [TestCase(-2, 30)]
+        public void DockPreviewAndPlacedItemRestOnDeck(int level, int height)
+        {
+            Light preview = _fixture.EnableGridSnap();
+            _fixture.TargetFloor(level, true, dockHeight: height);
+            float top = height * 0.1f + 0.25f;
+
+            _fixture.MouseButton(MouseButton.Left);
+            Assert.That(preview.transform.position.y, Is.EqualTo(top).Within(0.0001f));
+            _fixture.ReleaseMouse();
+            Decoration item = _fixture.Tile.GetDecorations().Single();
+            Assert.That(item.Level, Is.EqualTo(level));
+            Assert.That(item.transform.position.y, Is.EqualTo(top).Within(0.0001f));
+        }
+
+        [Test]
+        public void RaisedFloorAboveDockUsesItsOwnHeightForObjects()
+        {
+            _fixture.TargetFloor(0, true, dockHeight: 10);
+            _fixture.TargetFloor(1);
+            Decoration item = _fixture.AddDecoration(1, new Vector2(2, 2));
+            Assert.That(item.transform.position.y, Is.EqualTo(4.25f).Within(0.0001f));
+        }
+
         [TestCase(false, 1)]
         [TestCase(true, 0)]
         public void GridSnap_FloorOrDockPreviewUsesDestinationHeightAndPreservesHitSelection(bool dock, int level)
@@ -945,13 +972,14 @@ namespace Warlander.Deedplanner.Editing.Tests
                 SetRaycast(_overlay);
             }
 
-            public void TargetFloor(int level, bool dock = false, Vector2? position = null)
+            public void TargetFloor(int level, bool dock = false, Vector2? position = null, int dockHeight = 0)
             {
                 var floorData = new FloorData(Data.Model, "Floor", "floor", Array.Empty<string[]>(), false, true, null);
                 if (dock)
                 {
                     var deck = Root("Dock").gameObject.AddComponent<Dock>();
-                    deck.Initialize(Tile, 0, floorData, null, EntityOrientation.Up, anchorLevel: level);
+                    DockRealm realm = level < 0 ? DockRealm.Cave : DockRealm.Surface;
+                    deck.Initialize(Tile, dockHeight, floorData, null, EntityOrientation.Up, realm, anchorLevel: level);
                     Map.AddDock(deck);
                     SetRaycast(deck.GetComponent<BoxCollider>(), position);
                 }

@@ -5,6 +5,6 @@ namespace Warlander.Deedplanner.Bridges
         string Name { get; }
         int[] ExtraArguments { get; }
         BridgeType Type { get; }
-        int CalculateAddedHeight(int currentSegment, int bridgeLength, int startHeight, int endHeight, int extraArgument);
+        int CalculateAddedHeight(int currentSegment, int bridgeLength, float startHeight, float endHeight, int extraArgument);
     }
 }

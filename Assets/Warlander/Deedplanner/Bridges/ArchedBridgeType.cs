@@ -74,7 +74,7 @@ namespace Warlander.Deedplanner.Bridges
         public BridgeType Type => BridgeType.Arched;
         public int[] ExtraArguments { get; } = {5, 10, 15, 20};
         
-        public int CalculateAddedHeight(int currentSegment, int bridgeLength, int startHeight, int endHeight, int extraArgument)
+        public int CalculateAddedHeight(int currentSegment, int bridgeLength, float startHeight, float endHeight, int extraArgument)
         {
             int middleSectionLength = bridgeLength - 2;
             int dataToUse = Mathf.CeilToInt((float)middleSectionLength / 2);

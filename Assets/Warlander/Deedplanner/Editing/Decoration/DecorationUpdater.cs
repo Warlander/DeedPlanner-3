@@ -247,13 +247,8 @@ namespace Warlander.Deedplanner.Editing
                 (_placingDecoration || overlayMesh || groundMesh || caveHit || floorHit || validDock);
             if (_ghostObject && showPreview)
             {
-                DockRealm realm = targetFloor < 0 ? DockRealm.Cave : DockRealm.Surface;
-                Dock targetDock = map.GetDock(placementTile, realm);
-                _position.y = targetDock != null
-                    ? targetDock.Height * 0.1f
-                    : map.GetInterpolatedHeightForLevel(_position.x, _position.z, targetFloor);
-                if (data.Floating) _position.y = Mathf.Max(_position.y, 0);
-                if (placementTile.GetTileContent(targetFloor)) _position.y += 0.25f;
+                _position.y = FreeformEntityData.GetPlacementHeight(placementTile, _position.x, _position.z,
+                    targetFloor, data.Floating);
                 _preview?.Show(_ghostObject);
                 _ghostObject.transform.position = _position;
             }

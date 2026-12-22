@@ -45,10 +45,10 @@ namespace Warlander.Deedplanner.Bridges
             return new Bridge(map, originalBridge, tileShift, _dataCatalog, _outlineCoordinator, _logger);
         }
 
-        public Bridge CreateBridge(Map map, TileCoords start, TileCoords end, BridgeData data,
+        public Bridge CreateBridge(Map map, BridgeSpan span, BridgeData data,
             BridgeType type, int additionalData, string segments)
         {
-            return new Bridge(map, start, end, data, type, additionalData, segments, _dataCatalog, _outlineCoordinator, _logger);
+            return new Bridge(map, span, data, type, additionalData, segments, _dataCatalog, _outlineCoordinator, _logger);
         }
     }
 }

@@ -23,6 +23,8 @@ namespace Warlander.Deedplanner.Domain
 {
     public class Tile : IXmlSerializable
     {
+        internal const float FloorThickness = 2.5f;
+
         private readonly IOutlineCoordinator _outlineCoordinator;
         private readonly IDataCatalog _dataCatalog;
         private readonly ICategoryLogger _logger;
@@ -252,6 +254,20 @@ namespace Warlander.Deedplanner.Domain
         {
             int baseHeight = GetHeightForLevelOnTile(level);
             return level < 0 ? CaveLevel.GetAbsoluteHeight(baseHeight, level) : baseHeight + level * 30;
+        }
+
+        internal float? GetFloorTopHeight(int level)
+        {
+            Dock dock = GetDock(level < 0 ? DockRealm.Cave : DockRealm.Surface);
+            if (dock != null && dock.AnchorLevel == level)
+            {
+                return dock.Height + FloorThickness;
+            }
+            if (GetTileContent(level) is Floor)
+            {
+                return GetAbsoluteHeightForLevelOnTile(level) + FloorThickness;
+            }
+            return null;
         }
 
         public Materials CalculateLevelMaterials(int level, TilePart tilePart)
@@ -1312,7 +1328,7 @@ namespace Warlander.Deedplanner.Domain
                             break;
                         case EntityType.Floorroof:
                             recalculateRoofs = true;
-                            _tile.Map.RefreshDocksForFloorChange(_tile.X, _tile.Y);
+                            _tile.Map.RefreshForFloorChange(_tile, data.IsCave);
                             break;
                     }
                 }
@@ -1373,7 +1389,7 @@ namespace Warlander.Deedplanner.Domain
                     tile.Map.RecalculateRoofs();
                 }
 
-                RefreshDocksForEntityChange();
+                RefreshSupportsForEntityChange();
             }
 
             public void Undo()
@@ -1408,12 +1424,10 @@ namespace Warlander.Deedplanner.Domain
                     tile.Map.RecalculateRoofs();
                 }
 
-                RefreshDocksForEntityChange();
+                RefreshSupportsForEntityChange();
             }
 
-            // Dock brace validity can depend on wall tops and neighbor floors, so any wall/floor
-            // change revalidates bordering docks and any floor change revalidates the neighborhood.
-            private void RefreshDocksForEntityChange()
+            private void RefreshSupportsForEntityChange()
             {
                 switch (data.Type)
                 {
@@ -1426,7 +1440,7 @@ namespace Warlander.Deedplanner.Domain
                         tile.Map.RefreshDocksForWallChange(tile.X, tile.Y, false);
                         break;
                     case EntityType.Floorroof:
-                        tile.Map.RefreshDocksForFloorChange(tile.X, tile.Y);
+                        tile.Map.RefreshForFloorChange(tile, data.IsCave);
                         break;
                 }
             }

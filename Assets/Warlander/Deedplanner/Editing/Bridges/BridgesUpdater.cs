@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using Warlander.Deedplanner.Domain;
+using Warlander.Deedplanner.Domain.Entities.Floors;
+using Warlander.Deedplanner.Docks;
 using Warlander.Deedplanner.Bridges;
 using Warlander.Deedplanner.Rendering.Projectors;
 using Warlander.Deedplanner.Ui.Tooltips;
@@ -42,16 +44,16 @@ namespace Warlander.Deedplanner.Editing
         }
 
         public event Action SelectedBridgeChanged;
-        public event Action<TileCoords, TileCoords> TileSelectionChanged;
+        public event Action<BridgeSpan> TileSelectionChanged;
 
         public Bridge SelectedBridge { get; private set; }
         public TileCoords FirstClickedTile => _firstClickedTile;
-        public TileCoords SecondClickedTile => _secondClickedTile;
+        public TileCoords SecondClickedTile => SelectedSpan?.Second;
+        public BridgeSpan SelectedSpan { get; private set; }
 
         private Bridge _lastFrameHoveredBridge;
         private int _hoveredSegment = -1;
         private TileCoords _firstClickedTile;
-        private TileCoords _secondClickedTile;
 
         private bool _pavingBrushActive;
         private BridgePavementData _pavingBrush;
@@ -63,7 +65,7 @@ namespace Warlander.Deedplanner.Editing
 
         private IMapProjector _firstTileProjector;
         private IMapProjector _secondTileProjector;
-        private readonly List<IMapProjector> _spanProjectors = new List<IMapProjector>();
+        private IMapProjector _spanProjector;
         private Map _subscribedMap;
 
         public void Initialize()
@@ -152,11 +154,7 @@ namespace Warlander.Deedplanner.Editing
                     OnBridgeClicked(bridge);
                     if (bridge == null)
                     {
-                        int x = Mathf.FloorToInt(raycast.point.x / 4f);
-                        int y = Mathf.FloorToInt(raycast.point.z / 4f);
-                        int floor = ResolveLevel(raycast.point, x, y);
-
-                        OnMapClicked(x, y, floor);
+                        OnMapClicked(ResolveEndpoint(raycast));
                     }
                 }
             }
@@ -177,6 +175,25 @@ namespace Warlander.Deedplanner.Editing
             }
         }
 
+        private TileCoords ResolveEndpoint(RaycastHit hit)
+        {
+            Dock dock = hit.transform.GetComponent<Dock>();
+            if (dock != null && dock.Tile != null && dock.Tile.GetDock(dock.Realm) == dock)
+            {
+                return new TileCoords(dock.Tile.X, dock.Tile.Y, dock.AnchorLevel);
+            }
+
+            Floor floor = hit.transform.GetComponent<Floor>();
+            if (floor != null && floor.Tile != null && floor.Valid)
+            {
+                return new TileCoords(floor.Tile.X, floor.Tile.Y, floor.Level);
+            }
+
+            int x = Mathf.FloorToInt(hit.point.x / 4f);
+            int y = Mathf.FloorToInt(hit.point.z / 4f);
+            return new TileCoords(x, y, ResolveLevel(hit.point, x, y));
+        }
+
         private int ResolveLevel(Vector3 point, int x, int y)
         {
             int cameraLevel = _cameraCoordinator.Current.Level;
@@ -191,7 +208,6 @@ namespace Warlander.Deedplanner.Editing
                 return cameraLevel;
             }
 
-            // Inverse of Bridge.GetAbsoluteHeight: 3 world units per building level, 0.3 world units floor offset.
             float surfaceHeight = map.GetInterpolatedHeight(point.x, point.z);
             int derivedLevel = Mathf.RoundToInt((point.y - surfaceHeight - 0.3f) / 3f);
 
@@ -203,6 +219,12 @@ namespace Warlander.Deedplanner.Editing
             int x = Mathf.FloorToInt(raycast.point.x / 4f);
             int y = Mathf.FloorToInt(raycast.point.z / 4f);
 
+            if (SelectedSpan?.IsTurnTile(x, y) == true)
+            {
+                _tooltipHandler.ShowTooltipText("Click to turn the bridge");
+                return;
+            }
+
             TileCoords endpoint = null;
             string label = null;
             if (_firstClickedTile != null && _firstClickedTile.X == x && _firstClickedTile.Y == y)
@@ -210,9 +232,9 @@ namespace Warlander.Deedplanner.Editing
                 endpoint = _firstClickedTile;
                 label = "Bridge start";
             }
-            else if (_secondClickedTile != null && _secondClickedTile.X == x && _secondClickedTile.Y == y)
+            else if (SecondClickedTile != null && SecondClickedTile.X == x && SecondClickedTile.Y == y)
             {
-                endpoint = _secondClickedTile;
+                endpoint = SecondClickedTile;
                 label = "Bridge end";
             }
 
@@ -450,11 +472,7 @@ namespace Warlander.Deedplanner.Editing
             SelectedBridge.EnableHighlighting(OutlineType.Positive);
             SelectedBridge.Rebuilt += OnSelectedBridgeRebuilt;
 
-            _firstClickedTile = null;
-            _secondClickedTile = null;
-
-            ClearProjectors();
-            RefreshUIState();
+            ClearTileSelection();
 
             if (bridgeChanged)
             {
@@ -500,32 +518,32 @@ namespace Warlander.Deedplanner.Editing
             }
         }
 
-        private void OnMapClicked(int x, int y, int floor)
+        private void OnMapClicked(TileCoords tile)
         {
-            if (_firstClickedTile != null && _firstClickedTile.X == x && _firstClickedTile.Y == y)
+            if (SelectedSpan?.IsTurnTile(tile.X, tile.Y) == true)
             {
-                _firstClickedTile = _secondClickedTile;
-                _secondClickedTile = null;
+                SelectedSpan = new BridgeSpan(_firstClickedTile, SecondClickedTile, !SelectedSpan.Vertical);
             }
-            else if (_secondClickedTile != null && _secondClickedTile.X == x && _secondClickedTile.Y == y)
+            else if (_firstClickedTile != null && _firstClickedTile.X == tile.X && _firstClickedTile.Y == tile.Y)
             {
-                _secondClickedTile = null;
+                _firstClickedTile = SecondClickedTile;
+                SelectedSpan = null;
             }
-            else if (_firstClickedTile != null && _secondClickedTile != null)
+            else if (SecondClickedTile != null && SecondClickedTile.X == tile.X && SecondClickedTile.Y == tile.Y)
             {
-                _firstClickedTile = new TileCoords(x, y, floor);
-                _secondClickedTile = null;
+                SelectedSpan = null;
             }
-            else if (_firstClickedTile != null)
+            else if (_firstClickedTile != null && SelectedSpan == null)
             {
-                _secondClickedTile = new TileCoords(x, y, floor);
+                SelectedSpan = new BridgeSpan(_firstClickedTile, tile);
             }
             else
             {
-                _firstClickedTile = new TileCoords(x, y, floor);
+                _firstClickedTile = tile;
+                SelectedSpan = null;
             }
 
-            TileSelectionChanged?.Invoke(_firstClickedTile, _secondClickedTile);
+            TileSelectionChanged?.Invoke(SelectedSpan);
             RefreshProjectors();
             RefreshUIState();
         }
@@ -533,8 +551,8 @@ namespace Warlander.Deedplanner.Editing
         public void ClearTileSelection()
         {
             _firstClickedTile = null;
-            _secondClickedTile = null;
-            TileSelectionChanged?.Invoke(null, null);
+            SelectedSpan = null;
+            TileSelectionChanged?.Invoke(null);
             ClearProjectors();
             RefreshUIState();
         }
@@ -571,134 +589,30 @@ namespace Warlander.Deedplanner.Editing
                 ReleaseProjector(ref _firstTileProjector);
             }
 
-            if (_secondClickedTile != null)
-            {
-                if (_secondTileProjector == null)
-                {
-                    _secondTileProjector = _mapProjectorFacade.RequestProjector(ProjectorColor.Red);
-                }
-
-                _secondTileProjector.ProjectTile(new Vector2Int(_secondClickedTile.X, _secondClickedTile.Y));
-            }
-            else
+            if (SelectedSpan == null)
             {
                 ReleaseProjector(ref _secondTileProjector);
-            }
-
-            foreach (IMapProjector spanProjector in _spanProjectors)
-            {
-                _mapProjectorFacade.FreeProjector(spanProjector);
-            }
-
-            _spanProjectors.Clear();
-
-            if (_firstClickedTile == null || _secondClickedTile == null)
-            {
+                ReleaseProjector(ref _spanProjector);
                 return;
             }
 
-            int minX = Mathf.Min(_firstClickedTile.X, _secondClickedTile.X);
-            int maxX = Mathf.Max(_firstClickedTile.X, _secondClickedTile.X);
-            int minY = Mathf.Min(_firstClickedTile.Y, _secondClickedTile.Y);
-            int maxY = Mathf.Max(_firstClickedTile.Y, _secondClickedTile.Y);
-
-            bool vertical;
-            if (_firstClickedTile.X == _secondClickedTile.X)
+            _secondTileProjector ??= _mapProjectorFacade.RequestProjector(ProjectorColor.Red);
+            _secondTileProjector.ProjectTile(new Vector2Int(SecondClickedTile.X, SecondClickedTile.Y));
+            if (SelectedSpan.Length < 1)
             {
-                vertical = true;
-            }
-            else if (_firstClickedTile.Y == _secondClickedTile.Y)
-            {
-                vertical = false;
-            }
-            else
-            {
-                vertical = Mathf.Abs(maxY - minY) > Mathf.Abs(maxX - minX);
+                ReleaseProjector(ref _spanProjector);
+                return;
             }
 
-            if (vertical)
-            {
-                for (int x = minX; x <= maxX; x++)
-                {
-                    int startY = minY;
-                    int endY = maxY;
-
-                    if (_firstClickedTile.X == x && _firstClickedTile.Y == minY)
-                    {
-                        startY++;
-                    }
-                    else if (_firstClickedTile.X == x && _firstClickedTile.Y == maxY)
-                    {
-                        endY--;
-                    }
-
-                    if (_secondClickedTile.X == x && _secondClickedTile.Y == minY)
-                    {
-                        startY++;
-                    }
-                    else if (_secondClickedTile.X == x && _secondClickedTile.Y == maxY)
-                    {
-                        endY--;
-                    }
-
-                    if (startY > endY)
-                    {
-                        continue;
-                    }
-
-                    IMapProjector projector = _mapProjectorFacade.RequestProjector(ProjectorColor.Yellow);
-                    projector.ProjectArea(new Vector2Int(x, startY), new Vector2Int(x, endY));
-                    _spanProjectors.Add(projector);
-                }
-            }
-            else
-            {
-                for (int y = minY; y <= maxY; y++)
-                {
-                    int startX = minX;
-                    int endX = maxX;
-
-                    if (_firstClickedTile.Y == y && _firstClickedTile.X == minX)
-                    {
-                        startX++;
-                    }
-                    else if (_firstClickedTile.Y == y && _firstClickedTile.X == maxX)
-                    {
-                        endX--;
-                    }
-
-                    if (_secondClickedTile.Y == y && _secondClickedTile.X == minX)
-                    {
-                        startX++;
-                    }
-                    else if (_secondClickedTile.Y == y && _secondClickedTile.X == maxX)
-                    {
-                        endX--;
-                    }
-
-                    if (startX > endX)
-                    {
-                        continue;
-                    }
-
-                    IMapProjector projector = _mapProjectorFacade.RequestProjector(ProjectorColor.Yellow);
-                    projector.ProjectArea(new Vector2Int(startX, y), new Vector2Int(endX, y));
-                    _spanProjectors.Add(projector);
-                }
-            }
+            _spanProjector ??= _mapProjectorFacade.RequestProjector(ProjectorColor.Yellow);
+            _spanProjector.ProjectArea(SelectedSpan.MinTile, SelectedSpan.MaxTile);
         }
 
         private void ClearProjectors()
         {
             ReleaseProjector(ref _firstTileProjector);
             ReleaseProjector(ref _secondTileProjector);
-
-            foreach (IMapProjector spanProjector in _spanProjectors)
-            {
-                _mapProjectorFacade.FreeProjector(spanProjector);
-            }
-
-            _spanProjectors.Clear();
+            ReleaseProjector(ref _spanProjector);
         }
 
         private void ReleaseProjector(ref IMapProjector projector)
@@ -714,7 +628,7 @@ namespace Warlander.Deedplanner.Editing
 
         private void RefreshUIState()
         {
-            if (_firstClickedTile != null && _secondClickedTile != null)
+            if (SelectedSpan != null)
             {
                 _bridgeTabSwapper.SwapToTab(BridgeTab.TwoTilesSelected);
             }

@@ -1,7 +1,6 @@
 ﻿using System.Globalization;
 using System.Xml;
 using UnityEngine;
-using Warlander.Deedplanner.Docks;
 
 namespace Warlander.Deedplanner.Domain
 {
@@ -22,22 +21,22 @@ namespace Warlander.Deedplanner.Domain
         {
             float x = tile.X * 4 + X;
             float z = tile.Y * 4 + Y;
-            DockRealm realm = Level < 0 ? DockRealm.Cave : DockRealm.Surface;
-            Dock dock = tile.Map.GetDock(tile, realm);
-            float interpolatedHeight = dock != null
-                ? dock.Height * 0.1f
-                : tile.Map.GetInterpolatedHeightForLevel(x, z, Level);
-            if (FloatOnWater)
+            float height = GetPlacementHeight(tile, x, z, Level, FloatOnWater);
+            targetTransform.localPosition = new Vector3(x, height, z);
+        }
+
+        internal static float GetPlacementHeight(Tile tile, float x, float z, int level, bool floatOnWater)
+        {
+            float? top = tile.GetFloorTopHeight(level);
+            if (top.HasValue)
             {
-                interpolatedHeight = Mathf.Max(interpolatedHeight, 0);
+                float height = top.Value * 0.1f;
+                return floatOnWater ? Mathf.Max(height, 0) : height;
             }
-            const float floorHeight = 0.25f;
-            bool containsFloor = tile.GetTileContent(Level);
-            if (containsFloor)
-            {
-                interpolatedHeight += floorHeight;
-            }
-            targetTransform.localPosition = new Vector3(x, interpolatedHeight, z);
+
+            float terrain = tile.Map.GetInterpolatedHeightForLevel(x, z, level);
+            if (floatOnWater) terrain = Mathf.Max(terrain, 0);
+            return tile.GetTileContent(level) ? terrain + Tile.FloorThickness * 0.1f : terrain;
         }
 
         public override void Serialize(XmlDocument document, XmlElement localRoot)

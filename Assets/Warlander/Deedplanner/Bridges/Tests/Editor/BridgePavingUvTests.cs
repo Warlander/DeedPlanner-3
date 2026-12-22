@@ -15,7 +15,9 @@ namespace Warlander.Deedplanner.Bridges.Tests
         [TestCase(EntityOrientation.Up, 8)]
         [TestCase(EntityOrientation.Left, 8)]
         [TestCase(EntityOrientation.Right, 8)]
-        public void PavingKeepsTextureAndTangentDirectionWhenModelFacingChanges(EntityOrientation facing, int skew)
+        [TestCase(EntityOrientation.Left, 2.5f)]
+        [TestCase(EntityOrientation.Right, -2.5f)]
+        public void PavingKeepsTextureAndTangentDirectionWhenModelFacingChanges(EntityOrientation facing, float skew)
         {
             var root = new GameObject("Paving UV test");
             BridgePart part = root.AddComponent<BridgePart>();
@@ -36,6 +38,7 @@ namespace Warlander.Deedplanner.Bridges.Tests
                 mesh = overlay.GetComponent<MeshFilter>().sharedMesh;
 
                 Vector3[] vertices = mesh.vertices;
+                Assert.That(vertices[2].y - vertices[0].y, Is.EqualTo(skew * 0.1f).Within(0.00001f));
                 Vector2[] uv = mesh.uv;
                 Vector4[] tangents = mesh.tangents;
                 Assert.That(tangents.Length, Is.EqualTo(vertices.Length));

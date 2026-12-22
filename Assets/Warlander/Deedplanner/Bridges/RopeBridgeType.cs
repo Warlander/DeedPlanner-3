@@ -10,7 +10,7 @@ namespace Warlander.Deedplanner.Bridges
         public BridgeType Type => BridgeType.Rope;
         public int[] ExtraArguments { get; } = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
 
-        public int CalculateAddedHeight(int currentSegment, int bridgeLength, int startHeight, int endHeight, int extraArgument)
+        public int CalculateAddedHeight(int currentSegment, int bridgeLength, float startHeight, float endHeight, int extraArgument)
         {
             // no sag at start and end of the bridge
             if (currentSegment == 0 || currentSegment == bridgeLength - 1)
