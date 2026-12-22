@@ -982,6 +982,51 @@
 
 
 
+	<palettes>
+		<palette id="wood" label="Wood">
+			<choice id="apple" name="Apple" swatch="A66E32" r="1.1" g="0.99" b="0.67"/>
+			<choice id="birch" name="Birch" swatch="B58A62" r="1.2" g="1.24" b="1.3"/>
+			<choice id="cedar" name="Cedar" swatch="B97F4B" r="1.228" g="1.141" b="1.005"/>
+			<choice id="cherry" name="Cherry" swatch="BD6F4D" r="1.25" g="1.0" b="1.02"/>
+			<choice id="chestnut" name="Chestnut" swatch="925E44" r="0.97" g="0.85" b="0.9"/>
+			<choice id="fir" name="Fir" swatch="CF956B" r="1.37" g="1.34" b="1.43"/>
+			<choice id="lemon" name="Lemon" swatch="BB7342" r="1.24" g="1.04" b="0.876"/>
+			<choice id="linden" name="Linden" swatch="A8804D" r="1.11" g="1.15" b="1.03"/>
+			<choice id="maple" name="Maple" swatch="AE7941" r="1.15" g="1.09" b="0.87"/>
+			<choice id="oak" name="Oak" swatch="745333" r="0.77" g="0.75" b="0.68"/>
+			<choice id="olive" name="Olive" swatch="D38F4D" r="1.4" g="1.29" b="1.03"/>
+			<choice id="orange" name="Orange" swatch="D97F49" r="1.44" g="1.14" b="0.976"/>
+			<choice id="pine" name="Pine" swatch="E3AA76" r="1.5" g="1.53" b="1.57"/>
+			<choice id="walnut" name="Walnut" swatch="6A4835" r="0.7" g="0.65" b="0.7"/>
+			<choice id="willow" name="Willow" swatch="978060" r="1.0" g="1.15" b="1.28"/>
+			<choice id="coral" name="Coral" swatch="2D251C" r="0.3" g="0.33" b="0.37"/>
+			<choice id="desolate" name="Desolate" swatch="441D0E" r="0.45" g="0.26" b="0.18"/>
+			<choice id="frond" name="Frond" swatch="332826" r="0.34" g="0.36" b="0.51"/>
+			<choice id="rock" name="Rock" swatch="302014" r="0.32" g="0.29" b="0.27"/>
+			<choice id="spike" name="Spiky" swatch="3C2B16" r="0.4" g="0.39" b="0.29"/>
+			<choice id="tulip" name="Tulip" swatch="382B31" r="0.37" g="0.39" b="0.65"/>
+		</palette>
+		<palette id="metal" label="Metal">
+			<choice id="iron" name="Iron" swatch="A2A3A5" r="1" g="1" b="1"/>
+			<choice id="brass" name="Brass" swatch="85705B" r="0.823" g="0.69" b="0.553"/>
+			<choice id="bronze" name="Bronze" swatch="5F3F23" r="0.588" g="0.384" b="0.215"/>
+			<choice id="copper" name="Copper" swatch="754924" r="0.72" g="0.45" b="0.218"/>
+			<choice id="electrum" name="Electrum" swatch="908D46" r="0.886" g="0.862" b="0.425"/>
+			<choice id="gold" name="Gold" swatch="9D7622" r="0.968" g="0.721" b="0.208"/>
+			<choice id="lead" name="Lead" swatch="535861" r="0.51" g="0.54" b="0.59"/>
+			<choice id="silver" name="Silver" swatch="6E7B80" r="0.68" g="0.756" b="0.776"/>
+			<choice id="steel" name="Steel" swatch="5C626B" r="0.57" g="0.6" b="0.65"/>
+			<choice id="tin" name="Tin" swatch="6E6C63" r="0.68" g="0.66" b="0.6"/>
+			<choice id="zinc" name="Zinc" swatch="938E7F" r="0.91" g="0.87" b="0.77"/>
+			<choice id="adamantine" name="Adamantine" swatch="596D8E" r="0.55" g="0.67" b="0.86"/>
+			<choice id="glimmersteel" name="Glimmersteel" swatch="8B8661" r="0.86" g="0.82" b="0.59"/>
+			<choice id="seryll" name="Seryll" swatch="691C0A" r="0.65" g="0.17" b="0.06"/>
+			<choice id="empyrean" name="Empyrean" swatch="3C414F" r="0.37" g="0.4" b="0.48"/>
+		</palette>
+		<palette id="marble" label="Material">
+			<choice id="marble" name="Marble" swatch="E8E5DB" r="1" g="1" b="1"/>
+		</palette>
+	</palettes>
 	<walls>
 		<wall name="Wooden wall" shortname="wWall" scale="4" type="house">
 			<model location="Walls/Wooden_Wall.wom">
@@ -6383,60 +6428,82 @@
 	<objects>
 		<object name="Small bucket" shortname="sBucket" type="normal">
 			<model location="Objects/bucket.wom">
-				<tex location="Objects/barrels.dds" normal="Objects/barrels_n.dds"/>
+				<override mesh="BucketMesh" texture="Objects/Kitchen/Barrel/barrels.dds" normal="Objects/barrels_n.dds"/>
 			</model>
-			<materials>
-				Planks = 5,
-				Small nails = 1
+			<finish palette="wood" primary="Dye" primaryGrams="128">
+				<surface mesh="BucketMesh" mask="Objects/Dye/barrels_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Small nails = 1,
+				Planks = 5
 			</materials>
 			<category>Containers/Barrels</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Small barrel" shortname="sBarrel" type="normal">
 			<model location="Objects/barrel-small.wom">
-				<tex location="Objects/barrels.dds" normal="Objects/barrels_n.dds"/>
+				<override mesh="Barrel_smallMesh" texture="Objects/Kitchen/Barrel/barrels.dds" normal="Objects/barrels_n.dds"/>
 			</model>
-			<materials>
-				Planks = 5,
-				Small nails = 1
+			<finish palette="wood" primary="Dye" primaryGrams="312">
+				<surface mesh="Barrel_smallMesh" mask="Objects/Dye/barrels_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Small nails = 1,
+				Planks = 5
 			</materials>
 			<category>Containers/Barrels</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Large barrel" shortname="lBarrel" type="normal">
 			<model location="Objects/barrel-large.wom">
-				<tex location="Objects/barrels.dds" normal="Objects/barrels_n.dds"/>
+				<override mesh="default1Mesh" texture="Objects/Kitchen/Barrel/barrels.dds" normal="Objects/barrels_n.dds"/>
 			</model>
-			<materials>
-				Planks = 5,
-				Iron ribbons = 2
+			<finish palette="wood" primary="Dye" primaryGrams="1000">
+				<surface mesh="default1Mesh" mask="Objects/Dye/barrels_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Iron ribbons = 2,
+				Planks = 5
 			</materials>
 			<category>Containers/Barrels</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Huge tub" shortname="hTub" type="normal">
 			<model location="Objects/barrel-huge.wom">
-				<tex location="Objects/barrels.dds" normal="Objects/barrels_n.dds"/>
+				<override mesh="Barrel_hugeMesh" texture="Objects/Kitchen/Barrel/barrels.dds" normal="Objects/barrels_n.dds"/>
 			</model>
-			<materials>
-				Planks = 25,
-				Iron ribbons = 4
+			<finish palette="wood" primary="Dye" primaryGrams="4200">
+				<surface mesh="Barrel_hugeMesh" mask="Objects/Dye/barrels_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Iron ribbons = 4,
+				Planks = 25
 			</materials>
 			<category>Containers/Barrels</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Huge oil barrel" shortname="hBarrel" type="normal">
-			<model location="Objects/oiltub.wom"/>
-			<materials>
-				Planks = 25,
-				Iron ribbons = 4
+			<model location="Objects/oiltub.wom">
+				<override mesh="oilTub_meshMesh" texture="Objects/Dye/olitub.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="4200">
+				<surface mesh="oilTub_meshMesh" mask="Objects/Dye/olitub_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Iron ribbons = 4,
+				Planks = 25
 			</materials>
 			<category>Containers/Barrels</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Small wine barrel" shortname="wBarrel" type="normal">
-			<model location="Objects/winebarrel.wom"/>
-			<materials>
+			<model location="Objects/winebarrel.wom">
+				<override mesh="winebarrelMesh" texture="Objects/Dye/winebarrel.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="312">
+				<surface mesh="winebarrelMesh" mask="Objects/Dye/winebarrel_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
 				Planks = 5,
 				Iron ribbons = 1
@@ -6447,9 +6514,12 @@
 
 		<object name="Small barrel rack (empty)" shortname="barRackE" type="normal">
 			<model location="Objects/barrelRackEmpty.wom">
-				<tex location="Objects/barrels.dds" normal="Objects/barrels_n.dds"/>
+				<override mesh="RackEmptyMesh" texture="Objects/Kitchen/Barrel/barrels.dds" normal="Objects/barrels_n.dds"/>
 			</model>
-			<materials>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="RackEmptyMesh" mask="Objects/Dye/barrels_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 1,
 				Wooden beams = 2
 			</materials>
@@ -6458,9 +6528,12 @@
 		</object>
 		<object name="Small barrel rack" shortname="barRack" type="normal">
 			<model location="Objects/barrelRack.wom">
-				<tex location="Objects/barrels.dds" normal="Objects/barrels_n.dds"/>
+				<override mesh="barrelRackMesh" texture="Objects/Kitchen/Barrel/barrels.dds" normal="Objects/barrels_n.dds"/>
 			</model>
-			<materials>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="barrelRackMesh" mask="Objects/Dye/barrels_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 1,
 				Wooden beams = 2
 			</materials>
@@ -6468,8 +6541,13 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Wine barrel rack (empty)" shortname="wineRackE" type="normal">
-			<model location="Objects/wineRackEmpty.wom"/>
-			<materials>
+			<model location="Objects/wineRackEmpty.wom">
+				<override mesh="winebarrelEmptyMesh" texture="Objects/Dye/winebarrel.dds"/>
+			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="winebarrelEmptyMesh" mask="Objects/Dye/winebarrel_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 1,
 				Wooden beams = 2
 			</materials>
@@ -6477,8 +6555,13 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Wine barrel rack" shortname="wineRack" type="normal">
-			<model location="Objects/wineRack.wom"/>
-			<materials>
+			<model location="Objects/wineRack.wom">
+				<override mesh="winebarrelMesh" texture="Objects/Dye/winebarrel.dds"/>
+			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="winebarrelMesh" mask="Objects/Dye/winebarrel_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 1,
 				Wooden beams = 2
 			</materials>
@@ -6487,7 +6570,10 @@
 		</object>
 		<object name="Amphora rack" shortname="aRack" type="normal">
 			<model location="Objects/shelfAmphora.wom"/>
-			<materials>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="aShelfMesh" mask="Objects/Dye/shelfPlanter_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 1,
 				Wooden beams = 1,
 				Planks = 4
@@ -6496,8 +6582,13 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Planter rack" shortname="pRack" type="normal">
-			<model location="Objects/shelfPlanter.wom"/>
-			<materials>
+			<model location="Objects/shelfPlanter.wom">
+				<tex location="Objects/shelfPlanter.dds" alphaCutoff="0.7"/>
+			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="pShelfMesh" mask="Objects/Dye/shelfPlanter_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 1,
 				Wooden beams = 1,
 				Planks = 4
@@ -6508,40 +6599,57 @@
 		</object>
 		<object name="Empty shelf" shortname="eShelf" type="normal">
 			<model location="Objects/Furniture/shelfEmpty.wom"/>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="shelfMesh" mask="Objects/Dye/shelfPlanter_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Large nails = 1,
+				Wooden beams = 1,
+				Planks = 4
+			</materials>
 			<category>Containers/Racks and Stands</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Armour stand (empty)" shortname="arStandE" type="normal">
 			<model location="Objects/armorStand01.wom">
-				<tex location="Objects/armourStand01.png" normal="Objects/armourStand01_n.dds"/>
+				<override mesh="armorStand_meshMesh" texture="Objects/Dye/armourStand01.dds" normal="Objects/armourStand01_n.dds"/>
 			</model>
-			<materials>
-				Planks = 13,
-				Shafts = 6,
+			<finish palette="wood">
+				<surface mesh="armorStand_meshMesh" mask="Objects/Dye/armourStand_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
-				Pegs = 7
+				Planks = 13,
+				Pegs = 7,
+				Shafts = 6
 			</materials>
 			<category>Containers/Racks and Stands</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Armour stand (full)" shortname="arStandF" type="normal">
 			<model location="Objects/armorStand01Filled.wom">
-				<tex location="Objects/armourStand01.png" normal="Objects/armourStand01_n.dds"/>
+				<override mesh="armorStand_filledMesh" texture="Objects/Dye/armourStand01.dds" normal="Objects/armourStand01_n.dds"/>
 			</model>
-			<materials>
-				Planks = 13,
-				Shafts = 6,
+			<finish palette="wood">
+				<surface mesh="armorStand_filledMesh" mask="Objects/Dye/armourStand_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
-				Pegs = 7
+				Planks = 13,
+				Pegs = 7,
+				Shafts = 6
 			</materials>
 			<category>Containers/Racks and Stands</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Bow rack (empty)" shortname="bRackE" type="normal">
 			<model location="Objects/bowrack_empty.wom"/>
-			<materials>
-				Planks = 10,
+			<finish palette="wood">
+				<surface mesh="bowRack_meshMesh" mask="Objects/Dye/bowrack_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
+				Planks = 10,
 				Pegs = 7
 			</materials>
 			<category>Containers/Racks and Stands</category>
@@ -6549,61 +6657,87 @@
 		</object>
 		<object name="Bow rack (full)" shortname="bRackF" type="normal">
 			<model location="Objects/bowrack_filled.wom"/>
-			<materials>
-				Planks = 10,
+			<finish palette="wood">
+				<surface mesh="bowRack_bows_meshMesh" mask="Objects/Dye/bowrack_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
+				Planks = 10,
 				Pegs = 7
 			</materials>
 			<category>Containers/Racks and Stands</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Weapons rack (empty)" shortname="wRackE" type="normal">
-			<model location="Objects/rack_empty.wom"/>
-			<materials>
-				Planks = 10,
+			<model location="Objects/Dye/rack_empty.wom">
+				<tex location="Objects/Dye/rack.dds" normal="Objects/Dye/rack_n.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="Rack_emptyMesh" mask="Objects/Dye/weaponrack_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
+				Planks = 10,
 				Pegs = 7
 			</materials>
 			<category>Containers/Racks and Stands</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Weapons rack (full)" shortname="wRackF" type="normal">
-			<model location="Objects/rack_full.wom">
-				<tex location="Objects/swords.dds" normal="Objects/swords_n.dds"/>
+			<model location="Objects/Dye/rack_full.wom">
+				<tex location="Objects/Dye/rack.dds" normal="Objects/Dye/rack_n.dds"/>
 			</model>
-			<materials>
-				Planks = 10,
+			<finish palette="wood">
+				<surface mesh="Rack_fullMesh" mask="Objects/Dye/weaponrack_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
+				Planks = 10,
 				Pegs = 7
 			</materials>
 			<category>Containers/Racks and Stands</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Polearms rack (empty)" shortname="pRackE" type="normal">
-			<model location="Objects/spearrackempty.wom"/>
-			<materials>
-				Planks = 10,
+			<model location="Objects/polearmsRack_Empty.wom">
+				<tex location="Objects/polearmsRack.dds" normal="Objects/polearmsRack_n.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="polearmsRack_EmptyMesh" mask="Objects/Dye/polearmsRack_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
+				Planks = 10,
 				Pegs = 7
 			</materials>
 			<category>Containers/Racks and Stands</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Polearms rack (full)" shortname="pRackF" type="normal">
-			<model location="Objects/spearrackfull.wom"/>
-			<materials>
-				Planks = 10,
+			<model location="Objects/polearmsRack_Full.wom">
+				<tex location="Objects/polearmsRack.dds" normal="Objects/polearmsRack_n.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="polearmsRack_FullMesh" mask="Objects/Dye/polearmsRack_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
+				Planks = 10,
 				Pegs = 7
 			</materials>
 			<category>Containers/Racks and Stands</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Fishing rod rack (empty)" shortname="fRackE" type="normal">
-			<model location="Objects/spearrackempty.wom"/>
-			<materials>
-				Planks = 10,
+			<model location="Objects/polearmsRack_Empty.wom">
+				<tex location="Objects/polearmsRack.dds" normal="Objects/polearmsRack_n.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="polearmsRack_EmptyMesh" mask="Objects/Dye/polearmsRack_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
+				Planks = 10,
 				Pegs = 7
 			</materials>
 			<category>Containers/Racks and Stands</category>
@@ -6613,9 +6747,12 @@
 			<model location="Objects/rodRack_Full.wom">
 				<tex location="Objects/polearmsRack.dds" normal="Objects/polearmsRack_n.dds"/>
 			</model>
-			<materials>
-				Planks = 10,
+			<finish palette="wood">
+				<surface mesh="RackMesh" mask="Objects/Dye/polearmsRack_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
+				Planks = 10,
 				Pegs = 7
 			</materials>
 			<category>Containers/Racks and Stands</category>
@@ -6623,21 +6760,29 @@
 		</object>
 
 		<object name="Coffer" shortname="coffer" type="normal">
-			<model location="Objects/Coffer.wom"/>
-			<materials>
-				Planks = 6,
-				Small nails = 3
+			<model location="Objects/Coffer.wom">
+				<override mesh="CofferMesh" texture="Objects/Dye/coffer.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="CofferMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
+				Small nails = 3,
+				Planks = 6
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Large chest" shortname="lChest" type="normal">
 			<model location="Objects/LargeChest_main.wom">
-				<tex location="Objects/chests.jpg" normal="Objects/chests_n.dds"/>
+				<override mesh="LargeChestMesh" texture="Objects/Dye/chests.dds" normal="Objects/chests_n.dds"/>
 			</model>
-			<materials>
-				Planks = 5,
+			<finish palette="wood" primary="Dye" primaryGrams="1400">
+				<surface mesh="LargeChestMesh" mask="Objects/Dye/chest_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Iron ribbons = 3,
+				Planks = 5,
 				Small nails = 1
 			</materials>
 			<category>Containers</category>
@@ -6645,11 +6790,14 @@
 		</object>
 		<object name="Small chest" shortname="sChest" type="normal">
 			<model location="Objects/SmallChest_main.wom">
-				<tex location="Objects/chests.jpg" normal="Objects/chests_n.dds"/>
+				<override mesh="SmallchestMesh" texture="Objects/Dye/chests.dds" normal="Objects/chests_n.dds"/>
 			</model>
-			<materials>
-				Planks = 4,
-				Small nails = 1
+			<finish palette="wood" primary="Dye" primaryGrams="312">
+				<surface mesh="SmallchestMesh" mask="Objects/Dye/chest_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Small nails = 1,
+				Planks = 4
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
@@ -6662,22 +6810,50 @@
 		</object>
 		<object name="Crate rack, empty" shortname="crateRackE" type="normal">
 			<model location="Objects/Crates/crateRack_empty.wom"/>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="ShelfMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
+				Large nails = 1,
+				Wooden beams = 2,
+				Planks = 6
+			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Crate rack, full" shortname="crateRackF" type="normal">
 			<model location="Objects/Crates/crateRack_full.wom"/>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="ShelfMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
+				Large nails = 1,
+				Wooden beams = 2,
+				Planks = 6
+			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Huge crate" shortname="hCrate" type="normal">
 			<model location="Objects/Crates/crateHuge.wom"/>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="crateHugeMesh" mask="Objects/Dye/crate_m.dds"/>
+			</finish>
+			<materials for="*">
+				Large nails = 1,
+				Wooden beams = 2
+			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Large crate" shortname="lCrate" type="normal">
-			<model location="Objects/Crates/crateLarge.wom"/>
-			<materials>
+			<model location="Objects/Crates/crateLarge.wom">
+				<override mesh="crateLargeMesh" texture="Objects/Crates/crate.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="2500">
+				<surface mesh="crateLargeMesh" mask="Objects/Dye/crate_m.dds"/>
+			</finish>
+			<materials for="*">
 				Planks = 16,
 				Large nails = 1
 			</materials>
@@ -6685,8 +6861,13 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Small crate" shortname="sCrate" type="normal">
-			<model location="Objects/Crates/crateSmall.wom"/>
-			<materials>
+			<model location="Objects/Crates/crateSmall.wom">
+				<override mesh="crateSmallMesh" texture="Objects/Crates/crate.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="1500">
+				<surface mesh="crateSmallMesh" mask="Objects/Dye/crate_m.dds"/>
+			</finish>
+			<materials for="*">
 				Planks = 11,
 				Large nails = 1
 			</materials>
@@ -6695,10 +6876,16 @@
 		</object>
 		<object name="Coffin, stone" shortname="coffin" type="normal">
 			<model location="Objects/Storage/Coffin_main.wom"/>
-			<materials>
-				Slabs = 4,
-				Clay = 4,
-				Stone bricks = 5
+			<variants name="Coffin" label="Material">
+				<variant name="Stone" object="coffin" swatch="918D84"/>
+				<variant name="Sandstone" object="coffinSand" swatch="C99B67"/>
+				<variant name="Marble" object="coffinMarble" swatch="E8E5DB"/>
+				<variant name="Slate" object="coffinSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Stone bricks = 5,
+				Stone slabs = 4,
+				Clay = 4
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Stone</category>
@@ -6707,6 +6894,11 @@
 			<model location="Objects/Storage/Coffin_main.wom">
 				<override mesh="CoffinMesh" texture="Objects/Storage/coffin_sand.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone bricks = 5,
+				Sandstone slabs = 4,
+				Clay = 4
+			</materials>
 			<category>Containers</category>
 			<category>Materials/Sandstone</category>
 		</object>
@@ -6714,6 +6906,11 @@
 			<model location="Objects/Storage/Coffin_main.wom">
 				<override mesh="CoffinMesh" texture="Objects/Storage/coffin_marble.dds"/>
 			</model>
+			<materials for="*">
+				Marble bricks = 5,
+				Marble slabs = 4,
+				Clay = 4
+			</materials>
 			<category>Containers</category>
 			<category>Materials/Marble</category>
 		</object>
@@ -6721,32 +6918,52 @@
 			<model location="Objects/Storage/Coffin_main.wom">
 				<override mesh="CoffinMesh" texture="Objects/Storage/coffin_slate.dds"/>
 			</model>
+			<materials for="*">
+				Slate bricks = 5,
+				Slate slabs = 4,
+				Clay = 4
+			</materials>
 			<category>Containers</category>
 			<category>Materials/Slate</category>
 		</object>
 		<object name="Bulk Storage Bin (empty)" shortname="bsbe" type="normal">
-			<model location="Objects/Bulk_Storage_Bin.wom"/>
-			<materials>
+			<model location="Objects/Bulk_Storage_Bin.wom">
+				<override mesh="Bulk_storage_bin_newMesh" texture="Objects/Dye/bsb.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="3000">
+				<surface mesh="Bulk_storage_bin_newMesh" mask="Objects/Dye/bsb_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Iron ribbons = 1,
 				Planks = 25,
-				Large nails = 4,
-				Iron ribbons = 1
+				Large nails = 4
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Bulk Storage Bin (full)" shortname="bsbf" type="normal">
-			<model location="Objects/Bulk_Storage_Bin_Full.wom"/>
-			<materials>
+			<model location="Objects/Bulk_Storage_Bin_Full.wom">
+				<override mesh="Bulk_storage_bin_full_newMesh" texture="Objects/Dye/bsb.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="3000">
+				<surface mesh="Bulk_storage_bin_full_newMesh" mask="Objects/Dye/bsb_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Iron ribbons = 1,
 				Planks = 25,
-				Large nails = 4,
-				Iron ribbons = 1
+				Large nails = 4
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Bulk Container Unit" shortname="bsbUnit" type="normal">
-			<model location="Objects/bsbUnit.wom"/>
-			<materials>
+			<model location="Objects/bsbUnit.wom">
+				<override mesh="bsbUnitMesh" texture="Objects/Dye/storage.dds"/>
+			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange" primary="Dye" primaryGrams="38400">
+				<surface mesh="bsbUnitMesh" mask="Objects/Dye/st_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 1,
 				Wooden beams = 3,
 				Planks = 6,
@@ -6756,8 +6973,13 @@
 			<category>Materials/Wood</category>
 		</object>
 			<object name="Rack for empty bsbs (full)" shortname="bsbRack_full" type="normal">
-			<model location="Objects/bsbRack_full.wom"/>
-			<materials>
+			<model location="Objects/bsbRack_full.wom">
+				<override mesh="bsbRackMesh" texture="Objects/Dye/storage.dds"/>
+			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="bsbRackMesh" mask="Objects/Dye/st_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 1,
 				Wooden beams = 2,
 				Planks = 6
@@ -6766,8 +6988,13 @@
 			<category>Materials/Wood</category>
 		</object>
 			<object name="Rack for empty bsbs (empty)" shortname="bsbRack_empty" type="normal">
-			<model location="Objects/bsbRack_empty.wom"/>
-			<materials>
+			<model location="Objects/bsbRack_empty.wom">
+				<override mesh="bsbRackMesh" texture="Objects/Dye/storage.dds"/>
+			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="bsbRackMesh" mask="Objects/Dye/st_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 1,
 				Wooden beams = 2,
 				Planks = 6
@@ -6777,52 +7004,75 @@
 		</object>
 		<object name="Food Storage Bin" shortname="fsb" type="normal">
 			<model location="Objects/Hopper_Bulk.wom">
-				<tex location="Objects/Hoppers_Oak.png" normal="Objects/Hoppers_Oak_n.dds"/>
+				<override mesh="Food_storage_binMesh" texture="Objects/Dye/Hoppers_Oak.dds" normal="Objects/Hoppers_Oak_n.dds"/>
 			</model>
-			<materials>
+			<finish palette="wood" primary="Dye" primaryGrams="3000">
+				<surface mesh="Food_storage_binMesh" mask="Objects/Dye/ho_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Iron ribbons = 1,
 				Planks = 25,
-				Large nails = 4,
-				Iron ribbons = 1
-			</materials>
-			<category>Containers</category>
-			<category>Materials/Wood</category>
-		</object>
-		<object name="Wardrobe" shortname="wardrobe" type="normal">
-			<model location="Objects/Wardrobe.wom"/>
-			<materials>
-				Planks = 12,
-				Shafts = 4,
-				Small nails = 2,
 				Large nails = 4
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
+		<object name="Wardrobe" shortname="wardrobe" type="normal">
+			<model location="Objects/Wardrobe.wom">
+				<override mesh="WardrobeMesh" texture="Objects/Dye/wardrobe.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="WardrobeMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
+				Large nails = 4,
+				Planks = 12,
+				Shafts = 4,
+				Small nails = 2
+			</materials>
+			<category>Containers</category>
+			<category>Materials/Wood</category>
+		</object>
 		<object name="Trash heap (empty)" shortname="trashE" type="normal">
-			<model location="Objects/TrashBin_Empty.wom"/>
-			<materials>
+			<model location="Objects/TrashBin_Empty.wom">
+				<override mesh="TrashBin_EmptyMesh" texture="Objects/Dye/trashbin.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="16000">
+				<surface mesh="TrashBin_EmptyMesh" mask="Objects/Dye/tb_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Iron ribbons = 1,
 				Planks = 11,
-				Ribbons = 1,
 				Small nails = 2
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Trash heap (full)" shortname="trashF" type="normal">
-			<model location="Objects/TrashBin_Full.wom"/>
-			<materials>
+			<model location="Objects/TrashBin_Full.wom">
+				<override mesh="TrashBin_FullMesh" texture="Objects/Dye/trashbin.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="16000">
+				<surface mesh="TrashBin_FullMesh" mask="Objects/Dye/tb_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Iron ribbons = 1,
 				Planks = 11,
-				Ribbons = 1,
 				Small nails = 2
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Cupboard" shortname="cupboard" type="normal">
-			<model location="Objects/Cupboard_main.wom"/>
-			<materials>
-				Planks = 5,
+			<model location="Objects/Cupboard_main.wom">
+				<override mesh="CupboardMesh" texture="Objects/Dye/cupboard.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="CupboardMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 3,
+				Planks = 5,
 				Shafts = 2,
 				Tar = 2
 			</materials>
@@ -6830,37 +7080,54 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Alchemist's cupboard" shortname="aCupboard" type="normal">
-			<model location="Objects/alchemyCupboard.wom"/>
-			<materials>
-				Planks = 6,
-				Beeswax = 5,
+			<model location="Objects/alchemyCupboard.wom">
+				<override mesh="alchemyCupboardMesh" texture="Objects/Dye/cupboard.dds"/>
+				<override mesh="DrawerMesh" texture="Objects/Dye/cupboard.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="alchemyCupboardMesh" mask="Objects/Dye/gm_m.dds"/>
+				<surface mesh="DrawerMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 3,
+				Planks = 6,
 				Shafts = 2,
+				Beeswax = 5,
 				Pottery jars = 10
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Larder" shortname="larder" type="normal">
-			<model location="Objects/Larder.wom"/>
-			<materials>
-				Lead lumps = 5,
-				Shafts = 4,
+			<model location="Objects/Larder.wom">
+				<override mesh="LarderMesh" texture="Objects/Dye/larder.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="4128">
+				<surface mesh="LarderMesh" mask="Objects/Dye/larder_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Planks = 20,
-				Ribbons = 2,
-				Small nails = 3
+				Shafts = 4,
+				Small nails = 3,
+				Lead lumps = 5,
+				Iron ribbons = 2
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Large storage unit" shortname="lsu" type="normal">
-			<model location="Objects/storageUnit.wom"/>
-			<materials>
-				Planks = 15,
+			<model location="Objects/storageUnit.wom">
+				<override mesh="storageMesh" texture="Objects/Dye/storage.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="storageMesh" mask="Objects/Dye/st_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 4,
+				Planks = 15,
+				Iron ribbons = 4,
 				Pegs = 10,
-				Small rafts = 3,
-				Ribbons = 4
+				Small rafts = 3
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
@@ -6869,22 +7136,31 @@
 			<model location="Objects/CoopNoEggs.wom">
 				<tex location="Objects/Coop.dds" normal="Objects/Coop_n.dds"/>
 			</model>
-			<materials>
+			<finish palette="wood">
+				<surface mesh="CoopNoEggsMesh" mask="Objects/Dye/Coop_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Planks = 30,
-				Small nails = 1,
 				Large nails = 5,
-				Shafts = 8
+				Shafts = 8,
+				Small nails = 1
 			</materials>
 			<category>Containers</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Small pottery amphora" shortname="ampSmall" type="normal">
 			<model location="Objects/Amphora02.wom"/>
+			<finish primary="Dye" primaryGrams="576">
+				<surface mesh="KraterMesh" solid="primary"/>
+			</finish>
 			<category>Containers</category>
 			<category>Materials/Pottery</category>
 		</object>
 		<object name="Large pottery amphora" shortname="ampLarge" type="normal">
 			<model location="Objects/Amphora01.wom"/>
+			<finish primary="Dye" primaryGrams="1080">
+				<surface mesh="AmphoraMesh" solid="primary"/>
+			</finish>
 			<category>Containers</category>
 			<category>Materials/Pottery</category>
 		</object>
@@ -6910,10 +7186,19 @@
 			<category>Materials/Silver</category>
 		</object>
 		<object name="Stone altar" shortname="stAltar" type="normal">
-			<model location="Objects/Altars/altar-stone.wom"/>
-			<materials>
-				Clay = 11,
+			<model location="Objects/Altars/altar-stone.wom">
+				<override mesh="AltarMesh" texture="Objects/Altars/altar-stone.dds" normal="Objects/Altars/altar-stone_n.dds"/>
+				<override mesh="BowlMesh" texture="Objects/Altars/altar-stone.dds" normal="Objects/Altars/altar-stone_n.dds"/>
+			</model>
+			<variants name="Stone altar" label="Material">
+				<variant name="Stone" object="stAltar" swatch="918D84"/>
+				<variant name="Sandstone" object="sandAltar" swatch="C99B67"/>
+				<variant name="Marble" object="marbleAltar" swatch="E8E5DB"/>
+				<variant name="Slate" object="slateAltar" swatch="596674"/>
+			</variants>
+			<materials for="*">
 				Stone bricks = 11,
+				Clay = 11,
 				Metal bowl = 1
 			</materials>
 			<category>Altars</category>
@@ -6922,33 +7207,54 @@
 		<object name="Sandstone altar" shortname="sandAltar" type="normal">
 			<model location="Objects/Altars/altar-stone.wom">
 				<override mesh="AltarMesh" texture="Objects/Altars/altar_sand.dds"/>
+				<override mesh="BowlMesh" texture="Objects/Altars/altar-stone.dds" normal="Objects/Altars/altar-stone_n.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone bricks = 11,
+				Clay = 11,
+				Metal bowl = 1
+			</materials>
 			<category>Altars</category>
 			<category>Materials/Sandstone</category>
 		</object>
 		<object name="Marble altar" shortname="marbleAltar" type="normal">
 			<model location="Objects/Altars/altar-stone.wom">
 				<override mesh="AltarMesh" texture="Objects/Altars/altar_marble.dds"/>
+				<override mesh="BowlMesh" texture="Objects/Altars/altar-stone.dds" normal="Objects/Altars/altar-stone_n.dds"/>
 			</model>
+			<materials for="*">
+				Marble bricks = 11,
+				Clay = 11,
+				Metal bowl = 1
+			</materials>
 			<category>Altars</category>
 			<category>Materials/Marble</category>
 		</object>
 		<object name="Slate altar" shortname="slateAltar" type="normal">
 			<model location="Objects/Altars/altar-stone.wom">
 				<override mesh="AltarMesh" texture="Objects/Altars/altar_slate.dds"/>
+				<override mesh="BowlMesh" texture="Objects/Altars/altar-stone.dds" normal="Objects/Altars/altar-stone_n.dds"/>
 			</model>
+			<materials for="*">
+				Slate bricks = 11,
+				Clay = 11,
+				Metal bowl = 1
+			</materials>
 			<category>Altars</category>
 			<category>Materials/Slate</category>
 		</object>
 		<object name="Wooden altar" shortname="wAltar" type="normal">
 			<model location="Objects/Altars/altar-wooden.wom">
-				<tex location="Objects/Altars/altar-wooden.jpg" normal="Objects/Altars/altar-wooden_n.dds"/>
+				<override mesh="woodenaltarMesh" texture="Objects/Dye/altar-wooden.dds" normal="Objects/Altars/altar-wooden_n.dds"/>
 			</model>
-			<materials>
-				Planks = 9,
+			<finish palette="wood">
+				<surface mesh="woodenaltarMesh" mask="Objects/Dye/wooden_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
-				Metal bowl = 1,
-				Square pieces of cloth = 2
+				Planks = 9,
+				Square pieces of cloth = 2,
+				Metal bowl = 1
 			</materials>
 			<category>Altars</category>
 			<category>Materials/Wood</category>
@@ -7421,6 +7727,15 @@
 
 		<object name="Fountain, stone" shortname="foun" type="normal">
 			<model location="Objects/Fountains/Fountain.wom"/>
+			<variants name="Fountain" label="Material">
+				<variant name="Stone" object="foun" swatch="918D84"/>
+				<variant name="Sandstone" object="founSand" swatch="C99B67"/>
+				<variant name="Marble" object="founMarble" swatch="E8E5DB"/>
+				<variant name="Slate" object="founSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Rock shards = 6.6
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Stone</category>
 		</object>
@@ -7428,6 +7743,9 @@
 			<model location="Objects/Fountains/Fountain.wom">
 				<override mesh="FountainMesh" texture="Objects/Fountains/fountain_sandstone.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone shards = 6.6
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Sandstone</category>
 		</object>
@@ -7435,6 +7753,9 @@
 			<model location="Objects/Fountains/Fountain.wom">
 				<override mesh="FountainMesh" texture="Objects/Fountains/fountain_marble.dds"/>
 			</model>
+			<materials for="*">
+				Marble shards = 6.6
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Marble</category>
 		</object>
@@ -7442,11 +7763,23 @@
 			<model location="Objects/Fountains/Fountain.wom">
 				<override mesh="FountainMesh" texture="Objects/Fountains/fountain_slate.dds"/>
 			</model>
+			<materials for="*">
+				Slate shards = 6.6
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Slate</category>
 		</object>
 		<object name="Ornate fountain, stone" shortname="ofoun" type="normal">
 			<model location="Objects/Fountains/Ornate_Fountain.wom"/>
+			<variants name="Ornate fountain" label="Material">
+				<variant name="Stone" object="ofoun" swatch="918D84"/>
+				<variant name="Sandstone" object="ofounSand" swatch="C99B67"/>
+				<variant name="Marble" object="ofounMarble" swatch="E8E5DB"/>
+				<variant name="Slate" object="ofounSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Rock shards = 6.6
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Stone</category>
 		</object>
@@ -7454,6 +7787,9 @@
 			<model location="Objects/Fountains/Ornate_Fountain.wom">
 				<override mesh="FountainMesh" texture="Objects/Fountains/ornatefountain_sandstone.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone shards = 6.6
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Sandstone</category>
 		</object>
@@ -7461,6 +7797,9 @@
 			<model location="Objects/Fountains/Ornate_Fountain.wom">
 				<override mesh="FountainMesh" texture="Objects/Fountains/ornatefountain_marble.dds"/>
 			</model>
+			<materials for="*">
+				Marble shards = 6.6
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Marble</category>
 		</object>
@@ -7468,6 +7807,9 @@
 			<model location="Objects/Fountains/Ornate_Fountain.wom">
 				<override mesh="FountainMesh" texture="Objects/Fountains/ornatefountain_slate.dds"/>
 			</model>
+			<materials for="*">
+				Slate shards = 6.6
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Slate</category>
 		</object>
@@ -7475,6 +7817,15 @@
 			<model location="Objects/Fountains/wallFountain.wom">
 				<tex location="Objects/Fountains/wf.dds" normal="Objects/Fountains/wf_n.dds"/>
 			</model>
+			<variants name="Wall fountain" label="Material">
+				<variant name="Stone" object="wfoun" swatch="918D84"/>
+				<variant name="Sandstone" object="wfounSand" swatch="C99B67"/>
+				<variant name="Marble" object="wfounMarble" swatch="E8E5DB"/>
+				<variant name="Slate" object="wfounSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Rock shards = 2.75
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Stone</category>
 		</object>
@@ -7483,6 +7834,9 @@
 				<override mesh="wallFountainMesh" texture="Objects/Fountains/wf_sand.dds"/>
 				<tex location="Objects/Fountains/wf.dds" normal="Objects/Fountains/wf_n.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone shards = 2.75
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Sandstone</category>
 		</object>
@@ -7491,6 +7845,9 @@
 				<override mesh="wallFountainMesh" texture="Objects/Fountains/wf_marble.dds"/>
 				<tex location="Objects/Fountains/wf.dds" normal="Objects/Fountains/wf_n.dds"/>
 			</model>
+			<materials for="*">
+				Marble shards = 2.75
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Marble</category>
 		</object>
@@ -7499,6 +7856,9 @@
 				<override mesh="wallFountainMesh" texture="Objects/Fountains/wf_slate.dds"/>
 				<tex location="Objects/Fountains/wf.dds" normal="Objects/Fountains/wf_n.dds"/>
 			</model>
+			<materials for="*">
+				Slate shards = 2.75
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Slate</category>
 		</object>
@@ -7506,6 +7866,21 @@
 			<model location="Objects/Well.wom">
 				<tex location="Objects/well.dds" normal="Objects/well_n.dds"/>
 			</model>
+			<variants name="Well" label="Material">
+				<variant name="Stone" object="well" swatch="918D84"/>
+				<variant name="Pottery" object="wellPott" swatch="B36141"/>
+				<variant name="Marble" object="wellMarble" swatch="E8E5DB"/>
+				<variant name="Rendered" object="wellRend" swatch="DBCDB6"/>
+				<variant name="Rounded" object="wellRound" swatch="917C69"/>
+				<variant name="Sandstone" object="wellSand" swatch="C99B67"/>
+				<variant name="Slate" object="wellSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Stone bricks = 11,
+				Clay = 11,
+				Ropes = 1,
+				Small buckets = 1
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Stone</category>
 		</object>
@@ -7514,6 +7889,12 @@
 				<override mesh="WellMesh" texture="Objects/Well/brick.dds"/>
 				<tex location="Objects/Well/well.dds" normal="Objects/Well/well_n.dds"/>
 			</model>
+			<materials for="*">
+				Pottery bricks = 11,
+				Clay = 11,
+				Ropes = 1,
+				Small buckets = 1
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Pottery</category>
 		</object>
@@ -7522,6 +7903,12 @@
 				<override mesh="WellMesh" texture="Objects/Well/marble.dds"/>
 				<tex location="Objects/Well/well.dds" normal="Objects/Well/well_n.dds"/>
 			</model>
+			<materials for="*">
+				Marble bricks = 11,
+				Clay = 11,
+				Ropes = 1,
+				Small buckets = 1
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Marble</category>
 		</object>
@@ -7530,6 +7917,12 @@
 				<override mesh="WellMesh" texture="Objects/Well/render.dds"/>
 				<tex location="Objects/Well/well.dds" normal="Objects/Well/well_n.dds"/>
 			</model>
+			<materials for="*">
+				Stone bricks = 11,
+				Clay = 12,
+				Ropes = 1,
+				Small buckets = 1
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Rendered</category>
 		</object>
@@ -7538,6 +7931,12 @@
 				<override mesh="WellMesh" texture="Objects/Well/rounded.dds"/>
 				<tex location="Objects/Well/well.dds" normal="Objects/Well/well_n.dds"/>
 			</model>
+			<materials for="*">
+				Rounded stones = 11,
+				Clay = 11,
+				Ropes = 1,
+				Small buckets = 1
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Rounded stone</category>
 		</object>
@@ -7546,6 +7945,12 @@
 				<override mesh="WellMesh" texture="Objects/Well/sandstone.dds"/>
 				<tex location="Objects/Well/well.dds" normal="Objects/Well/well_n.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone bricks = 11,
+				Clay = 11,
+				Ropes = 1,
+				Small buckets = 1
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Sandstone</category>
 		</object>
@@ -7554,6 +7959,12 @@
 				<override mesh="WellMesh" texture="Objects/Well/slate.dds"/>
 				<tex location="Objects/Well/well.dds" normal="Objects/Well/well_n.dds"/>
 			</model>
+			<materials for="*">
+				Slate bricks = 11,
+				Clay = 11,
+				Ropes = 1,
+				Small buckets = 1
+			</materials>
 			<category>Water Sources</category>
 			<category>Materials/Slate</category>
 		</object>
@@ -7605,203 +8016,425 @@
 
 		<object name="Statue of eagle" shortname="eaglearch" type="normal">
 			<model location="Objects/eagleStatue.wom"/>
+			<finish primary="Dye" primaryGrams="888">
+				<surface mesh="eagleStatueMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of drake" shortname="hatchlingarch" type="normal">
 			<model location="Objects/hatchlingStatue.wom"/>
+			<finish palette="metal" exclude="empyrean" primary="Dye" primaryGrams="888">
+				<surface mesh="hatchlingStatueMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*" craftable="false"/>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of hell horse" shortname="hellhorsearch" type="normal">
 			<model location="Objects/hellHorseStatue.wom"/>
+			<finish primary="Dye" primaryGrams="888">
+				<surface mesh="hhStatueMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of worg" shortname="worgarch" type="normal">
 			<model location="Objects/worgStatue.wom"/>
+			<finish primary="Dye" primaryGrams="888">
+				<surface mesh="worgStatueMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of Fo" shortname="foarch" type="normal">
 			<model location="Objects/foStatue.wom"/>
+			<finish primary="Dye" primaryGrams="888">
+				<surface mesh="FoMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of Libila" shortname="libilaarch" type="normal">
 			<model location="Objects/libilaStatue.wom"/>
+			<finish primary="Dye" primaryGrams="888">
+				<surface mesh="LibilaMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of Magranon" shortname="magarch" type="normal">
 			<model location="Objects/magStatue.wom"/>
+			<finish primary="Dye" primaryGrams="888">
+				<surface mesh="MagMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of Vynora" shortname="vynarch" type="normal">
 			<model location="Objects/vynStatue.wom"/>
+			<finish primary="Dye" primaryGrams="888">
+				<surface mesh="VynMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of guard" shortname="guardarch" type="normal">
 			<model location="Objects/guardStatue.wom">
 				<tex location="Objects/templar.dds" normal="Objects/templar_n.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="1162">
+				<surface mesh="towerguardStatueMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of kyklops" shortname="kyklopsarch" type="normal">
 			<model location="Objects/kyklopsStatue.wom"/>
+			<finish primary="Dye" primaryGrams="456">
+				<surface mesh="KyklopsMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of lava fiend" shortname="fiendarch" type="normal">
 			<model location="Objects/fiendStatue.wom">
 				<tex location="Objects/fiend.dds" normal="Objects/fiend_n.dds"/>
 			</model>
+			<finish palette="metal" exclude="empyrean" primary="Dye" primaryGrams="1408">
+				<surface mesh="fiendStatueMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*" craftable="false"/>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of mountain lion" shortname="lionarch" type="normal">
 			<model location="Objects/lionStatue.wom"/>
+			<finish primary="Dye" primaryGrams="456">
+				<surface mesh="MountainLionMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of rift beast" shortname="beastarch" type="normal">
 			<model location="Objects/beastStatue.wom"/>
+			<finish primary="Dye" primaryGrams="456">
+				<surface mesh="JackalMinionMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of Tich (metal)" shortname="ticharch" type="normal">
 			<model location="Objects/statuePifa.wom">
 				<override mesh="statuePifaMesh" texture="Objects/pifaStatueMetal.dds" normal="Objects/pifaStatueMetal_n.dds"/>
 			</model>
+			<finish palette="metal" exclude="empyrean" primary="Dye" primaryGrams="648">
+				<surface mesh="statuePifaMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<variants name="Statue of Tich" label="Material">
+				<variant name="Iron" object="ticharch" material="iron"/>
+				<variant name="Brass" object="ticharch" material="brass" default="false"/>
+				<variant name="Bronze" object="ticharch" material="bronze" default="false"/>
+				<variant name="Copper" object="ticharch" material="copper" default="false"/>
+				<variant name="Electrum" object="ticharch" material="electrum" default="false"/>
+				<variant name="Gold" object="ticharch" material="gold" default="false"/>
+				<variant name="Lead" object="ticharch" material="lead" default="false"/>
+				<variant name="Silver" object="ticharch" material="silver" default="false"/>
+				<variant name="Steel" object="ticharch" material="steel" default="false"/>
+				<variant name="Tin" object="ticharch" material="tin" default="false"/>
+				<variant name="Zinc" object="ticharch" material="zinc" default="false"/>
+				<variant name="Adamantine" object="ticharch" material="adamantine" default="false"/>
+				<variant name="Glimmersteel" object="ticharch" material="glimmersteel" default="false"/>
+				<variant name="Seryll" object="ticharch" material="seryll" default="false"/>
+				<variant name="Marble" object="statTich" material="marble"/>
+			</variants>
+			<materials for="*" craftable="false"/>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of unicorn" shortname="uniarch" type="normal">
 			<model location="Objects/unicornStatue.wom">
 				<tex location="Objects/unicorn.dds" normal="Objects/unicorn_n.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="1216">
+				<surface mesh="unicornStatueMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 		<object name="Statue of pumpkin terror" shortname="stattPumTerr" type="normal">
 			<model location="Objects/Statues/pumpkinTerror.wom">
 				<tex location="Objects/Statues/pumpkin2.dds" normal="Objects/Statues/pumpkin2_n.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="1216">
+				<surface mesh="mouthEyesMesh" solid="primary"/>
+				<surface mesh="pumpkinStatueMesh" solid="primary"/>
+			</finish>
 			<category>Statues/Archaeology</category>
 		</object>
 
 		<object name="Statue of boy" shortname="statBoy" type="normal">
-			<model location="Objects/boyStatue.wom"/>
+			<model location="Objects/boyStatue.wom">
+				<override mesh="BoyStatueMesh" texture="Objects/Dye/boy_statue_512.dds"/>
+			</model>
+			<finish primary="Dye" primaryGrams="256">
+				<surface mesh="BoyStatueMesh" solid="primary"/>
+			</finish>
 			<category>Statues</category>
 			<category>Materials/Stone</category>
 		</object>
 		<object name="Statue of demon" shortname="statDemon" type="normal">
-			<model location="Objects/solDemonStatue.wom"/>
+			<model location="Objects/solDemonStatue.wom">
+				<override mesh="SunDemonStoneReduced2Mesh" texture="Objects/Dye/SolDemonStatue512.dds"/>
+			</model>
+			<finish primary="Dye" primaryGrams="688">
+				<surface mesh="SunDemonStoneReduced2Mesh" solid="primary"/>
+			</finish>
 			<category>Statues</category>
 			<category>Materials/Stone</category>
 		</object>
 		<object name="Statue of dog" shortname="statDog" type="normal">
-			<model location="Objects/dogStatue.wom"/>
+			<model location="Objects/dogStatue.wom">
+				<override mesh="DogStatuesssMesh" texture="Objects/Dye/DogStatue.dds"/>
+			</model>
+			<finish primary="Dye" primaryGrams="688">
+				<surface mesh="DogStatuesssMesh" solid="primary"/>
+			</finish>
 			<category>Statues</category>
 			<category>Materials/Stone</category>
 		</object>
 		<object name="Statue of girl" shortname="statGirl" type="normal">
-			<model location="Objects/girlStatue.wom"/>
+			<model location="Objects/girlStatue.wom">
+				<override mesh="girlStatueMesh" texture="Objects/Dye/girlStatue512.dds"/>
+			</model>
+			<finish primary="Dye" primaryGrams="256">
+				<surface mesh="girlStatueMesh" solid="primary"/>
+			</finish>
 			<category>Statues</category>
 			<category>Materials/Stone</category>
 		</object>
 		<object name="Statue of horse" shortname="statHorse" type="normal">
-			<model location="Objects/horseStatue.wom"/>
+			<model location="Objects/horseStatue.wom">
+				<override mesh="Horse_Statue1Mesh" texture="Objects/Dye/horseStatue.dds"/>
+			</model>
+			<finish primary="Dye" primaryGrams="688">
+				<surface mesh="Horse_Statue1Mesh" solid="primary"/>
+			</finish>
 			<category>Statues</category>
 			<category>Materials/Stone</category>
 		</object>
 		<object name="Statue of nymph" shortname="statNymph" type="normal">
-			<model location="Objects/Nymph.wom"/>
+			<model location="Objects/Nymph.wom">
+				<override mesh="Nymph_StatueMesh" texture="Objects/Dye/Nymph512.dds"/>
+			</model>
+			<finish primary="Dye" primaryGrams="688">
+				<surface mesh="Nymph_StatueMesh" solid="primary"/>
+			</finish>
 			<category>Statues</category>
 			<category>Materials/Stone</category>
 		</object>
 		<object name="Statue of troll" shortname="statTroll" type="normal">
-			<model location="Objects/trollStatue.wom"/>
+			<model location="Objects/trollStatue.wom">
+				<override mesh="Reduced_Troll_statueMesh" texture="Objects/Dye/trollStatue.dds"/>
+			</model>
+			<finish primary="Dye" primaryGrams="1792">
+				<surface mesh="Reduced_Troll_statueMesh" solid="primary"/>
+			</finish>
 			<category>Statues</category>
 			<category>Materials/Stone</category>
 		</object>
 		<object name="Statue of Tich (stone)" shortname="statTich" type="normal">
 			<model location="Objects/statuePifa.wom">
-				<tex location="Objects/pifaStatueMetal.dds" normal="Objects/pifaStatueMetal_n.dds"/>
+				<override mesh="statuePifaMesh" texture="Objects/statuePifa.dds" normal="Objects/statuePifa_n.dds"/>
 			</model>
+			<finish palette="marble" primary="Dye" primaryGrams="648">
+				<surface mesh="statuePifaMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
+				Marble shards = 3.3
+			</materials>
 			<category>Statues</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Marble</category>
 		</object>
 
 		<object name="Freedom wagon" shortname="wagonFree" type="normal">
 			<model location="Objects/Wagon_main.wom">
 				<override mesh="TentMesh" texture="Objects/wagon_cloth_free.dds"/>
-				<tex location="Objects/cart_D.dds" normal="Objects/cart_D_n.dds"/>
+				<override mesh="WagonMesh" texture="Objects/Dye/cart_D.dds" normal="Objects/cart_D_n.dds"/>
 			</model>
+			<finish palette="wood" reason="Fixed kingdom design">
+				<surface mesh="WagonMesh" mask="Objects/Dye/cart_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 33,
+				Shafts = 14,
+				Small nails = 10,
+				Yokes = 2,
+				Cotton sheets = 2
+			</materials>
 			<category>Vehicles/Wagons</category>
 		</object>
 		<object name="Jenn-Kellon wagon" shortname="wagonJK" type="normal">
 			<model location="Objects/Wagon_main.wom">
 				<override mesh="TentMesh" texture="Objects/wagon_cloth_jenn.dds"/>
-				<tex location="Objects/cart_D.dds" normal="Objects/cart_D_n.dds"/>
+				<override mesh="WagonMesh" texture="Objects/Dye/cart_D.dds" normal="Objects/cart_D_n.dds"/>
 			</model>
+			<finish palette="wood" reason="Fixed kingdom design">
+				<surface mesh="WagonMesh" mask="Objects/Dye/cart_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 33,
+				Shafts = 14,
+				Small nails = 10,
+				Yokes = 2,
+				Cotton sheets = 2
+			</materials>
 			<category>Vehicles/Wagons</category>
 			<category>Kingdoms/Jenn-Kellon</category>
 		</object>
 		<object name="Horde of The Summoned wagon" shortname="wagonHoTS" type="normal">
 			<model location="Objects/Wagon_main.wom">
 				<override mesh="TentMesh" texture="Objects/wagon_cloth_hots.dds"/>
-				<tex location="Objects/cart_D.dds" normal="Objects/cart_D_n.dds"/>
+				<override mesh="WagonMesh" texture="Objects/Dye/cart_D.dds" normal="Objects/cart_D_n.dds"/>
 			</model>
+			<finish palette="wood" reason="Fixed kingdom design">
+				<surface mesh="WagonMesh" mask="Objects/Dye/cart_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 33,
+				Shafts = 14,
+				Small nails = 10,
+				Yokes = 2,
+				Cotton sheets = 2
+			</materials>
 			<category>Vehicles/Wagons</category>
 			<category>Kingdoms/Horde of The Summoned</category>
 		</object>
 		<object name="Mol-Rehan wagon" shortname="wagonMR" type="normal">
 			<model location="Objects/Wagon_main.wom">
 				<override mesh="TentMesh" texture="Objects/wagon_cloth_molr.dds"/>
-				<tex location="Objects/cart_D.dds" normal="Objects/cart_D_n.dds"/>
+				<override mesh="WagonMesh" texture="Objects/Dye/cart_D.dds" normal="Objects/cart_D_n.dds"/>
 			</model>
+			<finish palette="wood" reason="Fixed kingdom design">
+				<surface mesh="WagonMesh" mask="Objects/Dye/cart_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 33,
+				Shafts = 14,
+				Small nails = 10,
+				Yokes = 2,
+				Cotton sheets = 2
+			</materials>
 			<category>Vehicles/Wagons</category>
 			<category>Kingdoms/Mol-Rehan</category>
 		</object>
 		<object name="Cheese wagon" shortname="wagonChee" type="normal">
 			<model location="Objects/Wagon_main.wom">
 				<override mesh="TentMesh" texture="Objects/wagon_cloth_chee_pmk.dds"/>
-				<tex location="Objects/cart_D.dds" normal="Objects/cart_D_n.dds"/>
+				<override mesh="WagonMesh" texture="Objects/Dye/cart_D.dds" normal="Objects/cart_D_n.dds"/>
 			</model>
+			<finish palette="wood" reason="Fixed kingdom design">
+				<surface mesh="WagonMesh" mask="Objects/Dye/cart_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 33,
+				Shafts = 14,
+				Small nails = 10,
+				Yokes = 2,
+				Cotton sheets = 2
+			</materials>
 			<category>Vehicles/Wagons</category>
 			<category>Kingdoms/Cheese PMK</category>
 		</object>
 
 		<object name="Small cart" shortname="sCart" type="normal">
 			<model location="Objects/smallCart_main.wom">
-				<tex location="Objects/cart_D.dds" normal="Objects/cart_D_n.dds"/>
+				<override mesh="smallCartMesh" texture="Objects/Dye/cart_D.dds" normal="Objects/cart_D_n.dds"/>
 			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="5000">
+				<surface mesh="smallCartMesh" mask="Objects/Dye/cart_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 12,
+				Shafts = 7,
+				Small nails = 2
+			</materials>
 			<category>Vehicles/Carts</category>
 		</object>
 		<object name="Large cart" shortname="lCart" type="normal">
 			<model location="Objects/largecart_main.wom">
-				<tex location="Objects/cart_D.dds" normal="Objects/cart_D_n.dds"/>
+				<override mesh="LargeCartMesh" texture="Objects/Dye/cart_D.dds" normal="Objects/cart_D_n.dds"/>
 			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="15000">
+				<surface mesh="LargeCartMesh" mask="Objects/Dye/cart_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 22,
+				Shafts = 7,
+				Small nails = 4,
+				Yokes = 1
+			</materials>
 			<category>Vehicles/Carts</category>
 		</object>
 		<object name="Ship transporter (empty)" shortname="sTransportE" type="normal">
 			<model location="Objects/ShipTransporter.wom">
-				<tex location="Objects/cart_D.dds" normal="Objects/cart_D_n.dds"/>
+				<override mesh="TransporterMesh" texture="Objects/Dye/cart_D.dds" normal="Objects/cart_D_n.dds"/>
 			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="15000">
+				<surface mesh="TransporterMesh" mask="Objects/Dye/cart_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 22,
+				Shafts = 14,
+				Small nails = 4,
+				Yokes = 1,
+				Logs = 2
+			</materials>
 			<category>Vehicles/Ship transporter</category>
 		</object>
 		<object name="Ship transporter (loaded)" shortname="sTransportL" type="normal">
 			<model location="Objects/ShipTransporter_loaded.wom">
-				<tex location="Objects/cart_D.dds" normal="Objects/cart_D_n.dds"/>
+				<override mesh="TransporterMesh" texture="Objects/Dye/cart_D.dds" normal="Objects/cart_D_n.dds"/>
 				<tex location="Objects/sailing_ship.dds" normal="Objects/sailing_ship_n.dds"/>
 			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="15000">
+				<surface mesh="TransporterMesh" mask="Objects/Dye/cart_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 22,
+				Shafts = 14,
+				Small nails = 4,
+				Yokes = 1,
+				Logs = 2
+			</materials>
 			<category>Vehicles/Ship transporter</category>
 		</object>
 		<object name="Creature transporter (empty)" shortname="cTransportE" type="normal">
-			<model location="Objects/CreatureTransporter.wom">
-				<tex location="Objects/cart_D.dds" normal="Objects/cart_D_n.dds"/>
+			<model location="Objects/creatureTransporter.wom">
+				<override mesh="crateTransporterMesh" texture="Objects/Dye/cart_D.dds" normal="Objects/cart_D_n.dds"/>
 			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="15000">
+				<surface mesh="crateTransporterMesh" mask="Objects/Dye/cart_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 22,
+				Shafts = 14,
+				Small nails = 4,
+				Yokes = 1,
+				Logs = 2
+			</materials>
 			<category>Vehicles/Creature transporter</category>
 		</object>
 		<object name="Creature transporter (loaded)" shortname="cTransportL" type="normal">
-			<model location="Objects/CreatureTransporter_loaded.wom">
+			<model location="Objects/creatureTransporter_loaded.wom">
 				<tex location="Objects/cageGeneric.dds" normal="Objects/cageGeneric_n.dds"/>
-				<tex location="Objects/cart_D.dds" normal="Objects/cart_D_n.dds"/>
+				<override mesh="crateTransporterMesh" texture="Objects/Dye/cart_D.dds" normal="Objects/cart_D_n.dds"/>
 			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="15000">
+				<surface mesh="crateTransporterMesh" mask="Objects/Dye/cart_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 22,
+				Shafts = 14,
+				Small nails = 4,
+				Yokes = 1,
+				Logs = 2
+			</materials>
 			<category>Vehicles/Creature transporter</category>
 		</object>
 
 		<object name="Colossus" shortname="col" type="centered">
-			<model location="Objects/colossus.wom"/>
+			<model location="Objects/colossus.wom">
+				<override mesh="colossusMesh" texture="Objects/Dye/bricks.dds"/>
+			</model>
+			<finish primary="Dye" primaryGrams="65000">
+				<surface mesh="colossusMesh" solid="primary"/>
+			</finish>
 			<materials>
 				Clay = 2000,
 				Colossus bricks = 2000
@@ -7909,50 +8542,81 @@
 		</object>
 
 		<object name="Wooden bench" shortname="wBench" type="normal">
-			<model location="Objects/WoodenBench.wom"/>
-			<materials>
-				Shafts = 4,
-				Planks = 8,
+			<model location="Objects/WoodenBench.wom">
+				<tex location="Objects/wooden_bench.dds" alphaCutoff="0.7"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="WoodenBenchMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 4,
-				Ribbons = 2
+				Planks = 8,
+				Shafts = 4,
+				Iron ribbons = 2
 			</materials>
 			<category>Furniture/Benches</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Stone bench" shortname="sBench" type="normal">
-			<model location="Objects/Furniture/bench-stone.wom"/>
-			<materials>
-				Slabs = 1,
+			<model location="Objects/Dye/bench-stone.wom"/>
+			<variants name="Stone bench" label="Material">
+				<variant name="Stone" object="sBench" swatch="918D84"/>
+				<variant name="Sandstone" object="sBenchSand" swatch="C99B67"/>
+				<variant name="Marble" object="sBenchMarble" swatch="E8E5DB"/>
+				<variant name="Slate" object="sBenchSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
 				Stone bricks = 2,
+				Stone slabs = 1,
 				Clay = 2
 			</materials>
 			<category>Furniture/Benches</category>
 			<category>Materials/Stone</category>
 		</object>
 		<object name="Stone bench, sandstone" shortname="sBenchSand" type="normal">
-			<model location="Objects/Furniture/bench-stone.wom">
+			<model location="Objects/Dye/bench-stone.wom">
 				<override mesh="StonebenchMesh" texture="Objects/Furniture/bench_sand.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone bricks = 2,
+				Sandstone slabs = 1,
+				Clay = 2
+			</materials>
 			<category>Furniture/Benches</category>
 			<category>Materials/Sandstone</category>
 		</object>
 		<object name="Stone bench, marble" shortname="sBenchMarble" type="normal">
-			<model location="Objects/Furniture/bench-stone.wom">
+			<model location="Objects/Dye/bench-stone.wom">
 				<override mesh="StonebenchMesh" texture="Objects/Furniture/bench_marble.dds"/>
 			</model>
+			<materials for="*">
+				Marble bricks = 2,
+				Marble slabs = 1,
+				Clay = 2
+			</materials>
 			<category>Furniture/Benches</category>
 			<category>Materials/Marble</category>
 		</object>
 		<object name="Stone bench, slate" shortname="sBenchSlate" type="normal">
-			<model location="Objects/Furniture/bench-stone.wom">
+			<model location="Objects/Dye/bench-stone.wom">
 				<override mesh="StonebenchMesh" texture="Objects/Furniture/bench_slate.dds"/>
 			</model>
+			<materials for="*">
+				Slate bricks = 2,
+				Slate slabs = 1,
+				Clay = 2
+			</materials>
 			<category>Furniture/Benches</category>
 			<category>Materials/Slate</category>
 		</object>
 		<object name="Stool" shortname="stool" type="normal">
-			<model location="Objects/Stool.wom"/>
-			<materials>
+			<model location="Objects/Stool.wom">
+				<override mesh="StoolMesh" texture="Objects/Dye/Chair.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="120">
+				<surface mesh="StoolMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Shafts = 2,
 				Planks = 2
 			</materials>
@@ -7960,17 +8624,27 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Chair" shortname="chair" type="normal">
-			<model location="Objects/Chair.wom"/>
-			<materials>
-				Shafts = 3,
-				Planks = 3
+			<model location="Objects/Chair.wom">
+				<override mesh="ChairMesh" texture="Objects/Dye/Chair.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="216">
+				<surface mesh="ChairMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
+				Planks = 3,
+				Shafts = 3
 			</materials>
 			<category>Furniture/Chairs</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Armchair" shortname="aChair" type="normal">
-			<model location="Objects/Armchair.wom"/>
-			<materials>
+			<model location="Objects/Armchair.wom">
+				<override mesh="ArmchairMesh" texture="Objects/Dye/Chair.dds"/>
+			</model>
+			<finish palette="wood" primary="Frame" primaryGrams="216" secondary="Seat" secondaryGrams="64">
+				<surface mesh="ArmchairMesh" mask="Objects/Dye/armchair_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Shafts = 3,
 				Planks = 3,
 				Square pieces of cloth = 1
@@ -7979,63 +8653,91 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Royal throne" shortname="throne" type="normal">
-			<model location="Objects/RoyalThrone.wom"/>
-			<materials>
+			<model location="Objects/RoyalThrone.wom">
+				<override mesh="Royal_ThroneMesh" texture="Objects/Dye/Royal_Throne.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="Royal_ThroneMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 4,
 				Planks = 8,
-				Small nails = 6,
-				Shafts = 2
+				Shafts = 2,
+				Small nails = 6
 			</materials>
 			<category>Furniture/Chairs</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="High chair" shortname="hChair" type="normal">
-			<model location="Objects/HighChair2.wom"/>
-			<materials>
-				Planks = 3,
+			<model location="Objects/HighChair2.wom">
+				<override mesh="HighChair2Mesh" texture="Objects/Dye/HighChair_2.dds" alphaCutoff="0.7"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="HighChair2Mesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 2,
-				Ribbons = 2
+				Planks = 3,
+				Iron ribbons = 2
 			</materials>
 			<category>Furniture/Chairs</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Fine high chair" shortname="fhChair" type="normal">
-			<model location="Objects/HighChair1.wom"/>
-			<materials>
+			<model location="Objects/HighChair1.wom">
+				<override mesh="HighChairMesh" texture="Objects/Dye/HighChair_1.dds" alphaCutoff="0.7"/>
+			</model>
+			<finish palette="wood" secondary="Seat" secondaryGrams="618">
+				<surface mesh="HighChairMesh" mask="Objects/Dye/hc_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Small nails = 2,
 				Planks = 3,
-				Square pieces of cloth = 2,
-				Small nails = 2
+				Square pieces of cloth = 2
 			</materials>
 			<category>Furniture/Chairs</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Pauper's high chair" shortname="phChair" type="normal">
-			<model location="Objects/HighChair3.wom"/>
-			<materials>
-				Shafts = 3,
+			<model location="Objects/HighChair3.wom">
+				<override mesh="HighChair3Mesh" texture="Objects/Dye/HighChair_3.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="HighChair3Mesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
+				Small nails = 2,
 				Planks = 2,
-				Small nails = 2
+				Shafts = 3
 			</materials>
 			<category>Furniture/Chairs</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Royal lounge chaise" shortname="rlChaise" type="normal">
-			<model location="Objects/royalLoungeChaise.wom"/>
-			<materials>
-				Yarns = 4,
+			<model location="Objects/royalLoungeChaise.wom">
+				<override mesh="Royal_lounge_chaiseMesh" texture="Objects/Dye/Royal_lounge_chaise.dds"/>
+			</model>
+			<finish palette="wood" secondary="Seat" secondaryGrams="2230">
+				<surface mesh="Royal_lounge_chaiseMesh" mask="Objects/Dye/royal_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Planks = 5,
 				Shafts = 2,
-				Square piece of wool cloth = 10,
-				Small nails = 6
+				Small nails = 6,
+				Square pieces of wool cloth = 10,
+				Yarns = 4
 			</materials>
 			<category>Furniture/Chairs</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Lounge Chair" shortname="louChair" type="normal">
 			<model location="Objects/woodenLoungeChair.wom"/>
-			<materials>
+			<finish palette="wood">
+				<surface mesh="woodenLoungeChairMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Planks = 6,
-				Shaft = 4,
+				Shafts = 4,
 				Small nails = 2,
 				Tar = 4
 			</materials>
@@ -8044,11 +8746,18 @@
 		</object>
 
 		<object name="Bed" shortname="bed" type="normal">
-			<model location="Objects/bed.wom"/>
-			<materials>
-				Shafts = 4,
-				Planks = 15,
+			<model location="Objects/bed.wom">
+				<override mesh="BedpeltMesh" texture="Objects/Dye/bedpelt.dds"/>
+				<override mesh="BedMesh" texture="Objects/Dye/bed.dds"/>
+			</model>
+			<finish palette="wood" primary="Frame" primaryGrams="2208" secondary="Covers" secondaryGrams="662">
+				<surface mesh="BedpeltMesh" mask="Objects/Dye/bedcloth_pm.dds"/>
+				<surface mesh="BedMesh" mask="Objects/Dye/bed_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 2,
+				Planks = 15,
+				Shafts = 4,
 				Large nails = 1,
 				Cotton sheets = 2,
 				Furs = 3
@@ -8057,12 +8766,17 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Canopy bed" shortname="cBed" type="normal">
-			<model location="Objects/canopyBed.wom"/>
-			<materials>
+			<model location="Objects/canopyBed.wom">
+				<override mesh="canopyBedMesh" texture="Objects/Dye/canopybed.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="canopyBedMesh" mask="Objects/Dye/cb_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Small nails = 4,
+				Planks = 25,
 				Shafts = 4,
-				Planks = 15,
-				Small nails = 2,
-				Large nails = 1,
+				Large nails = 3,
 				Cotton sheets = 8,
 				Furs = 8
 			</materials>
@@ -8077,8 +8791,13 @@
 		</object>
 
 		<object name="Large dining table" shortname="lTable" type="normal">
-			<model location="Objects/largeTable.wom"/>
-			<materials>
+			<model location="Objects/largeTable.wom">
+				<override mesh="largeTableMesh" texture="Objects/Dye/largeTable.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="4320">
+				<surface mesh="largeTableMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Shafts = 4,
 				Planks = 7
 			</materials>
@@ -8086,8 +8805,13 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Small square table" shortname="sTable" type="normal">
-			<model location="Objects/squareTable.wom"/>
-			<materials>
+			<model location="Objects/squareTable.wom">
+				<override mesh="squareTableMesh" texture="Objects/Dye/largeTable.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="2600">
+				<surface mesh="squareTableMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Shafts = 4,
 				Planks = 4
 			</materials>
@@ -8095,8 +8819,13 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Round table" shortname="rTable" type="normal">
-			<model location="Objects/roundTable.wom"/>
-			<materials>
+			<model location="Objects/roundTable.wom">
+				<override mesh="roundTableMesh" texture="Objects/Dye/largeTable.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="3584">
+				<surface mesh="roundTableMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Shafts = 4,
 				Planks = 4
 			</materials>
@@ -8105,19 +8834,27 @@
 		</object>
 		<object name="Small tripod table" shortname="tTable" type="normal">
 			<model location="Objects/TripodTable.wom">
-				<tex location="Objects/Small_table.dds" normal="Objects/Small_table_n.dds"/>
+				<override mesh="SmallTableMesh" texture="Objects/Dye/Small_table.dds" normal="Objects/Small_table_n.dds"/>
 			</model>
-			<materials>
-				Shafts = 2,
+			<finish palette="wood">
+				<surface mesh="SmallTableMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Planks = 2,
+				Shafts = 2,
 				Small nails = 2
 			</materials>
 			<category>Furniture/Tables</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Small bedside table" shortname="bTable" type="normal">
-			<model location="Objects/Bedtable.wom"/>
-			<materials>
+			<model location="Objects/Bedtable.wom">
+				<override mesh="BedtableMesh" texture="Objects/Dye/bedtable.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="1235">
+				<surface mesh="BedtableMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Shafts = 4,
 				Planks = 4,
 				Small nails = 1
@@ -8151,7 +8888,10 @@
 			<model location="Objects/Furniture/cTable.wom">
 				<tex location="Objects/Furniture/cTable.dds" normal="Objects/Furniture/cTable_n.dds"/>
 			</model>
-			<materials>
+			<finish palette="wood">
+				<surface mesh="TableMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 2,
 				Planks = 6,
 				Shafts = 2
@@ -8160,41 +8900,57 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="High bookshelf" shortname="hBook" type="normal">
-			<model location="Objects/Bookshelf_high.wom"/>
-			<materials>
-				Shafts = 2,
+			<model location="Objects/Bookshelf_high.wom">
+				<override mesh="BookshelfMesh" texture="Objects/bookshelf_high.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="BookshelfMesh" mask="Objects/Dye/bsh_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Large nails = 4,
 				Planks = 8,
-				Large nails = 4
+				Shafts = 2
 			</materials>
 			<category>Furniture/Bookshelf</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="High bookshelf (empty)" shortname="hBookE" type="normal">
 			<model location="Objects/Bookshelf_high_empty.wom"/>
-			<materials>
-				Shafts = 2,
+			<finish palette="wood">
+				<surface mesh="BookshelfMesh" mask="Objects/Dye/bsh_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Large nails = 4,
 				Planks = 8,
-				Large nails = 4
+				Shafts = 2
 			</materials>
 			<category>Furniture/Bookshelf</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Low bookshelf" shortname="lBook" type="normal">
-			<model location="Objects/Bookshelf_low.wom"/>
-			<materials>
-				Shafts = 1,
+			<model location="Objects/Bookshelf_low.wom">
+				<override mesh="BookshelfMesh" texture="Objects/bookshelf_low.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="BookshelfMesh" mask="Objects/Dye/bsl_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Large nails = 2,
 				Planks = 4,
-				Large nails = 2
+				Shafts = 1
 			</materials>
 			<category>Furniture/Bookshelf</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Low bookshelf (empty)" shortname="lBookE" type="normal">
 			<model location="Objects/Bookshelf_low_empty.wom"/>
-			<materials>
-				Shafts = 1,
+			<finish palette="wood">
+				<surface mesh="BookshelfMesh" mask="Objects/Dye/bsl_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Large nails = 2,
 				Planks = 4,
-				Large nails = 2
+				Shafts = 1
 			</materials>
 			<category>Furniture/Bookshelf</category>
 			<category>Materials/Wood</category>
@@ -8213,10 +8969,19 @@
 		</object>
 		<object name="Open fireplace, stone" shortname="fPlace" type="normal">
 			<model location="Objects/Fireplaces/Fireplace.wom"/>
-			<materials>
-				Planks = 2,
+			<variants name="Open fireplace" label="Material">
+				<variant name="Stone" object="fPlace" swatch="918D84"/>
+				<variant name="Marble" object="fPlaceMarble" swatch="E8E5DB"/>
+				<variant name="Pottery" object="fPlacePott" swatch="B36141"/>
+				<variant name="Rendered" object="fPlaceRend" swatch="DBCDB6"/>
+				<variant name="Sandstone" object="fPlaceSand" swatch="C99B67"/>
+				<variant name="Rounded" object="fPlaceRound" swatch="917C69"/>
+				<variant name="Slate" object="fPlaceSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Stone bricks = 10,
 				Mortar = 10,
-				Stone brick = 10
+				Planks = 2
 			</materials>
 			<category>Fires</category>
 			<category>Materials/Stone</category>
@@ -8225,10 +8990,10 @@
 			<model location="Objects/Fireplaces/Fireplace.wom">
 				<override mesh="FireplaceMesh" texture="Objects/Fireplaces/fireplace_marble.dds"/>
 			</model>
-			<materials>
-				Planks = 2,
+			<materials for="*">
+				Marble bricks = 10,
 				Mortar = 10,
-				Marble brick = 10
+				Planks = 2
 			</materials>
 			<category>Fires</category>
 			<category>Materials/Marble</category>
@@ -8237,10 +9002,10 @@
 			<model location="Objects/Fireplaces/Fireplace.wom">
 				<override mesh="FireplaceMesh" texture="Objects/Fireplaces/fireplace_brick.dds"/>
 			</model>
-			<materials>
-				Planks = 2,
+			<materials for="*">
+				Pottery bricks = 10,
 				Mortar = 10,
-				Pottery brick = 10
+				Planks = 2
 			</materials>
 			<category>Fires</category>
 			<category>Materials/Pottery</category>
@@ -8249,10 +9014,10 @@
 			<model location="Objects/Fireplaces/Fireplace.wom">
 				<override mesh="FireplaceMesh" texture="Objects/Fireplaces/fireplace_render.dds"/>
 			</model>
-			<materials>
-				Planks = 2,
+			<materials for="*">
+				Stone bricks = 10,
 				Mortar = 10,
-				Stone brick = 10,
+				Planks = 2,
 				Clay = 1
 			</materials>
 			<category>Fires</category>
@@ -8262,10 +9027,10 @@
 			<model location="Objects/Fireplaces/Fireplace.wom">
 				<override mesh="FireplaceMesh" texture="Objects/Fireplaces/fireplace_sand.dds"/>
 			</model>
-			<materials>
-				Planks = 2,
+			<materials for="*">
+				Sandstone bricks = 10,
 				Mortar = 10,
-				Sandstone brick = 10
+				Planks = 2
 			</materials>
 			<category>Fires</category>
 			<category>Materials/Sandstone</category>
@@ -8274,10 +9039,10 @@
 			<model location="Objects/Fireplaces/Fireplace.wom">
 				<override mesh="FireplaceMesh" texture="Objects/Fireplaces/fireplace_rounded.dds"/>
 			</model>
-			<materials>
-				Planks = 2,
+			<materials for="*">
+				Rounded stones = 10,
 				Mortar = 10,
-				Rounded stone = 10
+				Planks = 2
 			</materials>
 			<category>Fires</category>
 			<category>Materials/Rounded stone</category>
@@ -8286,10 +9051,10 @@
 			<model location="Objects/Fireplaces/Fireplace.wom">
 				<override mesh="FireplaceMesh" texture="Objects/Fireplaces/fireplace_slate.dds"/>
 			</model>
-			<materials>
-				Planks = 2,
+			<materials for="*">
+				Slate bricks = 10,
 				Mortar = 10,
-				Slate brick = 10
+				Planks = 2
 			</materials>
 			<category>Fires</category>
 			<category>Materials/Slate</category>
@@ -8299,88 +9064,264 @@
 
 		<object name="Brass hanging lamp" shortname="bhLamp" type="normal">
 			<model location="Objects/Brass_Pole.wom"/>
-			<materials>
-				Logs = 1,
-				Brass hanging lamp heads = 1
-			</materials>
+			<finish palette="metal" primary="Light" primaryGrams="100">
+				<light x="0.0" y="1.6953" z="0.3234" range="19.1" intensity="0.5"/>
+				<surface mesh="Brass_Pole_LightPost_GlassMesh" mask="Objects/Dye/brass_mm.dds" litTexture="Objects/Dye/LightPost_Glass_On.dds" litEmission="0.6"/>
+				<surface mesh="Brass_Pole_LightpostMesh" mask="Objects/Dye/brass_mm.dds" materialTexture="Objects/Dye/brass.dds"/>
+			</finish>
+			<materials for="brass" original="true">Logs = 1, Brass hanging lamp heads = 1</materials>
+			<materials for="tin">Logs = 1, Tin hanging lamp heads = 1</materials>
+			<materials for="zinc">Logs = 1, Zinc hanging lamp heads = 1</materials>
+			<category>Lamps</category>
+		</object>
+		<object name="Silver hanging lamp" shortname="shLamp" type="normal">
+			<model location="Objects/Dye/Silver_Pole.wom"/>
+			<finish palette="metal" primary="Light" primaryGrams="100">
+				<light x="0.0" y="1.7885" z="0.557" range="19.1" intensity="1.0"/>
+				<surface mesh="HeadMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="silver" original="true">Logs = 1, Silver hanging lamp heads = 1</materials>
+			<materials for="electrum">Logs = 1, Electrum hanging lamp heads = 1</materials>
+			<materials for="adamantine">Logs = 1, Adamantine hanging lamp heads = 1</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Brass lamp" shortname="bLamp" type="normal">
 			<model location="Objects/Brass_Post.wom"/>
-			<materials>
-				Logs = 1,
-				Brass lamp heads = 1
-			</materials>
+			<finish palette="metal" primary="Light" primaryGrams="100">
+				<light x="0.0" y="1.722" z="0.0" range="19.1" intensity="3.1"/>
+				<surface mesh="Brass_Post_LightPost_GlassMesh" litTexture="Objects/Dye/LightPost_Glass_On.dds" litEmission="0.6"/>
+				<surface mesh="Brass_Post_LightpostMesh" mask="Objects/Dye/brass_mm.dds" materialTexture="Objects/Dye/brass.dds"/>
+			</finish>
+			<materials for="brass" original="true">Logs = 1, Brass lamp heads = 1</materials>
+			<materials for="copper">Logs = 1, Copper lamp heads = 1</materials>
+			<materials for="gold">Logs = 1, Gold lamp heads = 1</materials>
+			<materials for="silver">Logs = 1, Silver lamp heads = 1</materials>
+			<materials for="adamantine">Logs = 1, Adamantine lamp heads = 1</materials>
+			<materials for="glimmersteel">Logs = 1, Glimmersteel lamp heads = 1</materials>
+			<materials for="seryll">Logs = 1, Seryll lamp heads = 1</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Bronze hanging lamp" shortname="b2hLamp" type="normal">
 			<model location="Objects/Bronze_pole.wom"/>
-			<materials>
-				Logs = 1,
-				Bronze hanging lamp heads = 1
-			</materials>
+			<finish palette="metal" primary="Light" primaryGrams="100">
+				<light x="0.0" y="1.7261" z="0.3147" range="19.1" intensity="0.5"/>
+				<surface mesh="Bronze_pole_LightPost_GlassMesh" litTexture="Objects/Dye/LightPost_Glass_On.dds" litEmission="0.6"/>
+				<surface mesh="Bronze_pole_BronzeMesh" mask="Objects/Dye/gm_m.dds" materialTexture="Objects/Dye/Bronze.dds"/>
+			</finish>
+			<variants name="Hanging lamp" label="Metal">
+				<variant name="Iron" object="b2hLamp" material="iron" default="false"/>
+				<variant name="Brass" object="bhLamp" material="brass"/>
+				<variant name="Bronze" object="b2hLamp" material="bronze"/>
+				<variant name="Copper" object="chLamp" material="copper"/>
+				<variant name="Electrum" object="shLamp" material="electrum" default="false"/>
+				<variant name="Gold" object="ghLamp" material="gold"/>
+				<variant name="Lead" object="chLamp" material="lead" default="false"/>
+				<variant name="Silver" object="shLamp" material="silver"/>
+				<variant name="Steel" object="b2hLamp" material="steel" default="false"/>
+				<variant name="Tin" object="bhLamp" material="tin" default="false"/>
+				<variant name="Zinc" object="bhLamp" material="zinc" default="false"/>
+				<variant name="Adamantine" object="shLamp" material="adamantine" default="false"/>
+				<variant name="Glimmersteel" object="ghLamp" material="glimmersteel" default="false"/>
+				<variant name="Seryll" object="b2hLamp" material="seryll" default="false"/>
+				<variant name="Empyrean" object="b2hLamp" material="empyrean" default="false"/>
+			</variants>
+			<materials for="bronze" original="true">Logs = 1, Bronze hanging lamp heads = 1</materials>
+			<materials for="iron">Logs = 1, Iron hanging lamp heads = 1</materials>
+			<materials for="steel">Logs = 1, Steel hanging lamp heads = 1</materials>
+			<materials for="seryll">Logs = 1, Seryll hanging lamp heads = 1</materials>
+			<materials for="empyrean">Logs = 1, Empyrean hanging lamp heads = 1</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Copper candelabra" shortname="cCandel" type="normal">
-			<model location="Objects/Candelabra_copper.wom"/>
+			<model location="Objects/Candelabra_copper.wom">
+				<tex location="Objects/Torch_Alpha.dds" alphaCutoff="0.9"/>
+			</model>
+			<materials for="*">
+				Copper lumps = 2.5
+			</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Golden candelabra" shortname="gCandel" type="normal">
 			<model location="Objects/Candelabra_gold.wom"/>
+			<materials for="*">
+				Gold lumps = 25
+			</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Silver candelabra" shortname="sCandel" type="normal">
 			<model location="Objects/Candelabra_silver.wom"/>
+			<finish palette="metal">
+				<surface mesh="silverCandelabraMesh" mask="Objects/Dye/sil_mm.dds">
+					<emission material="adamantine" gain="0.207843"/>
+					<emission material="glimmersteel" gain="0.560784"/>
+				</surface>
+			</finish>
+			<materials for="silver" original="true">Silver lumps = 25</materials>
+			<materials for="brass">Brass lumps = 25</materials>
+			<materials for="bronze">Bronze lumps = 25</materials>
+			<materials for="electrum">Electrum lumps = 25</materials>
+			<materials for="lead">Lead lumps = 2.5</materials>
+			<materials for="steel">Steel lumps = 6.25</materials>
+			<materials for="tin">Tin lumps = 5</materials>
+			<materials for="zinc">Zinc lumps = 2.5</materials>
+			<materials for="adamantine">Adamantine lumps = 6.25</materials>
+			<materials for="glimmersteel">Glimmersteel lumps = 6.25</materials>
+			<category>Lamps</category>
+		</object>
+		<object name="Empyrean candelabra" shortname="eCandel" type="normal">
+			<model location="Objects/Candelabra_silver.wom">
+				<override mesh="silverCandelabraMesh" texture="Objects/Dye/empcandelabra.dds"/>
+			</model>
+			<finish palette="metal">
+				<surface mesh="silverCandelabraMesh" mask="Objects/Dye/sil_mm.dds"/>
+			</finish>
+			<materials for="*">
+				Empyrean lumps = 50
+			</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Iron candelabra" shortname="iCandel" type="normal">
 			<model location="Objects/Candelabra_iron.wom"/>
+			<variants name="Candelabra" label="Metal">
+				<variant name="Iron" object="iCandel" swatch="A2A3A5"/>
+				<variant name="Brass" object="sCandel" material="brass" default="false"/>
+				<variant name="Bronze" object="sCandel" material="bronze" default="false"/>
+				<variant name="Copper" object="cCandel" swatch="754924"/>
+				<variant name="Electrum" object="sCandel" material="electrum" default="false"/>
+				<variant name="Gold" object="gCandel" swatch="9D7622"/>
+				<variant name="Lead" object="sCandel" material="lead" default="false"/>
+				<variant name="Silver" object="sCandel" material="silver"/>
+				<variant name="Steel" object="sCandel" material="steel" default="false"/>
+				<variant name="Tin" object="sCandel" material="tin" default="false"/>
+				<variant name="Zinc" object="sCandel" material="zinc" default="false"/>
+				<variant name="Adamantine" object="sCandel" material="adamantine" default="false"/>
+				<variant name="Glimmersteel" object="sCandel" material="glimmersteel" default="false"/>
+				<variant name="Seryll" object="s2Candel" material="seryll"/>
+				<variant name="Empyrean" object="eCandel" material="empyrean"/>
+			</variants>
+			<materials for="*">
+				Iron lumps = 2.5
+			</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Seryll candelabra" shortname="s2Candel" type="normal">
 			<model location="Objects/Candelabra_silver.wom">
 				<override mesh="silverCandelabraMesh" texture="Objects/seryllcandelabra.dds"/>
 			</model>
+			<finish palette="metal">
+				<surface mesh="silverCandelabraMesh" mask="Objects/Dye/sil_mm.dds" materialTexture="Objects/silvercandelabra.dds"/>
+			</finish>
+			<materials for="*">
+				Seryll lumps = 2.5
+			</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Copper hanging lamp" shortname="chLamp" type="normal">
 			<model location="Objects/Copper_Pole.wom"/>
-			<materials>
-				Logs = 1,
-				Copper hanging lamp heads = 1
-			</materials>
+			<finish palette="metal" primary="Light" primaryGrams="100">
+				<light x="0.0" y="1.4785" z="0.3152" range="19.1" intensity="0.5"/>
+				<surface mesh="Copper_HeadMesh" mask="Objects/Dye/gm_m.dds" materialTexture="Objects/Dye/COPPER2.dds"/>
+			</finish>
+			<materials for="copper" original="true">Logs = 1, Copper hanging lamp heads = 1</materials>
+			<materials for="lead">Logs = 1, Lead hanging lamp heads = 1</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Gold hanging lamp" shortname="ghLamp" type="normal">
 			<model location="Objects/Gold_Pole.wom"/>
-			<materials>
-				Logs = 1,
-				Gold hanging lamp heads = 1
-			</materials>
+			<finish palette="metal" primary="Light" primaryGrams="100">
+				<light x="0.0" y="1.8167" z="0.3155" range="19.1" intensity="0.5"/>
+				<surface mesh="Gold_PoleMesh" mask="Objects/Dye/gm_m.dds" materialTexture="Objects/Dye/GoldLamp.dds"/>
+			</finish>
+			<materials for="gold" original="true">Logs = 1, Gold hanging lamp heads = 1</materials>
+			<materials for="glimmersteel">Logs = 1, Glimmersteel hanging lamp heads = 1</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Iron lamp" shortname="iLamp" type="normal">
-			<model location="Objects/Iron_Post.wom"/>
-			<materials>
-				Logs = 1,
-				Iron lamp heads = 1
-			</materials>
+			<model location="Objects/Iron_Post.wom">
+				<override mesh="LampMesh" texture="Objects/Dye/LightPost.dds"/>
+			</model>
+			<finish palette="metal" primary="Light" primaryGrams="100">
+				<light x="0.0" y="1.7075" z="0.0" range="19.1" intensity="3.1"/>
+				<surface mesh="GlassMesh" litTexture="Objects/Dye/LightPost_Glass_On.dds" litEmission="0.6"/>
+				<surface mesh="LampMesh" mask="Objects/Dye/LightPost_mm.dds"/>
+			</finish>
+			<variants name="Street lamp" label="Metal">
+				<variant name="Iron" object="iLamp" material="iron"/>
+				<variant name="Brass" object="bLamp" material="brass"/>
+				<variant name="Bronze" object="iLamp" material="bronze" default="false"/>
+				<variant name="Copper" object="bLamp" material="copper" default="false"/>
+				<variant name="Electrum" object="iLamp" material="electrum" default="false"/>
+				<variant name="Gold" object="bLamp" material="gold" default="false"/>
+				<variant name="Lead" object="iLamp" material="lead" default="false"/>
+				<variant name="Silver" object="bLamp" material="silver" default="false"/>
+				<variant name="Steel" object="iLamp" material="steel" default="false"/>
+				<variant name="Tin" object="iLamp" material="tin" default="false"/>
+				<variant name="Zinc" object="iLamp" material="zinc" default="false"/>
+				<variant name="Adamantine" object="bLamp" material="adamantine" default="false"/>
+				<variant name="Glimmersteel" object="bLamp" material="glimmersteel" default="false"/>
+				<variant name="Seryll" object="bLamp" material="seryll" default="false"/>
+				<variant name="Empyrean" object="iLamp" material="empyrean" default="false"/>
+			</variants>
+			<materials for="iron" original="true">Logs = 1, Iron lamp heads = 1</materials>
+			<materials for="bronze">Logs = 1, Bronze lamp heads = 1</materials>
+			<materials for="electrum">Logs = 1, Electrum lamp heads = 1</materials>
+			<materials for="lead">Logs = 1, Lead lamp heads = 1</materials>
+			<materials for="steel">Logs = 1, Steel lamp heads = 1</materials>
+			<materials for="tin">Logs = 1, Tin lamp heads = 1</materials>
+			<materials for="zinc">Logs = 1, Zinc lamp heads = 1</materials>
+			<materials for="empyrean">Logs = 1, Empyrean lamp heads = 1</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Iron imperial lamp" shortname="iiLamp" type="normal">
-			<model location="Objects/Iron_Post_Iron.wom"/>
-			<materials>
-				Iron lumps = 25,
-				Iron imperial lamp heads = 1
-			</materials>
+			<model location="Objects/Iron_Post_Iron.wom">
+				<override mesh="lampHeadMesh" texture="Objects/Dye/LightPost.dds"/>
+			</model>
+			<finish displayName="Imperial lamp" palette="metal" primary="Light" primaryGrams="100">
+				<light x="0.0" y="1.7156" z="0.0" range="19.1" intensity="3.1"/>
+				<surface mesh="GlassMesh" litTexture="Objects/Dye/LightPost_Glass_On.dds" litEmission="0.6"/>
+				<surface mesh="lampPostMesh" mask="Objects/Dye/gm_m.dds"/>
+				<surface mesh="lampHeadMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="iron" original="true">Iron lumps = 24.2, Iron imperial lamp heads = 1</materials>
+			<materials for="brass">Brass lumps = 242, Brass imperial lamp heads = 1</materials>
+			<materials for="bronze">Bronze lumps = 242, Bronze imperial lamp heads = 1</materials>
+			<materials for="copper">Copper lumps = 24.2, Copper imperial lamp heads = 1</materials>
+			<materials for="electrum">Electrum lumps = 242, Electrum imperial lamp heads = 1</materials>
+			<materials for="gold">Gold lumps = 242, Gold imperial lamp heads = 1</materials>
+			<materials for="lead">Lead lumps = 24.2, Lead imperial lamp heads = 1</materials>
+			<materials for="silver">Silver lumps = 242, Silver imperial lamp heads = 1</materials>
+			<materials for="steel">Steel lumps = 60.5, Steel imperial lamp heads = 1</materials>
+			<materials for="tin">Tin lumps = 48.4, Tin imperial lamp heads = 1</materials>
+			<materials for="zinc">Zinc lumps = 24.2, Zinc imperial lamp heads = 1</materials>
+			<materials for="adamantine">Adamantine lumps = 60.5, Adamantine imperial lamp heads = 1</materials>
+			<materials for="glimmersteel">Glimmersteel lumps = 60.5, Glimmersteel imperial lamp heads = 1</materials>
+			<materials for="seryll">Seryll lumps = 24.2, Seryll imperial lamp heads = 1</materials>
+			<materials for="empyrean">Empyrean lumps = 484, Empyrean imperial lamp heads = 1</materials>
 			<category>Lamps</category>
 		</object>
 		<object name="Iron torch lamp" shortname="itLamp" type="normal">
-			<model location="Objects/Iron_Torch.wom"/>
-			<materials>
-				Logs = 1,
-				Metal torches = 1
-			</materials>
+			<model location="Objects/Iron_Torch.wom">
+				<override mesh="Iron_TorchMesh" texture="Objects/Dye/Iron_Torch.dds" alphaCutoff="0.7"/>
+			</model>
+			<finish displayName="Torch lamp" palette="metal" primary="Light" primaryGrams="100">
+				<light x="0.0" y="1.607" z="0.1605" range="19.1" intensity="0.12"/>
+				<surface mesh="Iron_TorchMesh" mask="Objects/Dye/Iron_Torch_mm.dds"/>
+			</finish>
+			<materials for="iron" original="true">Logs = 1, Iron torches = 1</materials>
+			<materials for="brass">Logs = 1, Brass torches = 1</materials>
+			<materials for="bronze">Logs = 1, Bronze torches = 1</materials>
+			<materials for="copper">Logs = 1, Copper torches = 1</materials>
+			<materials for="electrum">Logs = 1, Electrum torches = 1</materials>
+			<materials for="gold">Logs = 1, Gold torches = 1</materials>
+			<materials for="lead">Logs = 1, Lead torches = 1</materials>
+			<materials for="silver">Logs = 1, Silver torches = 1</materials>
+			<materials for="steel">Logs = 1, Steel torches = 1</materials>
+			<materials for="tin">Logs = 1, Tin torches = 1</materials>
+			<materials for="zinc">Logs = 1, Zinc torches = 1</materials>
+			<materials for="adamantine">Logs = 1, Adamantine torches = 1</materials>
+			<materials for="glimmersteel">Logs = 1, Glimmersteel torches = 1</materials>
+			<materials for="seryll">Logs = 1, Seryll torches = 1</materials>
+			<materials for="empyrean">Logs = 1, Empyrean torches = 1</materials>
 			<category>Lamps</category>
 		</object>
 
@@ -8390,6 +9331,27 @@
 			<model location="Objects/CopperBrazier.wom">
 				<tex location="Objects/copperBrazier.dds" normal="Objects/copperBrazier_n.dds"/>
 			</model>
+			<finish palette="metal">
+				<surface mesh="FireBowlMesh" mask="Objects/Dye/copperBrazier_pm.dds" materialTexture="Objects/Dye/copperBrazier.dds">
+					<emission material="adamantine" gain="0.207843"/>
+					<emission material="glimmersteel" gain="0.560784"/>
+				</surface>
+			</finish>
+			<materials for="copper" original="true">Brazier stands = 3, Copper brazier bowls = 1</materials>
+			<materials for="iron">Brazier stands = 3, Iron brazier bowls = 1</materials>
+			<materials for="brass">Brazier stands = 3, Brass brazier bowls = 1</materials>
+			<materials for="bronze">Brazier stands = 3, Bronze brazier bowls = 1</materials>
+			<materials for="electrum">Brazier stands = 3, Electrum brazier bowls = 1</materials>
+			<materials for="gold">Brazier stands = 3, Gold brazier bowls = 1</materials>
+			<materials for="lead">Brazier stands = 3, Lead brazier bowls = 1</materials>
+			<materials for="silver">Brazier stands = 3, Silver brazier bowls = 1</materials>
+			<materials for="steel">Brazier stands = 3, Steel brazier bowls = 1</materials>
+			<materials for="tin">Brazier stands = 3, Tin brazier bowls = 1</materials>
+			<materials for="zinc">Brazier stands = 3, Zinc brazier bowls = 1</materials>
+			<materials for="adamantine">Brazier stands = 3, Adamantine brazier bowls = 1</materials>
+			<materials for="glimmersteel">Brazier stands = 3, Glimmersteel brazier bowls = 1</materials>
+			<materials for="seryll">Brazier stands = 3, Seryll brazier bowls = 1</materials>
+			<materials for="empyrean">Brazier stands = 3, Empyrean brazier bowls = 1</materials>
 			<category>Braziers</category>
 		</object>
 
@@ -8398,9 +9360,19 @@
 			<model location="Objects/Braziers/BrazierPillar.wom">
 				<tex location="Objects/Braziers/brazierPillar.dds" normal="Objects/Braziers/brazierPillar_n.dds"/>
 			</model>
-			<materials>
+			<variants name="Brazier pillar" label="Material">
+				<variant name="Marble" object="mBrazier" swatch="E8E5DB"/>
+				<variant name="Stone" object="mBrazierStone" swatch="918D84"/>
+				<variant name="Rendered" object="mBrazierRend" swatch="DBCDB6"/>
+				<variant name="Pottery" object="mBrazierPott" swatch="B36141"/>
+				<variant name="Rounded" object="mBrazierRounded" swatch="917C69"/>
+				<variant name="Sandstone" object="mBrazierSand" swatch="C99B67"/>
+				<variant name="Slate" object="mBrazierSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Marble bricks = 50,
 				Mortar = 50,
-				Marble bricks = 50
+				Large gold brazier bowls = 1
 			</materials>
 			<category>Braziers</category>
 		</object>
@@ -8409,6 +9381,11 @@
 				<override mesh="goldFirePillarMesh" texture="Objects/Braziers/firepillar_stone.dds"/>
 				<tex location="Objects/Braziers/brazierPillar.dds" normal="Objects/Braziers/brazierPillar_n.dds"/>
 			</model>
+			<materials for="*">
+				Stone bricks = 50,
+				Mortar = 50,
+				Large gold brazier bowls = 1
+			</materials>
 			<category>Braziers</category>
 		</object>
 		<object name="Rendered brazier pillar" shortname="mBrazierRend" type="normal">
@@ -8416,6 +9393,12 @@
 				<override mesh="goldFirePillarMesh" texture="Objects/Braziers/firepillar_render.dds"/>
 				<tex location="Objects/Braziers/brazierPillar.dds" normal="Objects/Braziers/brazierPillar_n.dds"/>
 			</model>
+			<materials for="*">
+				Stone bricks = 50,
+				Mortar = 50,
+				Large gold brazier bowls = 1,
+				Clay = 1
+			</materials>
 			<category>Braziers</category>
 		</object>
 		<object name="Pottery brick brazier pillar" shortname="mBrazierPott" type="normal">
@@ -8423,6 +9406,11 @@
 				<override mesh="goldFirePillarMesh" texture="Objects/Braziers/firepillar_brick.dds"/>
 				<tex location="Objects/Braziers/brazierPillar.dds" normal="Objects/Braziers/brazierPillar_n.dds"/>
 			</model>
+			<materials for="*">
+				Pottery bricks = 50,
+				Mortar = 50,
+				Large gold brazier bowls = 1
+			</materials>
 			<category>Braziers</category>
 		</object>
 		<object name="Rounded stone brazier pillar" shortname="mBrazierRounded" type="normal">
@@ -8430,6 +9418,11 @@
 				<override mesh="goldFirePillarMesh" texture="Objects/Braziers/firepillar_rounded.dds"/>
 				<tex location="Objects/Braziers/brazierPillar.dds" normal="Objects/Braziers/brazierPillar_n.dds"/>
 			</model>
+			<materials for="*">
+				Rounded stones = 50,
+				Mortar = 50,
+				Large gold brazier bowls = 1
+			</materials>
 			<category>Braziers</category>
 		</object>
 		<object name="Sandstone brazier pillar" shortname="mBrazierSand" type="normal">
@@ -8437,6 +9430,11 @@
 				<override mesh="goldFirePillarMesh" texture="Objects/Braziers/firepillar_sand.dds"/>
 				<tex location="Objects/Braziers/brazierPillar.dds" normal="Objects/Braziers/brazierPillar_n.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone bricks = 50,
+				Mortar = 50,
+				Large gold brazier bowls = 1
+			</materials>
 			<category>Braziers</category>
 		</object>
 		<object name="Slate brazier pillar" shortname="mBrazierSlate" type="normal">
@@ -8444,6 +9442,11 @@
 				<override mesh="goldFirePillarMesh" texture="Objects/Braziers/firepillar_slate.dds"/>
 				<tex location="Objects/Braziers/brazierPillar.dds" normal="Objects/Braziers/brazierPillar_n.dds"/>
 			</model>
+			<materials for="*">
+				Slate bricks = 50,
+				Mortar = 50,
+				Large gold brazier bowls = 1
+			</materials>
 			<category>Braziers</category>
 		</object>
 
@@ -8451,35 +9454,74 @@
 
 		<object name="Large anvil" shortname="lAnvil" type="normal">
 			<model location="Objects/Anvil_large.wom">
-				<tex location="Objects/Anvil_256.png" normal="Objects/Anvil_256_n.dds"/>
+				<override mesh="Anvil_largeMesh" texture="Objects/Dye/Anvil_256.dds" normal="Objects/Anvil_256_n.dds"/>
 			</model>
-			<materials>
-				Iron lumps = 10
-			</materials>
+			<finish palette="metal">
+				<surface mesh="Anvil_largeMesh" mask="Objects/Dye/anvil_pm.dds"/>
+			</finish>
+			<materials for="iron" original="true">Iron lumps = 10</materials>
+			<materials for="brass">Brass lumps = 100</materials>
+			<materials for="bronze">Bronze lumps = 100</materials>
+			<materials for="copper">Copper lumps = 10</materials>
+			<materials for="electrum">Electrum lumps = 100</materials>
+			<materials for="gold">Gold lumps = 100</materials>
+			<materials for="lead">Lead lumps = 10</materials>
+			<materials for="silver">Silver lumps = 100</materials>
+			<materials for="steel">Steel lumps = 25</materials>
+			<materials for="tin">Tin lumps = 20</materials>
+			<materials for="zinc">Zinc lumps = 10</materials>
+			<materials for="adamantine">Adamantine lumps = 25</materials>
+			<materials for="glimmersteel">Glimmersteel lumps = 25</materials>
+			<materials for="seryll">Seryll lumps = 10</materials>
+			<materials for="empyrean">Empyrean lumps = 200</materials>
 			<category>Anvils</category>
 			<category>Materials/Iron</category>
 		</object>
 		<object name="Small anvil" shortname="sAnvil" type="normal">
 			<model location="Objects/Anvil_small.wom">
-				<tex location="Objects/Anvil_256.png" normal="Objects/Anvil_256_n.dds"/>
+				<override mesh="Anvil_smallMesh" texture="Objects/Dye/Anvil_256.dds" normal="Objects/Anvil_256_n.dds"/>
 			</model>
-			<materials>
-				Iron lumps = 2
-			</materials>
+			<finish palette="metal">
+				<surface mesh="Anvil_smallMesh" mask="Objects/Dye/anvil_pm.dds"/>
+			</finish>
+			<materials for="iron" original="true">Iron lumps = 2</materials>
+			<materials for="brass">Brass lumps = 20</materials>
+			<materials for="bronze">Bronze lumps = 20</materials>
+			<materials for="copper">Copper lumps = 2</materials>
+			<materials for="electrum">Electrum lumps = 20</materials>
+			<materials for="gold">Gold lumps = 20</materials>
+			<materials for="lead">Lead lumps = 2</materials>
+			<materials for="silver">Silver lumps = 20</materials>
+			<materials for="steel">Steel lumps = 5</materials>
+			<materials for="tin">Tin lumps = 4</materials>
+			<materials for="zinc">Zinc lumps = 2</materials>
+			<materials for="adamantine">Adamantine lumps = 5</materials>
+			<materials for="glimmersteel">Glimmersteel lumps = 5</materials>
+			<materials for="seryll">Seryll lumps = 2</materials>
+			<materials for="empyrean">Empyrean lumps = 40</materials>
 			<category>Anvils</category>
 			<category>Materials/Iron</category>
 		</object>
 
 		<object name="Small colourful carpet" shortname="sCarpet" type="normal">
-			<model location="Objects/Carpet1.wom"/>
+			<model location="Objects/Dye/Rug1.wom"/>
+			<finish primary="Base" primaryGrams="500" secondary="Trim" secondaryGrams="150">
+				<surface mesh="Rug1Mesh" mask="Objects/Dye/rug1_pm.dds"/>
+			</finish>
 			<category>Rugs and carpets</category>
 		</object>
 		<object name="Medium colourful carpet" shortname="mCarpet" type="normal">
-			<model location="Objects/Carpet2.wom"/>
+			<model location="Objects/Dye/Rug2.wom"/>
+			<finish primary="Base" primaryGrams="750" secondary="Trim" secondaryGrams="225">
+				<surface mesh="Rug150Mesh" mask="Objects/Dye/rug2_pm.dds"/>
+			</finish>
 			<category>Rugs and carpets</category>
 		</object>
 		<object name="Large colourful carpet" shortname="lCarpet" type="normal">
-			<model location="Objects/Carpet3.wom"/>
+			<model location="Objects/Dye/Rug3.wom"/>
+			<finish primary="Base" primaryGrams="1000" secondary="Trim" secondaryGrams="300">
+				<surface mesh="polySurface2Mesh" mask="Objects/Dye/rug3_pm.dds"/>
+			</finish>
 			<category>Rugs and carpets</category>
 		</object>
 		<object name="Meditation rug" shortname="mRug" type="normal">
@@ -8682,6 +9724,7 @@
 			<model location="Objects/TallBanners/freedom_tall_banner.wom">
 				<tex location="Objects/TallBanners/tall_banner_Free.dds" normal="Objects/Jackal/banner_n.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8691,6 +9734,7 @@
 		</object>
 		<object name="Jenn-Kellon tall banner" shortname="tbJK" type="normal">
 			<model location="Objects/TallBanners/jk_tall_banner.wom"/>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8700,6 +9744,7 @@
 		</object>
 		<object name="Horde of the Summoned tall banner" shortname="tbHoTS" type="normal">
 			<model location="Objects/TallBanners/hots_tall_banner.wom"/>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8709,6 +9754,7 @@
 		</object>
 		<object name="Mol-Rehan tall banner" shortname="tbMR" type="normal">
 			<model location="Objects/TallBanners/mr_tall_banner.wom"/>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8720,6 +9766,7 @@
 			<model location="Objects/TallBanners/jk_tall_banner.wom">
 				<override mesh="jk_tall_BannerMesh" texture="Objects/TallBanners/Tall_Banner_TRR.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8729,8 +9776,9 @@
 		</object>
 		<object name="Black Legion tall banner" shortname="tbBL" type="normal">
 			<model location="Objects/TallBanners/hots_tall_banner.wom">
-				<override mesh="hots_tall_bannerMesh" texture="Objects/TallBanners/tall_Banner_blac.dds"/>
+				<override mesh="hots_tall_bannerMesh" texture="Objects/TallBanners/tall_banner_blac.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8740,8 +9788,9 @@
 		</object>
 		<object name="Ebonaura tall banner" shortname="tbEbon" type="normal">
 			<model location="Objects/TallBanners/hots_tall_banner.wom">
-				<override mesh="hots_tall_bannerMesh" texture="Objects/TallBanners/tall_Banner_ebon.dds"/>
+				<override mesh="hots_tall_bannerMesh" texture="Objects/TallBanners/tall_banner_ebon.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8751,8 +9800,9 @@
 		</object>
 		<object name="Empire of Mol Rehan tall banner" shortname="tbEMR" type="normal">
 			<model location="Objects/TallBanners/mr_tall_banner.wom">
-				<override mesh="mr_tall_BannerMesh" texture="Objects/TallBanners/tall_Banner_empi.dds"/>
+				<override mesh="mr_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_empi.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8762,8 +9812,9 @@
 		</object>
 		<object name="Jenn Kellon tall banner" shortname="tbJKPMK" type="normal">
 			<model location="Objects/TallBanners/jk_tall_banner.wom">
-				<override mesh="jk_tall_BannerMesh" texture="Objects/TallBanners/tall_Banner_zjen.dds"/>
+				<override mesh="jk_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_zjen.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8773,8 +9824,9 @@
 		</object>
 		<object name="Valhalla Descendants tall banner" shortname="tbVD" type="normal">
 			<model location="Objects/TallBanners/jk_tall_banner.wom">
-				<override mesh="jk_tall_BannerMesh" texture="Objects/TallBanners/tall_Banner_yval.dds"/>
+				<override mesh="jk_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_yval.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8784,8 +9836,9 @@
 		</object>
 		<object name="Valhalla Descendants tall banner (old)" shortname="tbVDold" type="normal">
 			<model location="Objects/TallBanners/jk_tall_banner.wom">
-				<override mesh="jk_tall_BannerMesh" texture="Objects/TallBanners/tall_Banner_valh.dds"/>
+				<override mesh="jk_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_valh.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8794,9 +9847,10 @@
 			<category>Kingdoms/Valhalla Descendants</category>
 		</object>
 		<object name="Legion of Anubis tall banner" shortname="tbLA" type="normal">
-			<model location="Objects/TallBanners/hots_tall_banner.wom">
-				<override mesh="hots_tall_bannerMesh" texture="Objects/TallBanners/tall_banner_legi.dds"/>
+			<model location="Objects/TallBanners/mr_tall_banner.wom">
+				<override mesh="mr_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_legi.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8806,8 +9860,9 @@
 		</object>
 		<object name="Apocalypse Order tall banner" shortname="tbAO" type="normal">
 			<model location="Objects/TallBanners/hots_tall_banner.wom">
-				<override mesh="hots_tall_bannerMesh" texture="Objects/TallBanners/tall_banner_apoc.dds"/>
+				<override mesh="hots_tall_bannerMesh" texture="Objects/TallBanners/tall_banner_apoc.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8816,9 +9871,11 @@
 			<category>Kingdoms/Apocalypse Order</category>
 		</object>
 		<object name="The Crusaders tall banner" shortname="tbTC" type="normal">
-			<model location="Objects/TallBanners/mr_tall_banner.wom">
-				<override mesh="mr_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_crus.dds"/>
+			<model location="Objects/TallBanners/jk_tall_banner.wom">
+				<override mesh="jk_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_crus.dds"/>
+				<override mesh="jk_EagleMesh" texture="Objects/TallBanners/silver_eagle_256.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8830,6 +9887,7 @@
 			<model location="Objects/TallBanners/hots_tall_banner.wom">
 				<override mesh="hots_tall_bannerMesh" texture="Objects/TallBanners/tall_banner_drea.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8839,8 +9897,9 @@
 		</object>
 		<object name="Crow Kingdom tall banner" shortname="tbCK" type="normal">
 			<model location="Objects/TallBanners/mr_tall_banner.wom">
-				<override mesh="mr_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_crow.dds"/>
+				<override mesh="mr_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_crow.dds" alphaCutoff="0.7"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8852,6 +9911,7 @@
 			<model location="Objects/TallBanners/jk_tall_banner.wom">
 				<override mesh="jk_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_wurm.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8863,6 +9923,7 @@
 			<model location="Objects/TallBanners/hots_tall_banner.wom">
 				<override mesh="hots_tall_bannerMesh" texture="Objects/TallBanners/tall_banner_mace.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8874,6 +9935,7 @@
 			<model location="Objects/TallBanners/mr_tall_banner.wom">
 				<override mesh="mr_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_pand.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8885,6 +9947,7 @@
 			<model location="Objects/TallBanners/mr_tall_banner.wom">
 				<override mesh="mr_tall_BannerMesh" texture="Objects/TallBanners/tall_banner_chee.dds"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8894,12 +9957,16 @@
 		</object>
 
 		<object name="Blank banner" shortname="bBlank" type="normal">
-			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/Banner5.dds"/>
+			<model location="Objects/Banners/Banner_plain.wom">
+				<tex location="Objects/Banners/Banner5.dds" alphaCutoff="0.7"/>
 			</model>
-			<materials>
-				Shaft = 1,
-				Square piece of cloth = 1
+			<finish palette="wood" primary="Dye" primaryGrams="166">
+				<surface mesh="PoleMesh" mask="Objects/Dye/pole_m.dds"/>
+				<surface mesh="ClothMesh" mask="Objects/Dye/banner_m.dds"/>
+			</finish>
+			<materials for="*">
+				Shafts = 1,
+				Square pieces of cloth = 5
 			</materials>
 			<category>Banners</category>
 		</object>
@@ -8907,6 +9974,7 @@
 			<model location="Objects/Banners/Banner_main.wom">
 				<override mesh="Cloth1Mesh" texture="Objects/Banners/Banner4.png"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8918,6 +9986,7 @@
 			<model location="Objects/Banners/Banner_main.wom">
 				<override mesh="Cloth1Mesh" texture="Objects/Banners/Banner3.png"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8929,6 +9998,7 @@
 			<model location="Objects/Banners/Banner_main.wom">
 				<override mesh="Cloth1Mesh" texture="Objects/Banners/Banner2.png"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8940,6 +10010,7 @@
 			<model location="Objects/Banners/Banner_main.wom">
 				<override mesh="Cloth1Mesh" texture="Objects/Banners/Banner.png"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8949,8 +10020,9 @@
 		</object>
 		<object name="The Roman Republic banner" shortname="bTRR" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/Banner_TRR.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/Banner_TRR.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8960,8 +10032,9 @@
 		</object>
 		<object name="Black Legion banner" shortname="bBL" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/blac_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/blac_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8971,8 +10044,9 @@
 		</object>
 		<object name="Ebonaura banner" shortname="bEbon" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/ebon_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/ebon_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8982,8 +10056,9 @@
 		</object>
 		<object name="Empire of Mol Rehan banner" shortname="bEMR" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/empi_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/empi_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -8993,8 +10068,9 @@
 		</object>
 		<object name="Jenn Kellon banner" shortname="bJKPMK" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/jenn_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/jenn_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9004,8 +10080,9 @@
 		</object>
 		<object name="Valhalla Descendants banner" shortname="bVD" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/yval_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/yval_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9015,8 +10092,9 @@
 		</object>
 		<object name="Valhalla Descendants banner (old)" shortname="bVDold" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/valh_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/valh_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9026,8 +10104,9 @@
 		</object>
 		<object name="Legion of Anubis banner" shortname="bLA" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/anub_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/anub_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9037,8 +10116,9 @@
 		</object>
 		<object name="Apocalypse Order banner" shortname="bAO" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/apoc_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/apoc_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9048,8 +10128,9 @@
 		</object>
 		<object name="The Crusaders banner" shortname="bTC" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/crus_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/crus_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9059,8 +10140,9 @@
 		</object>
 		<object name="Dreadnaught Dynasty banner" shortname="bDD" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/drea_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/drea_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9070,8 +10152,9 @@
 		</object>
 		<object name="Crow Kingdom banner" shortname="bCK" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/crow_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/crow_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9081,8 +10164,9 @@
 		</object>
 		<object name="Wurm University banner" shortname="bWU" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/banner_wurm.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/banner_wurm.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9092,8 +10176,9 @@
 		</object>
 		<object name="Teutonic Knights banner" shortname="bTK" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/fluf_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/fluf_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9103,8 +10188,9 @@
 		</object>
 		<object name="Kingdom of Sol banner" shortname="bKoS" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/kos_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/kos_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9114,8 +10200,9 @@
 		</object>
 		<object name="Macedon banner" shortname="bMace" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/mace_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/mace_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9125,8 +10212,9 @@
 		</object>
 		<object name="Pandemonium banner" shortname="bPand" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/pand_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/pand_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9136,8 +10224,9 @@
 		</object>
 		<object name="Cheese banner" shortname="bCheese" type="normal">
 			<model location="Objects/Banners/Banner_main.wom">
-				<override mesh="Cloth1Mesh" texture="Objects/Banners/chee_banner.dds"/>
+				<override mesh="Cloth1Mesh" texture="Objects/Banners/chee_banner.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank banner"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9148,8 +10237,11 @@
 
 		<object name="Blank flag" shortname="fBlank" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/Flag5.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/Flag5.dds" alphaCutoff="0.7"/>
 			</model>
+			<finish primary="Dye" primaryGrams="166">
+				<surface mesh="Flag_flagMesh" mask="Objects/Dye/flag_m.dds"/>
+			</finish>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9160,6 +10252,7 @@
 			<model location="Objects/Flags/Flag_main.wom">
 				<override mesh="Flag_flagMesh" texture="Objects/Flags/Flag4.png"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9171,6 +10264,7 @@
 			<model location="Objects/Flags/Flag_main.wom">
 				<override mesh="Flag_flagMesh" texture="Objects/Flags/Flag3.png"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9182,6 +10276,7 @@
 			<model location="Objects/Flags/Flag_main.wom">
 				<override mesh="Flag_flagMesh" texture="Objects/Flags/Flag2.png"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9193,6 +10288,7 @@
 			<model location="Objects/Flags/Flag_main.wom">
 				<override mesh="Flag_flagMesh" texture="Objects/Flags/Flag.png"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9202,8 +10298,9 @@
 		</object>
 		<object name="The Roman Republic flag" shortname="fTRR" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/Flag_TRR.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/Flag_TRR.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9213,8 +10310,9 @@
 		</object>
 		<object name="Black Legion flag" shortname="fBL" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/blac_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/blac_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9224,8 +10322,9 @@
 		</object>
 		<object name="Ebonaura flag" shortname="fEbon" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/ebon_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/ebon_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9235,8 +10334,9 @@
 		</object>
 		<object name="Empire of Mol Rehan flag" shortname="fEMR" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/empi_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/empi_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9246,8 +10346,9 @@
 		</object>
 		<object name="Jenn Kellon flag" shortname="fJKPMK" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/jenn_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/jenn_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9257,8 +10358,9 @@
 		</object>
 		<object name="Valhalla Descendants flag" shortname="fVD" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/yval_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/yval_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9268,8 +10370,9 @@
 		</object>
 		<object name="Valhalla Descendants flag (old)" shortname="fVDold" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/valh_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/valh_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9279,8 +10382,9 @@
 		</object>
 		<object name="Legion of Anubis flag" shortname="fLA" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/anub_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/anub_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9290,8 +10394,9 @@
 		</object>
 		<object name="Apocalypse Order flag" shortname="fAO" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/apoc_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/apoc_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9301,8 +10406,9 @@
 		</object>
 		<object name="The Crusaders flag" shortname="fTC" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/crus_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/crus_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9312,8 +10418,9 @@
 		</object>
 		<object name="Dreadnaught Dynasty flag" shortname="fDD" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/drea_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/drea_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9323,8 +10430,9 @@
 		</object>
 		<object name="Crow Kingdom flag" shortname="fCK" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/flag_crow.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/flag_crow.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9334,8 +10442,9 @@
 		</object>
 		<object name="Wurm University flag" shortname="fWU" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/flag_wurm.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/flag_wurm.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9345,8 +10454,9 @@
 		</object>
 		<object name="Teutonic Knights flag" shortname="fTK" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/fluf_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/fluf_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9356,8 +10466,9 @@
 		</object>
 		<object name="Kingdom of Sol flag" shortname="fKoS" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/kos_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/kos_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9367,8 +10478,9 @@
 		</object>
 		<object name="Macedon flag" shortname="fMace" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/mace_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/mace_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9378,8 +10490,9 @@
 		</object>
 		<object name="Pandemonium flag" shortname="fPand" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/pand_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/pand_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9389,8 +10502,9 @@
 		</object>
 		<object name="Cheese flag" shortname="fCheese" type="normal">
 			<model location="Objects/Flags/Flag_main.wom">
-				<override mesh="Flag_flagMesh" texture="Objects/Flags/chee_flag.dds"/>
+				<override mesh="Flag_flagMesh" texture="Objects/Flags/chee_flag.dds" alphaCutoff="0.9"/>
 			</model>
+			<finish reason="Use a blank flag"/>
 			<materials>
 				Shaft = 1,
 				Square piece of cloth = 1
@@ -9400,8 +10514,13 @@
 		</object>
 
 		<object name="Bee hive" shortname="hive" type="normal">
-			<model location="Objects/Hive.wom"/>
-			<materials>
+			<model location="Objects/Hive.wom">
+				<override mesh="HiveMesh" texture="Objects/Dye/hive.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="HiveMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
 				Shafts = 4,
 				Planks = 11,
 				Small nails = 1
@@ -9413,10 +10532,22 @@
 			<model location="Objects/PetBowl/petBowl.wom">
 				<tex location="Objects/PetBowl/bowl.dds" normal="Objects/PetBowl/bowl_n.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="120">
+				<surface mesh="BowlMesh" solid="primary"/>
+			</finish>
 			<category>Misc</category>
 		</object>
 		<object name="Gravestone, stone" shortname="graves" type="normal">
 			<model location="Objects/Gravestones/Gravestone.wom"/>
+			<variants name="Gravestone" label="Material">
+				<variant name="Stone" object="graves" swatch="918D84"/>
+				<variant name="Sandstone" object="gravesSand" swatch="C99B67"/>
+				<variant name="Marble" object="gravesMarble" swatch="E8E5DB"/>
+				<variant name="Slate" object="gravesSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Rock shards = 1
+			</materials>
 			<category>Misc</category>
 			<category>Materials/Stone</category>
 		</object>
@@ -9424,6 +10555,9 @@
 			<model location="Objects/Gravestones/Gravestone.wom">
 				<override mesh="GravestoneMesh" texture="Objects/Gravestones/gravestone_sand.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone shards = 1
+			</materials>
 			<category>Misc</category>
 			<category>Materials/Sandstone</category>
 		</object>
@@ -9431,6 +10565,9 @@
 			<model location="Objects/Gravestones/Gravestone.wom">
 				<override mesh="GravestoneMesh" texture="Objects/Gravestones/gravestone_marble.dds"/>
 			</model>
+			<materials for="*">
+				Marble shards = 1
+			</materials>
 			<category>Misc</category>
 			<category>Materials/Marble</category>
 		</object>
@@ -9438,6 +10575,9 @@
 			<model location="Objects/Gravestones/Gravestone.wom">
 				<override mesh="GravestoneMesh" texture="Objects/Gravestones/gravestone_slate.dds"/>
 			</model>
+			<materials for="*">
+				Slate shards = 1
+			</materials>
 			<category>Misc</category>
 			<category>Materials/Slate</category>
 		</object>
@@ -9445,6 +10585,10 @@
 			<model location="Objects/Pillar/Pillar.wom">
 				<override mesh="PillarMesh" texture="Objects/Pillar/pillar_rock.dds"/>
 			</model>
+			<materials for="*">
+				Stone bricks = 51,
+				Clay = 51
+			</materials>
 			<category>Misc</category>
 			<category>Materials/Stone</category>
 		</object>
@@ -9452,20 +10596,38 @@
 			<model location="Objects/Pillar/Pillar.wom">
 				<override mesh="PillarMesh" texture="Objects/Pillar/pillar_sand.dds"/>
 			</model>
+			<variants name="Pillar" label="Material">
+				<variant name="Stone" object="pillStone" swatch="918D84"/>
+				<variant name="Sandstone" object="pill" swatch="C99B67"/>
+				<variant name="Marble" object="pillMarble" swatch="E8E5DB"/>
+				<variant name="Slate" object="pillSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Sandstone bricks = 51,
+				Clay = 51
+			</materials>
 			<category>Misc</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Sandstone</category>
 		</object>
 		<object name="Pillar, marble" shortname="pillMarble" type="normal">
 			<model location="Objects/Pillar/Pillar.wom"/>
+			<materials for="*">
+				Marble bricks = 51,
+				Clay = 51
+			</materials>
 			<category>Misc</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Marble</category>
 		</object>
 		<object name="Pillar, slate" shortname="pillSlate" type="normal">
 			<model location="Objects/Pillar/Pillar.wom">
 				<override mesh="PillarMesh" texture="Objects/Pillar/pillar_slate.dds"/>
 			</model>
+			<materials for="*">
+				Slate bricks = 51,
+				Clay = 51
+			</materials>
 			<category>Misc</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Slate</category>
 		</object>
 		<object name="Epic portal" shortname="ePortal" type="normal">
 			<model location="Objects/playerportal.wom">
@@ -9507,21 +10669,31 @@
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Floor loom" shortname="loom" type="normal">
-			<model location="Objects/Loom.wom"/>
-			<materials>
-				Shafts = 10,
-				Planks = 3,
+			<model location="Objects/Loom.wom">
+				<override mesh="LoomMesh" texture="Objects/Dye/loom.dds" alphaCutoff="0.7"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="LoomMesh" mask="Objects/Dye/loom_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
+				Planks = 3,
+				Shafts = 10,
 				Strings of cloth = 10
 			</materials>
 			<category>Misc</category>
 			<category>Materials/Wood</category>
 		</object>
 		<object name="Spinning Wheel" shortname="sWheel" type="normal">
-			<model location="Objects/spinningWheel_main.wom"/>
-			<materials>
-				Shafts = 4,
+			<model location="Objects/spinningWheel_main.wom">
+				<override mesh="SpinningWheelMesh" texture="Objects/Dye/sWheel.dds"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="SpinningWheelMesh" mask="Objects/Dye/wheel_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Planks = 6,
+				Shafts = 4,
 				Small nails = 2,
 				Tar = 2
 			</materials>
@@ -9530,10 +10702,13 @@
 		</object>
 		<object name="Press" shortname="press" type="normal">
 			<model location="Objects/papyrusPress.wom"/>
-			<materials>
+			<finish palette="wood">
+				<surface mesh="papyrusPress_mesh1Mesh" mask="Objects/Dye/papyrusPress_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Shafts = 1,
 				Planks = 4,
-				Ribbons = 2,
+				Iron ribbons = 2,
 				Small nails = 2
 			</materials>
 			<category>Misc</category>
@@ -9582,6 +10757,7 @@
 			<model location="Objects/Deed_Marker.wom">
 				<override mesh="DeedmarkerMesh" texture="Objects/Deed_Marker_03.dds"/>
 			</model>
+			<finish reason="Dye unverified"/>
 			<materials>
 				Shafts = 2,
 				Large nails = 1,
@@ -9646,12 +10822,16 @@
 				<tex location="Objects/HitchingPost/post.dds" normal="Objects/HitchingPost/post_n.dds"/>
 				<tex location="Objects/HitchingPost/rope.dds" normal="Objects/HitchingPost/rope_n.dds"/>
 			</model>
-			<materials>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="hitchingPostMesh" mask="Objects/Dye/post_mm.dds"/>
+				<surface mesh="ropeMesh" mask="Objects/Dye/post_mm.dds"/>
+			</finish>
+			<materials for="*">
+				Wooden beams = 3,
+				Iron ribbons = 2,
 				Large nails = 4,
 				Planks = 8,
-				Ribbons = 2,
-				Small nails = 8,
-				Wooden beams = 3
+				Small nails = 8
 			</materials>
 			<category>Misc</category>
 			<category>Materials/Wood</category>
@@ -9661,12 +10841,16 @@
 				<tex location="Objects/HitchingPost/post.dds" normal="Objects/HitchingPost/post_n.dds"/>
 				<tex location="Objects/HitchingPost/rope.dds" normal="Objects/HitchingPost/rope_n.dds"/>
 			</model>
-			<materials>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="hitchingPostFMesh" mask="Objects/Dye/post_mm.dds"/>
+				<surface mesh="ropeMesh" mask="Objects/Dye/post_mm.dds"/>
+			</finish>
+			<materials for="*">
+				Wooden beams = 3,
+				Iron ribbons = 2,
 				Large nails = 4,
 				Planks = 8,
-				Ribbons = 2,
-				Small nails = 8,
-				Wooden beams = 3
+				Small nails = 8
 			</materials>
 			<category>Misc</category>
 			<category>Materials/Wood</category>
@@ -9691,9 +10875,17 @@
 				<tex location="Objects/Fireplaces/forge.jpg" normal="Objects/Fireplaces/forge_n.dds"/>
 				<tex location="Objects/Fireplaces/forgecauldron.jpg" normal="Objects/Fireplaces/forgecauldron_n.dds"/>
 			</model>
-			<materials>
-				Clay = 11,
-				Stone bricks = 11
+			<variants name="Forge" label="Material">
+				<variant name="Stone" object="forge" swatch="918D84"/>
+				<variant name="Pottery" object="forgePott" swatch="B36141"/>
+				<variant name="Rendered" object="forgeRend" swatch="DBCDB6"/>
+				<variant name="Sandstone" object="forgeSand" swatch="C99B67"/>
+				<variant name="Rounded" object="forgeRounded" swatch="917C69"/>
+				<variant name="Slate" object="forgeSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Stone bricks = 11,
+				Clay = 11
 			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Stone</category>
@@ -9719,6 +10911,10 @@
 				<override mesh="ForgeMesh" texture="Objects/Fireplaces/forge_brick.dds"/>
 				<tex location="Objects/Fireplaces/forgecauldron.dds" normal="Objects/Fireplaces/forgecauldron_n.dds"/>
 			</model>
+			<materials for="*">
+				Pottery bricks = 11,
+				Clay = 11
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Pottery</category>
 		</object>
@@ -9727,13 +10923,21 @@
 				<override mesh="ForgeMesh" texture="Objects/Fireplaces/forge_render.dds"/>
 				<tex location="Objects/Fireplaces/forgecauldron.dds" normal="Objects/Fireplaces/forgecauldron_n.dds"/>
 			</model>
+			<materials for="*">
+				Stone bricks = 11,
+				Clay = 12
+			</materials>
 			<category>Furnaces</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Rendered</category>
 		</object>
 		<object name="Forge, sandstone" shortname="forgeSand" type="normal">
 			<model location="Objects/Fireplaces/Forge2.wom">
 				<tex location="Objects/Fireplaces/forgecauldron.dds" normal="Objects/Fireplaces/forgecauldron_n.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone bricks = 11,
+				Clay = 11
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Sandstone</category>
 		</object>
@@ -9742,14 +10946,22 @@
 				<override mesh="ForgeMesh" texture="Objects/Fireplaces/forge_rounded.dds"/>
 				<tex location="Objects/Fireplaces/forgecauldron.dds" normal="Objects/Fireplaces/forgecauldron_n.dds"/>
 			</model>
+			<materials for="*">
+				Rounded stones = 11,
+				Clay = 11
+			</materials>
 			<category>Furnaces</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Rounded stone</category>
 		</object>
 		<object name="Forge, slate" shortname="forgeSlate" type="normal">
 			<model location="Objects/Fireplaces/Forge2.wom">
 				<override mesh="ForgeMesh" texture="Objects/Fireplaces/forge_slate.dds"/>
 				<tex location="Objects/Fireplaces/forgecauldron.dds" normal="Objects/Fireplaces/forgecauldron_n.dds"/>
 			</model>
+			<materials for="*">
+				Slate bricks = 11,
+				Clay = 11
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Slate</category>
 		</object>
@@ -9759,9 +10971,17 @@
 				<tex location="Objects/Fireplaces/oven.dds" normal="Objects/Fireplaces/oven_n.dds"/>
 				<tex location="Objects/Fireplaces/ovenpan.dds" normal="Objects/Fireplaces/ovenpan_n.dds"/>
 			</model>
-			<materials>
-				Clay = 11,
-				Stone bricks = 11
+			<variants name="Oven" label="Material">
+				<variant name="Stone" object="oven" swatch="918D84"/>
+				<variant name="Pottery" object="ovenPott" swatch="B36141"/>
+				<variant name="Rendered" object="ovenRend" swatch="DBCDB6"/>
+				<variant name="Sandstone" object="ovenSand" swatch="C99B67"/>
+				<variant name="Rounded" object="ovenRounded" swatch="917C69"/>
+				<variant name="Slate" object="ovenSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Stone bricks = 11,
+				Clay = 11
 			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Stone</category>
@@ -9785,6 +11005,10 @@
 			<model location="Objects/Fireplaces/Oven2.wom">
 				<override mesh="OvenMesh" texture="Objects/Fireplaces/oven_brick.dds"/>
 			</model>
+			<materials for="*">
+				Pottery bricks = 11,
+				Clay = 11
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Pottery</category>
 		</object>
@@ -9792,11 +11016,19 @@
 			<model location="Objects/Fireplaces/Oven2.wom">
 				<override mesh="OvenMesh" texture="Objects/Fireplaces/oven_render.dds"/>
 			</model>
+			<materials for="*">
+				Stone bricks = 11,
+				Clay = 12
+			</materials>
 			<category>Furnaces</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Rendered</category>
 		</object>
 		<object name="Oven, sandstone" shortname="ovenSand" type="normal">
 			<model location="Objects/Fireplaces/Oven2.wom"/>
+			<materials for="*">
+				Sandstone bricks = 11,
+				Clay = 11
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Sandstone</category>
 		</object>
@@ -9804,13 +11036,21 @@
 			<model location="Objects/Fireplaces/Oven2.wom">
 				<override mesh="OvenMesh" texture="Objects/Fireplaces/oven_rounded.dds"/>
 			</model>
+			<materials for="*">
+				Rounded stones = 11,
+				Clay = 11
+			</materials>
 			<category>Furnaces</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Rounded stone</category>
 		</object>
 		<object name="Oven, slate" shortname="ovenSlate" type="normal">
 			<model location="Objects/Fireplaces/Oven2.wom">
 				<override mesh="OvenMesh" texture="Objects/Fireplaces/oven_slate.dds"/>
 			</model>
+			<materials for="*">
+				Slate bricks = 11,
+				Clay = 11
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Slate</category>
 		</object>
@@ -9845,6 +11085,19 @@
 				<override mesh="KilnMesh" texture="Objects/Fireplaces/kiln_stone.dds"/>
 				<tex location="Objects/Fireplaces/kiln.dds" normal="Objects/Fireplaces/kiln_n.dds"/>
 			</model>
+			<variants name="Kiln" label="Material">
+				<variant name="Stone" object="kiln" swatch="918D84"/>
+				<variant name="Pottery" object="kilnPott" swatch="B36141"/>
+				<variant name="Rendered" object="kilnRend" swatch="DBCDB6"/>
+				<variant name="Rounded" object="kilnRound" swatch="917C69"/>
+				<variant name="Sandstone" object="kilnSand" swatch="C99B67"/>
+				<variant name="Slate" object="kilnSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Stone bricks = 20,
+				Clay = 20,
+				Dirt = 2
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Stone</category>
 		</object>
@@ -9852,6 +11105,11 @@
 			<model location="Objects/Fireplaces/Kiln.wom">
 				<tex location="Objects/Fireplaces/kiln.dds" normal="Objects/Fireplaces/kiln_n.dds"/>
 			</model>
+			<materials for="*">
+				Pottery bricks = 20,
+				Clay = 20,
+				Dirt = 2
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Pottery</category>
 		</object>
@@ -9860,22 +11118,37 @@
 				<override mesh="KilnMesh" texture="Objects/Fireplaces/kiln_render.dds"/>
 				<tex location="Objects/Fireplaces/kiln.dds" normal="Objects/Fireplaces/kiln_n.dds"/>
 			</model>
+			<materials for="*">
+				Stone bricks = 20,
+				Clay = 21,
+				Dirt = 2
+			</materials>
 			<category>Furnaces</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Rendered</category>
 		</object>
 		<object name="Kiln, rounded stone" shortname="kilnRound" type="normal">
 			<model location="Objects/Fireplaces/Kiln.wom">
 				<override mesh="KilnMesh" texture="Objects/Fireplaces/kiln_rounded.dds"/>
 				<tex location="Objects/Fireplaces/kiln.dds" normal="Objects/Fireplaces/kiln_n.dds"/>
 			</model>
+			<materials for="*">
+				Rounded stones = 20,
+				Clay = 20,
+				Dirt = 2
+			</materials>
 			<category>Furnaces</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Rounded stone</category>
 		</object>
 		<object name="Kiln, sandstone" shortname="kilnSand" type="normal">
 			<model location="Objects/Fireplaces/Kiln.wom">
 				<override mesh="KilnMesh" texture="Objects/Fireplaces/kiln_sand.dds"/>
 				<tex location="Objects/Fireplaces/kiln.dds" normal="Objects/Fireplaces/kiln_n.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone bricks = 20,
+				Clay = 20,
+				Dirt = 2
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Sandstone</category>
 		</object>
@@ -9884,6 +11157,11 @@
 				<override mesh="KilnMesh" texture="Objects/Fireplaces/kiln_slate.dds"/>
 				<tex location="Objects/Fireplaces/kiln.dds" normal="Objects/Fireplaces/kiln_n.dds"/>
 			</model>
+			<materials for="*">
+				Slate bricks = 20,
+				Clay = 20,
+				Dirt = 2
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Slate</category>
 		</object>
@@ -9892,6 +11170,11 @@
 				<override mesh="SmelterMesh" texture="Objects/Fireplaces/smelter_stone.dds"/>
 				<tex location="Objects/Fireplaces/smelter.dds" normal="Objects/Fireplaces/smelter_n.dds"/>
 			</model>
+			<materials for="*">
+				Stone bricks = 50,
+				Clay = 50,
+				Sand = 5
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Stone</category>
 		</object>
@@ -9899,6 +11182,19 @@
 			<model location="Objects/Fireplaces/Smelter.wom">
 				<tex location="Objects/Fireplaces/smelter.dds" normal="Objects/Fireplaces/smelter_n.dds"/>
 			</model>
+			<variants name="Smelter" label="Material">
+				<variant name="Stone" object="smeStone" swatch="918D84"/>
+				<variant name="Pottery" object="sme" swatch="B36141"/>
+				<variant name="Rendered" object="smeRend" swatch="DBCDB6"/>
+				<variant name="Sandstone" object="smeSand" swatch="C99B67"/>
+				<variant name="Rounded" object="smeRounded" swatch="917C69"/>
+				<variant name="Slate" object="smeSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Pottery bricks = 50,
+				Clay = 50,
+				Sand = 5
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Pottery</category>
 		</object>
@@ -9907,14 +11203,24 @@
 				<override mesh="SmelterMesh" texture="Objects/Fireplaces/smelter_render.dds"/>
 				<tex location="Objects/Fireplaces/smelter.dds" normal="Objects/Fireplaces/smelter_n.dds"/>
 			</model>
+			<materials for="*">
+				Stone bricks = 50,
+				Clay = 51,
+				Sand = 5
+			</materials>
 			<category>Furnaces</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Rendered</category>
 		</object>
 		<object name="Smelter, sandstone" shortname="smeSand" type="normal">
 			<model location="Objects/Fireplaces/Smelter.wom">
 				<override mesh="SmelterMesh" texture="Objects/Fireplaces/smelter_sand.dds"/>
 				<tex location="Objects/Fireplaces/smelter.dds" normal="Objects/Fireplaces/smelter_n.dds"/>
 			</model>
+			<materials for="*">
+				Sandstone bricks = 50,
+				Clay = 50,
+				Sand = 5
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Sandstone</category>
 		</object>
@@ -9923,31 +11229,54 @@
 				<override mesh="SmelterMesh" texture="Objects/Fireplaces/smelter_rounded.dds"/>
 				<tex location="Objects/Fireplaces/smelter.dds" normal="Objects/Fireplaces/smelter_n.dds"/>
 			</model>
+			<materials for="*">
+				Rounded stones = 50,
+				Clay = 50,
+				Sand = 5
+			</materials>
 			<category>Furnaces</category>
-			<category>Materials/Stone</category>
+			<category>Materials/Rounded stone</category>
 		</object>
 		<object name="Smelter, slate" shortname="smeSlate" type="normal">
 			<model location="Objects/Fireplaces/Smelter.wom">
 				<override mesh="SmelterMesh" texture="Objects/Fireplaces/smelter_slate.dds"/>
 				<tex location="Objects/Fireplaces/smelter.dds" normal="Objects/Fireplaces/smelter_n.dds"/>
 			</model>
+			<materials for="*">
+				Slate bricks = 50,
+				Clay = 50,
+				Sand = 5
+			</materials>
 			<category>Furnaces</category>
 			<category>Materials/Slate</category>
 		</object>
 		<object name="Market stall" shortname="mstall" type="normal">
-			<model location="Objects/MarketStall.wom"/>
-			<materials>
+			<model location="Objects/MarketStall.wom">
+				<override mesh="MarketstallMesh" texture="Objects/Dye/MarketStall.dds" alphaCutoff="0.7"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="MarketstallMesh" mask="Objects/Dye/stall_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Large nails = 1,
 				Planks = 21,
-				Square piece of cloth = 4,
+				Square pieces of cloth = 4,
 				Shafts = 4
 			</materials>
 			<category>Decoration</category>
 		</object>
 		<object name="Bell tower" shortname="belltower" type="normal">
 			<model location="Objects/Belltower_Main.wom">
-				<tex location="Objects/bell.jpg" normal="Objects/bell_n.dds"/>
+				<override mesh="BelltowerMesh" texture="Objects/Dye/bell.dds" normal="Objects/bell_n.dds"/>
 			</model>
+			<finish palette="wood">
+				<surface mesh="BelltowerMesh" mask="Objects/Dye/bt_m.dds"/>
+			</finish>
+			<materials for="*">
+				Huge bells = 1,
+				Bell cots = 1,
+				Ropes = 1
+			</materials>
 			<category>Decoration</category>
 		</object>
 		<object name="Birdcage" shortname="bCage" type="normal">
@@ -10034,49 +11363,82 @@
 		</object>
 
 		<object name="Marble Planter (empty)" shortname="marbplantempty" type="normal">
-			<model location="Objects/marblePlanter_empty.wom"/>
+			<model location="Objects/marblePlanter_empty.wom">
+				<override mesh="marblePlanterMesh" texture="Objects/Dye/planter.dds"/>
+			</model>
+			<finish primary="Dye" primaryGrams="896">
+				<surface mesh="marblePlanterMesh" mask="Objects/Dye/planter_pm.dds"/>
+			</finish>
 			<category>Decoration/Marble Planters</category>
 		</object>
 		<object name="Marble Planter (blue flowers)" shortname="marbplantblue" type="normal">
 			<model location="Objects/marblePlanter.wom">
 				<override mesh="FlowersMesh" texture="Objects/flower_blue.png"/>
+				<override mesh="marblePlanterMesh" texture="Objects/Dye/planter.dds"/>
 			</model>
+			<finish primary="Planter" primaryGrams="896">
+				<surface mesh="marblePlanterMesh" mask="Objects/Dye/planter_pm.dds"/>
+			</finish>
 			<category>Decoration/Marble Planters</category>
 		</object>
 		<object name="Marble Planter (dotted flowers)" shortname="marbplantdotted" type="normal">
 			<model location="Objects/marblePlanter.wom">
 				<override mesh="FlowersMesh" texture="Objects/flower_dotted.png"/>
+				<override mesh="marblePlanterMesh" texture="Objects/Dye/planter.dds"/>
 			</model>
+			<finish primary="Planter" primaryGrams="896">
+				<surface mesh="marblePlanterMesh" mask="Objects/Dye/planter_pm.dds"/>
+			</finish>
 			<category>Decoration/Marble Planters</category>
 		</object>
 		<object name="Marble Planter (greenish flowers)" shortname="marbplantgreen" type="normal">
 			<model location="Objects/marblePlanter.wom">
 				<override mesh="FlowersMesh" texture="Objects/flower_greenish.png"/>
+				<override mesh="marblePlanterMesh" texture="Objects/Dye/planter.dds"/>
 			</model>
+			<finish primary="Planter" primaryGrams="896">
+				<surface mesh="marblePlanterMesh" mask="Objects/Dye/planter_pm.dds"/>
+			</finish>
 			<category>Decoration/Marble Planters</category>
 		</object>
 		<object name="Marble Planter (orange flowers)" shortname="marbplantorange" type="normal">
 			<model location="Objects/marblePlanter.wom">
 				<override mesh="FlowersMesh" texture="Objects/flower_orange.png"/>
+				<override mesh="marblePlanterMesh" texture="Objects/Dye/planter.dds"/>
 			</model>
+			<finish primary="Planter" primaryGrams="896">
+				<surface mesh="marblePlanterMesh" mask="Objects/Dye/planter_pm.dds"/>
+			</finish>
 			<category>Decoration/Marble Planters</category>
 		</object>
 		<object name="Marble Planter (purple flowers)" shortname="marbplantpurple" type="normal">
 			<model location="Objects/marblePlanter.wom">
 				<override mesh="FlowersMesh" texture="Objects/flower_purple.png"/>
+				<override mesh="marblePlanterMesh" texture="Objects/Dye/planter.dds"/>
 			</model>
+			<finish primary="Planter" primaryGrams="896">
+				<surface mesh="marblePlanterMesh" mask="Objects/Dye/planter_pm.dds"/>
+			</finish>
 			<category>Decoration/Marble Planters</category>
 		</object>
 		<object name="Marble Planter (white flowers)" shortname="marbplantwhite" type="normal">
 			<model location="Objects/marblePlanter.wom">
 				<override mesh="FlowersMesh" texture="Objects/flower_white.png"/>
+				<override mesh="marblePlanterMesh" texture="Objects/Dye/planter.dds"/>
 			</model>
+			<finish primary="Planter" primaryGrams="896">
+				<surface mesh="marblePlanterMesh" mask="Objects/Dye/planter_pm.dds"/>
+			</finish>
 			<category>Decoration/Marble Planters</category>
 		</object>
 		<object name="Marble Planter (yellow flowers)" shortname="marbplantyellow" type="normal">
 			<model location="Objects/marblePlanter.wom">
 				<override mesh="FlowersMesh" texture="Objects/flower_yellow.png"/>
+				<override mesh="marblePlanterMesh" texture="Objects/Dye/planter.dds"/>
 			</model>
+			<finish primary="Planter" primaryGrams="896">
+				<surface mesh="marblePlanterMesh" mask="Objects/Dye/planter_pm.dds"/>
+			</finish>
 			<category>Decoration/Marble Planters</category>
 		</object>
 
@@ -10084,6 +11446,14 @@
 			<model location="Objects/LargePlanter/raisedBedEarth.wom">
 				<tex location="Objects/LargePlanter/wood.dds" normal="Objects/LargePlanter/wood_n.dds"/>
 			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange">
+				<surface mesh="BeamsMesh" mask="Objects/Dye/wood_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Wooden beams = 11,
+				Large nails = 4,
+				Dirt = 1
+			</materials>
 			<category>Gardening</category>
 		</object>
 		<object name="Hay Stack" shortname="hayStack" type="normal">
@@ -10154,91 +11524,237 @@
 		</object>
 
 		<object name="Spirit castle, stone" shortname="spiritcastle" type="normal">
-			<model location="Objects/Mailboxes/spiritCastle.wom"/>
+			<model location="Objects/Mailboxes/spiritCastle.wom">
+				<override mesh="spiritCastleMesh" texture="Objects/Dye/spiritCastle.dds"/>
+			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCastleMesh" solid="primary"/>
+			</finish>
+			<variants name="Spirit castle" label="Material">
+				<variant name="Stone" object="spiritcastle" swatch="918D84"/>
+				<variant name="Pottery" object="spiritcastlePott" swatch="B36141"/>
+				<variant name="Rendered" object="spiritcastleRend" swatch="DBCDB6"/>
+				<variant name="Rounded" object="spiritcastleRounded" swatch="917C69"/>
+				<variant name="Sandstone" object="spiritcastleSand" swatch="C99B67"/>
+				<variant name="Marble" object="spiritcastleMarble" swatch="E8E5DB"/>
+				<variant name="Slate" object="spiritcastleSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Stone bricks = 11,
+				Clay = 11,
+				Square pieces of cloth = 2
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit castle, pottery" shortname="spiritcastlePott" type="normal">
 			<model location="Objects/Mailboxes/spiritCastle.wom">
 				<override mesh="spiritCastleMesh" texture="Objects/Mailboxes/castle_brick.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCastleMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Pottery bricks = 11,
+				Clay = 11,
+				Square pieces of cloth = 2
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit castle, rendered" shortname="spiritcastleRend" type="normal">
 			<model location="Objects/Mailboxes/spiritCastle.wom">
 				<override mesh="spiritCastleMesh" texture="Objects/Mailboxes/castle_render.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCastleMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Stone bricks = 11,
+				Clay = 12,
+				Square pieces of cloth = 2
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit castle, rounded stone" shortname="spiritcastleRounded" type="normal">
 			<model location="Objects/Mailboxes/spiritCastle.wom">
 				<override mesh="spiritCastleMesh" texture="Objects/Mailboxes/castle_rounded.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCastleMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Rounded stones = 11,
+				Clay = 11,
+				Square pieces of cloth = 2
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit castle, sandstone" shortname="spiritcastleSand" type="normal">
 			<model location="Objects/Mailboxes/spiritCastle.wom">
 				<override mesh="spiritCastleMesh" texture="Objects/Mailboxes/castle_sand.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCastleMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Sandstone bricks = 11,
+				Clay = 11,
+				Square pieces of cloth = 2
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit castle, marble" shortname="spiritcastleMarble" type="normal">
 			<model location="Objects/Mailboxes/spiritCastle.wom">
 				<override mesh="spiritCastleMesh" texture="Objects/Mailboxes/castle_marble.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCastleMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Marble bricks = 11,
+				Clay = 11,
+				Square pieces of cloth = 2
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit castle, slate" shortname="spiritcastleSlate" type="normal">
 			<model location="Objects/Mailboxes/spiritCastle.wom">
 				<override mesh="spiritCastleMesh" texture="Objects/Mailboxes/castle_slate.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCastleMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Slate bricks = 11,
+				Clay = 11,
+				Square pieces of cloth = 2
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit cottage, stone" shortname="spiritcottage" type="normal">
-			<model location="Objects/Mailboxes/spiritCottage.wom"/>
+			<model location="Objects/Mailboxes/spiritCottage.wom">
+				<override mesh="spiritCottageMesh" texture="Objects/Dye/cottage.dds"/>
+			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCottageMesh" solid="primary"/>
+			</finish>
+			<variants name="Spirit cottage" label="Material">
+				<variant name="Stone" object="spiritcottage" swatch="918D84"/>
+				<variant name="Pottery" object="spiritcottagePott" swatch="B36141"/>
+				<variant name="Rendered" object="spiritcottageRend" swatch="DBCDB6"/>
+				<variant name="Rounded" object="spiritcottageRounded" swatch="917C69"/>
+				<variant name="Sandstone" object="spiritcottageSand" swatch="C99B67"/>
+				<variant name="Marble" object="spiritcottageMarble" swatch="E8E5DB"/>
+				<variant name="Slate" object="spiritcottageSlate" swatch="596674"/>
+			</variants>
+			<materials for="*">
+				Stone bricks = 11,
+				Clay = 11
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit cottage, pottery" shortname="spiritcottagePott" type="normal">
 			<model location="Objects/Mailboxes/spiritCottage.wom">
 				<override mesh="spiritCottageMesh" texture="Objects/Mailboxes/cottage_brick.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCottageMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Pottery bricks = 11,
+				Clay = 11
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit cottage, rendered" shortname="spiritcottageRend" type="normal">
 			<model location="Objects/Mailboxes/spiritCottage.wom">
 				<override mesh="spiritCottageMesh" texture="Objects/Mailboxes/cottage_render.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCottageMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Stone bricks = 11,
+				Clay = 12
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit cottage, rounded stone" shortname="spiritcottageRounded" type="normal">
 			<model location="Objects/Mailboxes/spiritCottage.wom">
 				<override mesh="spiritCottageMesh" texture="Objects/Mailboxes/cottage_rounded.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCottageMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Rounded stones = 11,
+				Clay = 11
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit cottage, sandstone" shortname="spiritcottageSand" type="normal">
 			<model location="Objects/Mailboxes/spiritCottage.wom">
 				<override mesh="spiritCottageMesh" texture="Objects/Mailboxes/cottage_sand.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCottageMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Sandstone bricks = 11,
+				Clay = 11
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit cottage, marble" shortname="spiritcottageMarble" type="normal">
 			<model location="Objects/Mailboxes/spiritCottage.wom">
 				<override mesh="spiritCottageMesh" texture="Objects/Mailboxes/cottage_marble.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCottageMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Marble bricks = 11,
+				Clay = 11
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit cottage, slate" shortname="spiritcottageSlate" type="normal">
 			<model location="Objects/Mailboxes/spiritCottage.wom">
 				<override mesh="spiritCottageMesh" texture="Objects/Mailboxes/cottage_slate.dds"/>
 			</model>
+			<finish primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritCottageMesh" solid="primary"/>
+			</finish>
+			<materials for="*">
+				Slate bricks = 11,
+				Clay = 11
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit mansion" shortname="spiritmansion" type="normal">
-			<model location="Objects/Mailboxes/spiritMansion.wom"/>
+			<model location="Objects/Mailboxes/spiritMansion.wom">
+				<override mesh="spiritMansionMesh" texture="Objects/Dye/spiritMansion.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritMansionMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
+				Small nails = 3,
+				Planks = 9,
+				Square pieces of cloth = 2
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 		<object name="Spirit house" shortname="spirithouse" type="normal">
-			<model location="Objects/Mailboxes/spiritHouse.wom"/>
+			<model location="Objects/Mailboxes/spiritHouse.wom">
+				<override mesh="spiritHouseMesh" texture="Objects/Dye/spiritHouse.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="4000">
+				<surface mesh="spiritHouseMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
+				Small nails = 3,
+				Planks = 9
+			</materials>
 			<category>Mailboxes</category>
 		</object>
 
@@ -10494,8 +12010,13 @@
 			<category>Signs/Shop Signs</category>
 		</object>
 		<object name="Small sign" shortname="sSign" type="normal">
-			<model location="Objects/SmallSign.wom"/>
-			<materials>
+			<model location="Objects/SmallSign.wom">
+				<override mesh="SmallSign1Mesh" texture="Objects/Dye/largeSign.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="29">
+				<surface mesh="SmallSign1Mesh" mask="Objects/Dye/sign_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
 				Planks = 1,
 				Shafts = 1
@@ -10503,8 +12024,13 @@
 			<category>Signs</category>
 		</object>
 		<object name="Large sign" shortname="lSign" type="normal">
-			<model location="Objects/LargeSign.wom"/>
-			<materials>
+			<model location="Objects/LargeSign.wom">
+				<override mesh="LargeSignMesh" texture="Objects/Dye/largeSign.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="56">
+				<surface mesh="LargeSignMesh" mask="Objects/Dye/sign_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
 				Planks = 2,
 				Shafts = 1
@@ -10512,8 +12038,13 @@
 			<category>Signs</category>
 		</object>
 		<object name="Pointing sign" shortname="pSign" type="normal">
-			<model location="Objects/signpoint.wom"/>
-			<materials>
+			<model location="Objects/signpoint.wom">
+				<override mesh="polySurfaceShape28" texture="Objects/Dye/signpoint_tex.dds"/>
+			</model>
+			<finish palette="wood" primary="Dye" primaryGrams="33">
+				<surface mesh="polySurfaceShape28" mask="Objects/Dye/signpoint_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Small nails = 1,
 				Planks = 1,
 				Shafts = 1
@@ -10636,6 +12167,9 @@
 		</object>
 		<object name="Explorer tent" shortname="expTent" type="normal">
 			<model location="Objects/smallTent.wom"/>
+			<finish primary="Dye" primaryGrams="750">
+				<surface mesh="Tent_1Mesh" mask="Objects/Dye/tent_pm.dds" paintedTexture="Objects/Dye/tent_white.dds"/>
+			</finish>
 			<materials>
 				Square piece of cloth = 9,
 				Pegs = 6,
@@ -10647,38 +12181,58 @@
 		</object>
 
 		<object name="Grape trellis" shortname="gTrellis" type="normal">
-			<model location="Objects/grapeTrellis.wom"/>
-			<materials>
+			<model location="Objects/grapeTrellis.wom">
+				<override mesh="grapeTrellisMesh" texture="Objects/Dye/grapeTrellis.dds" alphaCutoff="0.7"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="grapeTrellisMesh" mask="Objects/Dye/trellis_m.dds"/>
+			</finish>
+			<materials for="*">
+				Grape seedlings = 1,
 				Shafts = 6,
-				Small nails = 1,
-				Grape seedlings = 1
+				Small nails = 1
 			</materials>
 			<category>Gardening</category>
 		</object>
 		<object name="Hops trellis" shortname="hTrellis" type="normal">
-			<model location="Objects/hopTrellis.wom"/>
-			<materials>
+			<model location="Objects/hopTrellis.wom">
+				<override mesh="hopMeshMesh" texture="Objects/Dye/hop.dds" alphaCutoff="0.7"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="hopMeshMesh" mask="Objects/Dye/trellis_m.dds"/>
+			</finish>
+			<materials for="*">
+				Hops seedlings = 1,
 				Shafts = 6,
-				Small nails = 1,
-				Hops seedlings = 1
+				Small nails = 1
 			</materials>
 			<category>Gardening</category>
 		</object>
 		<object name="Ivy trellis" shortname="iTrellis" type="normal">
-			<model location="Objects/ivyTrellis.wom"/>
-			<materials>
+			<model location="Objects/ivyTrellis.wom">
+				<override mesh="ivyTrellisMesh" texture="Objects/Dye/ivyTrellis.dds" alphaCutoff="0.7"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="ivyTrellisMesh" mask="Objects/Dye/trellis_m.dds"/>
+			</finish>
+			<materials for="*">
+				Ivy seedlings = 1,
 				Shafts = 6,
-				Small nails = 1,
-				Ivy seedlings = 1
+				Small nails = 1
 			</materials>
 			<category>Gardening</category>
 		</object>
 		<object name="Rose trellis" shortname="rTrellis" type="normal">
-			<model location="Objects/roseTrellis.wom"/>
-			<materials>
+			<model location="Objects/roseTrellis.wom">
+				<override mesh="roseTrellisMesh" texture="Objects/Dye/roseTrellis.dds" alphaCutoff="0.7"/>
+			</model>
+			<finish palette="wood">
+				<surface mesh="roseTrellisMesh" mask="Objects/Dye/trellis_m.dds"/>
+			</finish>
+			<materials for="*">
+				Rose seedlings = 1,
 				Shafts = 6,
-				Small nails = 1,
-				Rose seedlings = 1
+				Small nails = 1
 			</materials>
 			<category>Gardening</category>
 		</object>
@@ -10687,42 +12241,164 @@
 			<model location="Objects/RowingBoat.wom">
 				<tex location="Objects/Rowingboat.dds" normal="Objects/Rowingboat_n.dds"/>
 			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange" primary="Dye" primaryGrams="5000">
+				<surface mesh="rowingBoatMesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
+				Keel sections = 3,
+				Sterns = 1,
+				Hull planks = 50,
+				Tenons = 50,
+				Pegs = 50,
+				Ropes = 1,
+				Tar = 10,
+				Oars = 2,
+				Seats = 4
+			</materials>
 			<category>Ships</category>
 		</object>
 		<object name="Small sailing boat" shortname="boatSB" type="floating">
-			<model location="Objects/SailingShip.wom">
+			<model location="Objects/SailingShipFull.wom">
 				<tex location="Objects/sailing_ship.dds" normal="Objects/sailing_ship_n.dds"/>
 			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange" primary="Hull" primaryGrams="5000" secondary="Sail" secondaryGrams="1500">
+				<surface mesh="SailingShipMesh" mask="Objects/Dye/ss_pm.dds"/>
+				<surface mesh="fullSailMesh" mask="Objects/Dye/ss_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Keel sections = 3,
+				Sterns = 1,
+				Hull planks = 50,
+				Tenons = 50,
+				Pegs = 50,
+				Thick ropes = 2,
+				Mooring ropes = 1,
+				Tar = 10,
+				Oars = 2,
+				Seats = 4,
+				Triangular rigs = 1,
+				Belaying pins = 4
+			</materials>
 			<category>Ships</category>
 		</object>
 		<object name="Corbita" shortname="boatCorb" type="floating">
 			<model location="Objects/Corbita.wom">
-				<tex location="Objects/Corbita.dds" normal="Objects/Corbita_n.dds"/>
+				<tex location="Objects/Corbita.dds" normal="Objects/Corbita_n.dds" alphaCutoff="0.7"/>
 			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange" primary="Hull" primaryGrams="62568" secondary="Sail" secondaryGrams="18770">
+				<surface mesh="CorbitaMesh" mask="Objects/Dye/corbita_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Keel sections = 4,
+				Sterns = 1,
+				Hull planks = 200,
+				Tenons = 200,
+				Pegs = 400,
+				Square rigs = 1,
+				Thick ropes = 8,
+				Mooring ropes = 4,
+				Rudders = 2,
+				Deck boards = 40,
+				Tar = 50,
+				Oars = 2,
+				Belaying pins = 10,
+				Spinnaker rigs = 1
+			</materials>
 			<category>Ships</category>
 		</object>
 		<object name="Cog" shortname="boatCog" type="floating">
 			<model location="Objects/Cog.wom">
-				<tex location="Objects/Cog.dds" normal="Objects/Cog_n.dds"/>
+				<override mesh="CogMesh" texture="Objects/Dye/Cog.dds" normal="Objects/Cog_n.dds" alphaCutoff="0.7"/>
+				<override mesh="fullSailMesh" texture="Objects/Dye/Cog.dds" normal="Objects/Cog_n.dds" alphaCutoff="0.7"/>
 			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange" primary="Hull" primaryGrams="36488" secondary="Sail" secondaryGrams="10946">
+				<surface mesh="CogMesh" mask="Objects/Dye/cog_pm.dds"/>
+				<surface mesh="fullSailMesh" mask="Objects/Dye/cog_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Keel sections = 4,
+				Sterns = 1,
+				Hull planks = 300,
+				Tenons = 200,
+				Pegs = 400,
+				Large square rigs = 1,
+				Thick ropes = 8,
+				Mooring ropes = 4,
+				Rudders = 1,
+				Deck boards = 60,
+				Tar = 50,
+				Oars = 2,
+				Belaying pins = 10
+			</materials>
 			<category>Ships</category>
 		</object>
 		<object name="Knarr" shortname="boatKnarr" type="floating">
 			<model location="Objects/Knarr.wom">
-				<tex location="Objects/Knarr.dds" normal="Objects/Knarr_n.dds"/>
+				<tex location="Objects/Knarr.dds" normal="Objects/Knarr_n.dds" alphaCutoff="0.7"/>
 			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange" primary="Hull" primaryGrams="169600" secondary="Sail" secondaryGrams="50880">
+				<surface mesh="KnarrMesh" mask="Objects/Dye/knarr_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Keel sections = 5,
+				Sterns = 1,
+				Hull planks = 400,
+				Tenons = 200,
+				Pegs = 400,
+				Rivets = 200,
+				Square yard rigs = 1,
+				Thick ropes = 8,
+				Mooring ropes = 4,
+				Rudders = 1,
+				Deck boards = 80,
+				Tar = 100,
+				Oars = 10,
+				Belaying pins = 10
+			</materials>
 			<category>Ships</category>
 		</object>
 		<object name="Caravel" shortname="boatCara" type="floating">
 			<model location="Objects/Caravel.wom">
-				<tex location="Objects/caravel.dds" normal="Objects/caravel_n.dds"/>
+				<tex location="Objects/caravel.dds" normal="Objects/caravel_n.dds" alphaCutoff="0.7"/>
 			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange" primary="Hull" primaryGrams="220000" secondary="Sail" secondaryGrams="66000">
+				<surface mesh="CaravelMesh" mask="Objects/Dye/caravel_pm.dds"/>
+				<surface mesh="fullSailMesh" mask="Objects/Dye/caravel_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Keel sections = 5,
+				Sterns = 1,
+				Hull planks = 400,
+				Tenons = 300,
+				Pegs = 600,
+				Triangular rigs = 1,
+				Thick ropes = 12,
+				Mooring ropes = 8,
+				Rudders = 1,
+				Deck boards = 80,
+				Ship helms = 1,
+				Tar = 150,
+				Oars = 10,
+				Belaying pins = 10,
+				Tall square rigs = 1,
+				Square rigs = 1,
+				Spinnaker rigs = 1
+			</materials>
 			<category>Ships</category>
 		</object>
 		<object name="Crude canoe" shortname="boatCCanoe" type="floating">
 			<model location="Objects/Ships/Canoe.wom">
 				<tex location="Objects/Ships/canoe.dds" normal="Objects/Ships/canoe_n.dds"/>
 			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange" primary="Dye" primaryGrams="4000">
+				<surface mesh="Canoe2Mesh" mask="Objects/Dye/gm_m.dds"/>
+			</finish>
+			<materials for="*">
+				Felled trees = 1,
+				Logs = 2,
+				Pegs = 6,
+				Oars = 1
+			</materials>
 			<category>Ships</category>
 		</object>
 
@@ -10755,6 +12431,9 @@
 				<tex location="Objects/Temple/pillar.dds" normal="Objects/Temple/pillar_n.dds"/>
 				<tex location="Objects/Temple/flowers.dds" normal="Objects/Temple/flowers_n.dds"/>
 			</model>
+			<finish primary="Light" primaryGrams="5000">
+				<light x="0.0" y="1.4" z="0.0" range="16" intensity="3.06"/>
+			</finish>
 			<materials>
 				Stone slabs = 10,
 				Clay = 100,
@@ -10788,30 +12467,43 @@
 		</object>
 
 		<object name="Small catapult" shortname="sCatapult" type="normal">
-			<model location="Objects/Catapult_main.wom"/>
-			<materials>
-				Logs = 7,
-				Planks = 12,
+			<model location="Objects/Catapult_main.wom">
+				<override mesh="CatapultMesh" texture="Objects/Dye/catapult.dds"/>
+			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange" primary="Dye" primaryGrams="18048">
+				<surface mesh="CatapultMesh" mask="Objects/Dye/cat_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Shafts = 11,
-				Ropes = 5
+				Logs = 7,
+				Ropes = 5,
+				Planks = 12
 			</materials>
 			<category>War machines</category>
 		</object>
 		<object name="Battering ram" shortname="bRam" type="normal">
-			<model location="Objects/Ram_main.wom"/>
-			<materials>
-				Battering ram heads = 1,
-				Planks = 12,
-				Shafts = 10,
-				Ropes = 2,
+			<model location="Objects/Ram_main.wom">
+				<override mesh="RamMesh" texture="Objects/Dye/ram.dds"/>
+			</model>
+			<finish palette="wood" exclude="apple cherry lemon olive orange" primary="Dye" primaryGrams="26400">
+				<surface mesh="RamMesh" mask="Objects/Dye/cat_pm.dds"/>
+			</finish>
+			<materials for="*">
+				Wooden beams = 10,
 				Large nails = 5,
+				Ropes = 2,
+				Shafts = 10,
+				Planks = 12,
 				Logs = 3,
-				Wooden beams = 10
+				Battering ram heads = 1
 			</materials>
 			<category>War machines</category>
 		</object>
 		<object name="Ballista" shortname="ballista" type="normal">
 			<model location="Objects/Ballista_main.wom"/>
+			<finish primary="Dye" primaryGrams="17800">
+				<surface mesh="BallistaMesh" solid="primary"/>
+			</finish>
 			<materials>
 				Planks = 4,
 				Shafts = 1,
@@ -10823,6 +12515,10 @@
 		</object>
 		<object name="Trebuchet" shortname="trebuchet" type="normal">
 			<model location="Objects/Trebuchet_main.wom"/>
+			<finish primary="Dye" primaryGrams="113400">
+				<surface mesh="TrebuchetMesh" solid="primary"/>
+				<surface mesh="ArmMesh" solid="primary"/>
+			</finish>
 			<materials>
 				Planks = 52,
 				Shafts = 10,
@@ -10916,7 +12612,10 @@
 			<model location="Objects/Kitchen/Barrel/fruit-press.wom">
 				<tex location="Objects/Kitchen/Barrel/barrels.dds" normal="Objects/barrels_n.dds" />
 			</model>
-			<materials>
+			<finish palette="wood">
+				<surface mesh="fruit_pressMesh" mask="Objects/Dye/barrels_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Shafts = 1,
 				Planks = 4,
 				Sprouts = 2,
@@ -10930,7 +12629,10 @@
 			<model location="Objects/Kitchen/Barrel/cheese-drill.wom">
 				<tex location="Objects/Kitchen/Barrel/barrels.dds" normal="Objects/barrels_n.dds" />
 			</model>
-			<materials>
+			<finish palette="wood" primary="Dye" primaryGrams="138">
+				<surface mesh="cheese_drillMesh" mask="Objects/Dye/barrels_pm.dds"/>
+			</finish>
+			<materials for="*">
 				Bladders = 1,
 				Shafts = 1,
 				Planks = 5,
@@ -11105,6 +12807,10 @@
 			<model location="Objects/Christmas/Santa/santaFigurine.wom">
 				<tex location="Objects/Christmas/Santa/santaFigurine.dds" normal="Objects/Christmas/Santa/santaFigurine_n.dds" />
 			</model>
+			<finish palette="metal">
+				<surface mesh="FigurineMesh" mask="Objects/Dye/Figurine_gm_m.dds"/>
+			</finish>
+			<materials for="*" craftable="false"/>
 			<category>Unique items/Christmas</category>
 			<category>Statues</category>
 		</object>
@@ -11120,8 +12826,11 @@
 		<object name="Merry wreath" shortname="merryWreath" type="normal">
 			<model location="Objects/Christmas/Wreath/Wreath_unlit.wom">
 				<tex location="Objects/Christmas/Wreath/candle.dds" normal="Objects/Christmas/Wreath/candle_n.dds" />
-				<tex location="Objects/Christmas/Wreath/wreath.dds" normal="Objects/Christmas/Wreath/wreath_n.dds" />
+				<tex location="Objects/Christmas/Wreath/wreath.dds" normal="Objects/Christmas/Wreath/wreath_n.dds" alphaCutoff="0.7" />
 			</model>
+			<finish primary="Light" primaryGrams="160">
+				<light x="0.0" y="0.2681" z="0.0" range="16" intensity="0.15"/>
+			</finish>
 			<category>Unique items/Christmas</category>
 		</object>
 
@@ -11130,6 +12839,11 @@
 				<tex location="Objects/Christmas/Elf/goblin2.dds" normal="Objects/Christmas/Elf/goblin2_n.dds" />
 				<tex location="Objects/Christmas/Elf/goblin.dds" normal="Objects/Christmas/Elf/goblin_n.dds" />
 			</model>
+			<finish palette="metal" primary="Dye" primaryGrams="768">
+				<surface mesh="GiftboxMesh" mask="Objects/Dye/Figurine_gm_m.dds"/>
+				<surface mesh="GoblinMesh" mask="Objects/Dye/Figurine_gm_m.dds"/>
+			</finish>
+			<materials for="*" craftable="false"/>
 			<category>Unique items/Christmas</category>
 			<category>Statues</category>
 		</object>

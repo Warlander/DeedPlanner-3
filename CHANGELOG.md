@@ -4,7 +4,9 @@
 
 - Added dye totals by color and verified ingredient counts for objects with material choices to the Materials report
 - Fixed the Materials report counting neighboring wall edges as extra tiles in rooms and buildings
+- Updated wall, fence, ship and furniture artwork and added the silver hanging lamp and empyrean candelabra
 - Fixed missing details on the Jackal lodestone, obelisk, waystone and kingdom banners
+- Fixed identical elemental turrets, dark coals in lit forges and ovens, and stone statues using metal textures
 - Fixed statues, meditation rugs and other objects floating above floors
 - Fixed leaves and lavender flowers disappearing when zooming out, and a stray line on frond trees
 - Fixed washed-out thumbnails for marble, pale stone and other light surfaces

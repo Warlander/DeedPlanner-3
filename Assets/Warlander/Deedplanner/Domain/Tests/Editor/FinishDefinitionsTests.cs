@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Xml;
 using NUnit.Framework;
@@ -17,6 +18,68 @@ namespace Warlander.Deedplanner.Domain.Tests
             var document = new XmlDocument();
             document.LoadXml(source);
             return document;
+        }
+
+        [Test]
+        public void CatalogUsesExistingMasksAndValidModelLinks()
+        {
+            var document = new XmlDocument();
+            document.Load(Path.Combine(Application.streamingAssetsPath, "objects.xml"));
+            var assets = new CheckedAssets();
+            var definitions = new FinishDefinitions(assets, null);
+            definitions.ReadPalettes(document);
+            var catalog = new Database();
+            foreach (XmlElement entry in document.SelectNodes("/entities/walls/wall | /entities/objects/object"))
+            {
+                foreach (XmlAttribute path in entry.SelectNodes("model/@location | icon/@location | model/tex/@location | " +
+                             "model/override/@texture | model/*/@normal | model/*/@occlusion"))
+                    assets.AssertPath(path.Value);
+            }
+            foreach (XmlElement wall in document.SelectNodes("/entities/walls/wall"))
+            {
+                FinishOptions finish = definitions.Read(wall);
+                Assert.That(finish.Secondary, Is.Null);
+                Assert.That(finish.GetChoices(), Is.Empty);
+            }
+            foreach (XmlElement item in document.SelectNodes("/entities/objects/object"))
+            {
+                string type = item.GetAttribute("type");
+                FinishOptions options = definitions.Read(item);
+                catalog.AddDecoration(new DecorationData(null, item.GetAttribute("name"),
+                    item.GetAttribute("shortname"), Array.Empty<string[]>(), type, false, false, false,
+                    false, false, null, finish: options, recipes: DecorationRecipes.Read(item, options)));
+            }
+            definitions.LinkVariants(catalog);
+            foreach (DecorationData data in catalog.GetAllDecorations())
+            {
+                if (data.Group != null || data.Finish.GetChoices().Count > 0)
+                {
+                    Assert.That(data.Recipes, Is.Not.Null, data.ShortName);
+                    if (data.Recipes.Craftable)
+                    {
+                        Assert.That(data.Recipes.Get(null), Is.Not.Null, data.ShortName);
+                        if (data.Group == null)
+                        {
+                            foreach (FinishChoice choice in data.Finish.GetChoices())
+                                Assert.That(data.Recipes.Get(choice.Id), Is.Not.Null, data.ShortName + " " + choice.Name);
+                        }
+                    }
+                }
+                if (data.Group == null) continue;
+                Assert.That(data.Group.GetOriginal(data).Data, Is.SameAs(data));
+                Assert.That(data.Recipes.Get(null), Is.SameAs(data.Recipes.Get(data.Group.GetOriginal(data).Material)),
+                    data.ShortName);
+                foreach (FinishChoice choice in data.Group.Options.GetChoices())
+                {
+                    DecorationVariant target = data.Group.Select(choice.Id);
+                    Assert.That(target.Name, Is.EqualTo(choice.Name));
+                    Assert.That(target.Data.Group, Is.SameAs(data.Group));
+                    if (target.Data.Recipes.Craftable)
+                        Assert.That(target.Data.Recipes.Get(target.Material), Is.Not.Null, choice.Name);
+                    if (target.Material != null)
+                        Assert.That(target.Data.Finish.FindChoice(target.Material), Is.Not.Null);
+                }
+            }
         }
 
         [Test]
@@ -213,6 +276,30 @@ namespace Warlander.Deedplanner.Domain.Tests
             public void Message(string message) { }
             public void Exception(Exception exception) => Assert.Fail(exception.Message);
             public void Write(LogType type, string message) => Assert.Fail(message);
+        }
+
+        private sealed class CheckedAssets : IWurmAssetFacade
+        {
+            private readonly HashSet<string> _paths = new HashSet<string>(Directory
+                .EnumerateFiles(Application.streamingAssetsPath, "*", SearchOption.AllDirectories)
+                .Select(p => p.Replace('\\', '/').Substring(Application.streamingAssetsPath.Length + 1)),
+                StringComparer.Ordinal);
+
+            public void AssertPath(string location) => Assert.That(_paths.Contains(location), Is.True, location);
+
+            public TextureReference GetTextureReference(string location)
+            {
+                AssertPath(location);
+                return new TextureReference(null, location);
+            }
+
+            public TextureReference GetMaskReference(string location) => GetTextureReference(location);
+            public TextureReference GetTextureReference(XmlElement element) => throw new NotSupportedException();
+            public void LoadTextureDefinitions(XmlDocument document) => throw new NotSupportedException();
+            public ModelHandle GetModel(XmlElement element, int layer) => throw new NotSupportedException();
+            public ModelHandle GetModel(XmlElement element, Vector3 scale, int layer) => throw new NotSupportedException();
+            public ModelHandle GetModel(string location, int layer) => throw new NotSupportedException();
+            public ModelHandle GetModel(string location, Vector3 scale, int layer) => throw new NotSupportedException();
         }
     }
 }
